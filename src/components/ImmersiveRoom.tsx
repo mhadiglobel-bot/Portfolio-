@@ -186,10 +186,10 @@ export default function ImmersiveRoom({project,onLeave,active}:Props){
   // Small display highlight cycles, independently of the camera.
   const scan=box(0,.61,-5.94,.4,.025,.018,pink);
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
-  function pick(x:number,y:number){
+  function pick(x:number,y:number,forScroll=false){
    const b=canvas.getBoundingClientRect();pointer.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1);
    raycaster.setFromCamera(pointer,camera);
-   return raycaster.intersectObjects(hitTargets,false)[0]?.object.userData.action as string|undefined;
+   const hits=raycaster.intersectObjects(hitTargets,false);if(forScroll&&hits.some(h=>h.object.userData.action==="about"))return "about";return hits[0]?.object.userData.action as string|undefined;
   }
   function resize(){const w=Math.max(1,el!.clientWidth),h=Math.max(1,el!.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<.85?90:70;camera.updateProjectionMatrix();dirty=true;}
   const ro=new ResizeObserver(resize);ro.observe(el);resize();
@@ -222,9 +222,9 @@ export default function ImmersiveRoom({project,onLeave,active}:Props){
    if(e.type!=="pointerup"||total>8)return;
    const action=pick(e.clientX,e.clientY);
    if(action==="project")window.open(project.href,"_blank","noopener,noreferrer");
-   else if(action==="gallery"){desiredYaw=Math.PI;walkZ=8.6;dirty=true;}
+   else if(action==="gallery"){desiredYaw=Math.PI;walkZ=8.6;dirty=true;}else if(action==="about"&&matchMedia("(pointer: coarse)").matches)exit("about");
   }
-  function wheel(e:WheelEvent){e.preventDefault();if(!entryDone||exiting)return;const action=pick(e.clientX,e.clientY);const now=performance.now();if(action==="about"&&e.deltaY>0){scrollIntent=(now-lastWheel>500?0:scrollIntent)+e.deltaY;lastWheel=now;if(scrollIntent>=55)exit("about");return;}scrollIntent=0;walk(clamp(e.deltaY*.0025,-.4,.4));}
+  function wheel(e:WheelEvent){e.preventDefault();if(!entryDone||exiting)return;const action=pick(e.clientX,e.clientY,true);const now=performance.now();if(action==="about"&&e.deltaY>0){scrollIntent=(now-lastWheel>500?0:scrollIntent)+e.deltaY;lastWheel=now;if(scrollIntent>=55)exit("about");return;}scrollIntent=0;walk(clamp(e.deltaY*.0025,-.4,.4));}
   function key(e:KeyboardEvent){
    if(!entryDone||exiting)return;
    if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","w","s","W","S"].includes(e.key))e.preventDefault();
