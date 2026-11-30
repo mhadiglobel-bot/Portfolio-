@@ -175,7 +175,7 @@ export default function Work() {
   const project = selected === null ? null : projects[selected];
   return (
     <section id="work" ref={sectionRef} className={styles.work} data-phase={phase}
-      style={{ "--focus-x": shift.x + "px", "--focus-y": shift.y + "px" } as CSSProperties}
+      style={{ "--focus-x": shift.x + "px", "--focus-y": shift.y + "px", "--focus-x-mid": shift.x*.68 + "px", "--focus-y-mid": shift.y*.68 + "px" } as CSSProperties}
       aria-label="Selected work. Enter a project through one of five doors.">
       <div className={styles.background} aria-hidden="true"><div className={styles.ceiling}/><div className={styles.sideGlow}/><div className={styles.floor}/></div>
       <div className={styles.gallery} data-phase={phase}>
