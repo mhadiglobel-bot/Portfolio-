@@ -9,8 +9,8 @@ import ProjectLogo from "./ProjectLogo";
 import styles from "./DoorExperience.module.css";
 
 type Phase = "idle" | "opening" | "inside" | "closing";
-const OPEN_MS = 1280;
-const CLOSE_MS = 850;
+const OPEN_MS = 1550;
+const CLOSE_MS = 1450;
 
 function Gate({ project, index, active, onActivate, buttonRef }: {
   project: Project; index: number; active: boolean; onActivate: () => void;
@@ -122,7 +122,7 @@ export default function Work() {
         <div className={styles.gates} aria-label="Choose a project" inert={phase !== "idle"}>
           {projects.map((item, index) => (
             <Gate key={item.index} project={item} index={index}
-              active={selected === index && phase !== "closing"}
+              active={selected === index && phase !== "idle"}
               buttonRef={element => { gateRefs.current[index] = element; }}
               onActivate={() => openDoor(index)} />
           ))}
