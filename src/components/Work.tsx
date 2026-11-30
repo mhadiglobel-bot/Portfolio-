@@ -1,112 +1,156 @@
 "use client";
 
-import OrbitalStage from "./OrbitalStage";
-import orbit from "./Orbit.module.css";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { projects } from "@/lib/projects";
-import styles from "./PortfolioSections.module.css";
+import styles from "./FiveGates.module.css";
 
+const ProjectRoom = dynamic(() => import("./ProjectRoom"), {
+  ssr: false,
+  loading: () => <div className={styles.loading}>Preparing your gallery...</div>,
+});
 
+const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
 export default function Work() {
-  const root = useRef<HTMLElement>(null);
-  const pin = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState(0);
-  const [reduced, setReduced] = useState(false);
-  const last = projects.length - 1;
+  const sectionRef = useRef<HTMLElement>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [progress, setProgress] = useState(0);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce), (max-height: 540px)");
-    let frame = 0;
-    let previous = 0;
-    let displayed = 0;
-    let published = -1;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const change = () => setReducedMotion(media.matches);
+    change();
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
 
-    const draw = (time: number) => {
-      frame = 0;
-      const section = root.current;
-      const sticky = pin.current;
-      if (!section || !sticky) return;
-
+  useEffect(() => {
+    if (selected === null) return;
+    let raf = 0;
+    let previous = -1;
+    const update = () => {
+      raf = 0;
+      const section = sectionRef.current;
+      if (!section) return;
       const rect = section.getBoundingClientRect();
-      const travel = Math.max(1, section.offsetHeight - sticky.offsetHeight);
-      const target = media.matches ? 0 : Math.min(last, Math.max(0, (-rect.top / travel) * last));
-      const delta = target - displayed;
-      displayed = media.matches || Math.abs(delta) < 0.001
-        ? target
-        : displayed + delta * (1 - Math.exp(-Math.min(64, time - previous) / 105));
-      previous = time;
-
-      const pinned = !media.matches && rect.top <= 1 && rect.bottom >= window.innerHeight - 1;
-      section.toggleAttribute("data-pinned", pinned);
-
-      if (Math.abs(displayed - published) > 0.002 || published < 0) {
-        published = displayed;
-        setPosition(displayed);
-      }
-      if (!media.matches && Math.abs(displayed - target) > 0.001) {
-        frame = requestAnimationFrame(draw);
+      const travel = Math.max(1, rect.height - window.innerHeight);
+      const value = clamp(-rect.top / travel);
+      if (Math.abs(value - previous) > 0.001) {
+        previous = value;
+        setProgress(value);
       }
     };
-
-    const queue = () => { if (!frame) frame = requestAnimationFrame(draw); };
-    const configure = () => { setReduced(media.matches); queue(); };
-    configure();
+    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);
-    media.addEventListener("change", configure);
-
     return () => {
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(raf);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
-      media.removeEventListener("change", configure);
-      root.current?.removeAttribute("data-pinned");
     };
-  }, [last]);
+  }, [selected]);
 
-  function choose(index: number) {
-    if (!root.current || !pin.current || reduced || last <= 0) {
-      setPosition(index);
-      return;
-    }
-    const rect = root.current.getBoundingClientRect();
-    const travel = Math.max(1, root.current.offsetHeight - pin.current.offsetHeight);
-    window.scrollTo({
-      top: window.scrollY + rect.top + (index / last) * travel,
-      behavior: "smooth",
-    });
+  useEffect(() => {
+    const keyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && selected !== null) exitRoom();
+    };
+    window.addEventListener("keydown", keyDown);
+    return () => window.removeEventListener("keydown", keyDown);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selected]);
+
+  const project = selected === null ? null : projects[selected];
+  const roomProgress = clamp((progress - 0.11) / 0.70);
+  const roomOpacity = clamp((progress - 0.10) / 0.28);
+  const roomReady = progress > 0.68;
+
+  function openDoor(index: number) {
+    setProgress(0);
+    setSelected(index);
   }
 
-  const active = Math.max(0, Math.min(last, Math.round(position)));
-  const project = projects[active];
-  if (!project) return null;
+  function exitRoom() {
+    const section = sectionRef.current;
+    if (section) {
+      window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top, behavior: "auto" });
+    }
+    setSelected(null);
+    setProgress(0);
+  }
 
   return (
-    <section id="work" ref={root} className={styles.runway}
-      style={{ "--travel": (last * 90) + "svh" } as CSSProperties}
-      data-reduced={reduced ? "true" : undefined}>
-      <div ref={pin} className={styles.pin}>
-        <div className={"container-x "+orbit.layout}>
-          <h2>Selected <em>projects.</em></h2>
-          <OrbitalStage position={position} projects={projects} />
-          <div className={orbit.caption} key={project.href}>
-            <h3>{project.name}</h3><p>{project.description}</p>
-            <a href={project.href} target="_blank" rel="noreferrer">View live project ↗</a>
+    <section
+      id="work"
+      ref={sectionRef}
+      className={[styles.section, selected !== null ? styles.sectionActive : ""].join(" ")}
+      aria-label="Explore selected projects"
+      style={{ "--entry": progress, "--room-opacity": roomOpacity } as CSSProperties}
+    >
+      <div className={styles.viewport}>
+        <div className={styles.ambient} aria-hidden="true" />
+        <div className={styles.gridLines} aria-hidden="true" />
+
+        <div className={styles.heading} data-entered={roomReady ? "true" : undefined}>
+          <span className={styles.eyebrow}>MUHAMMAD HADI / SELECTED WORK</span>
+          <h2>Five gates. <em>Five worlds.</em></h2>
+          <p>Choose a door to enter the experience. Or keep scrolling to explore the rest.</p>
+        </div>
+
+        <div className={styles.gateRow} aria-label="Choose a project" aria-hidden={roomReady} inert={roomReady}>
+          {projects.map((item, index) => (
+            <button
+              type="button"
+              key={item.href}
+              className={styles.gate}
+              style={{ "--gate-accent": item.accent } as CSSProperties}
+              data-open={selected === index ? "true" : undefined}
+              onClick={() => openDoor(index)}
+              aria-label={"Open " + item.name + " project gate"}
+              aria-pressed={selected === index}
+            >
+              <span className={styles.gateArch} aria-hidden="true">
+                <span className={styles.gateInside} />
+                <span className={styles.gateSlab}>
+                  <span className={styles.gateNumber}>{item.index}</span>
+                  <span className={styles.gateMark}>{item.wordmark}</span>
+                  <span className={styles.gateTitle}>{item.name}</span>
+                  <span className={styles.gateHandle}><span /></span>
+                  <span className={styles.gateTag}>{item.category}</span>
+                </span>
+              </span>
+              <span className={styles.gateUnder}>ENTER PROJECT <span aria-hidden="true">↗</span></span>
+            </button>
+          ))}
+        </div>
+
+        {project && (
+          <div className={[styles.roomSlot, roomReady ? styles.roomInteractive : ""].join(" ")}>
+            <ProjectRoom
+              project={project}
+              progress={reducedMotion ? Math.min(roomProgress, 1) : roomProgress}
+              interactive={roomReady}
+            />
           </div>
-          <nav className={orbit.pages} aria-label="Select a project">
-            {projects.map((item, index) => (
-              <button
-                key={item.href}
-                type="button"
-                aria-label={"Show " + item.name}
-                aria-current={index === active ? "step" : undefined}
-                onClick={() => choose(index)}
-              >
-                {item.index}
-              </button>
-            ))}
-          </nav>
+        )}
+
+        {selected !== null && (
+          <div className={styles.roomTopbar}>
+            <button className={styles.exitButton} onClick={exitRoom} type="button">← Exit room</button>
+            <span className={styles.roomCount}>{project?.name} &nbsp; / &nbsp; {projects[selected].index} OF 05</span>
+          </div>
+        )}
+
+        <div className={styles.scrollNote} data-entered={selected !== null ? "true" : undefined}>
+          {selected === null ? (
+            <span>CLICK A DOOR TO ENTER <span className={styles.dot}>✦</span> SCROLL TO CONTINUE ↓</span>
+          ) : roomReady ? (
+            <span>DRAG TO LOOK AROUND <span className={styles.dot}>✦</span> EXIT TO RETURN</span>
+          ) : (
+            <span>DOOR UNLOCKED <span className={styles.dot}>✦</span> SCROLL TO WALK INSIDE ↓</span>
+          )}
         </div>
       </div>
     </section>
