@@ -140,9 +140,10 @@ export default function CursorGlow(){
     lastMove=now;
     if(!frame)frame=requestAnimationFrame(draw);
    }
-   function touch(e:TouchEvent){const t=e.touches[0];if(t)track(t.clientX,t.clientY);}
+   function suppress(target:EventTarget|null){if(target instanceof Element&&target.closest("[data-no-cursor-glow]")){if(frame)cancelAnimationFrame(frame);frame=0;lastMove=0;resize();return true;}return false;}
+   function touch(e:TouchEvent){if(suppress(e.target))return;const t=e.touches[0];if(t)track(t.clientX,t.clientY);}
    function move(e:PointerEvent){
-    if(e.pointerType==="touch")return;
+    if(e.pointerType==="touch"||suppress(e.target))return;
     track(e.clientX,e.clientY);
     const card=e.target instanceof Element?e.target.closest<HTMLElement>(".card-hover,.reel-image"):null;
     if(card!==lit){lit?.removeAttribute("data-lit");card?.setAttribute("data-lit","");lit=card;}

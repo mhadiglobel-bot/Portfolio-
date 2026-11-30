@@ -61,6 +61,10 @@ export default function SmoothScroll() {
     };
     window.addEventListener("portfolio:intro-done", handleIntroDone);
 
+    const lockRoom=()=>lenis.stop();
+    const unlockRoom=()=>lenis.start();
+    const goAbout=()=>{lenis.start();const target=document.getElementById("about");if(target)lenis.scrollTo(target,{offset:-72,duration:1.65,easing:t=>t*t*(3-2*t),lerp:0});};
+    window.addEventListener("portfolio:room-lock",lockRoom);window.addEventListener("portfolio:room-unlock",unlockRoom);window.addEventListener("portfolio:go-about",goAbout);
     const onScroll = () => ScrollTrigger.update();
     lenis.on("scroll", onScroll);
 
@@ -195,6 +199,7 @@ export default function SmoothScroll() {
       lenis.off("scroll", onScroll);
       document.removeEventListener("pointerover",onHeading);
       document.removeEventListener("focusin",onHeading);
+      window.removeEventListener("portfolio:room-lock",lockRoom);window.removeEventListener("portfolio:room-unlock",unlockRoom);window.removeEventListener("portfolio:go-about",goAbout);
       lenis.destroy();
       gsap.ticker.remove(raf);
     };
