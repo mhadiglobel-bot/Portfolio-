@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { projects } from "@/lib/projects";
 import ProjectLogo from "./ProjectLogo";
 import styles from "./FiveGates.module.css";
@@ -12,7 +12,7 @@ const ProjectRoom = dynamic(() => import("./ProjectRoom"), {
 });
 const clamp=(n:number)=>Math.min(1,Math.max(0,n));
 
-function Gate({item,index,selected,onClick}:{item:(typeof projects)[number];index:number;selected:boolean;onClick:()=>void}) {
+function Gate({item,index,selected,onClick}:{item:(typeof projects)[number];index:number;selected:boolean;onClick:(event:MouseEvent<HTMLButtonElement>)=>void}) {
   return <button type="button" className={styles.gate} data-selected={selected?"true":undefined}
     aria-pressed={selected} aria-label={"Open "+item.name+" gate"} onClick={onClick}
     style={{"--gate-accent":item.accent} as CSSProperties}>
@@ -42,6 +42,7 @@ export default function Work() {
   const frame=useRef(0);
   const [selected,setSelected]=useState<number|null>(null);
   const [progress,setProgress]=useState(0);
+  const [gateOffset,setGateOffset]=useState(0);
   const [reduceMotion,setReduceMotion]=useState(false);
 
   useEffect(()=>{
@@ -87,7 +88,7 @@ export default function Work() {
       <div className={styles.sideArchitectural} aria-hidden="true"/>
       <div className={styles.floor} aria-hidden="true"/>
       <div className={styles.gallery} data-fading={fade>.85?"true":undefined}
-        style={{"--zoom-scale":1+progress*2.35,"--zoom-offset":active?(2-selected!)*progress*12+"%":"0%"} as CSSProperties}>
+        style={{"--zoom-scale":1+progress*2.35,"--zoom-offset":active ? gateOffset * ((1+progress*2.35)-1+clamp(progress/.24))+"px" : "0px"} as CSSProperties}>
         <header className={styles.heading}>
           <span>MUHAMMAD HADI / SELECTED WORK</span>
           <h2>Five gates. <em>Five worlds.</em></h2>
@@ -96,7 +97,7 @@ export default function Work() {
         </header>
         <div className={styles.gateRow} role="group" aria-label="Five project doors" inert={fade>.85}>
           {projects.map((item,index)=><Gate key={item.index} item={item} index={index}
-            selected={index===selected} onClick={()=>{if(selected===null){setProgress(0);setSelected(index)}}}/>)}
+            selected={index===selected} onClick={(event)=>{if(selected===null){const rect=event.currentTarget.getBoundingClientRect();setGateOffset(window.innerWidth/2 - (rect.left + rect.width/2));setProgress(0);setSelected(index)}}}/>)}
         </div>
       </div>
       {active&&<div className={styles.roomLayer} data-interactive={roomReady?"true":undefined}

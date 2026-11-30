@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Text } from "@react-three/drei";
 import * as THREE from "three";
 import type { Project } from "@/lib/projects";
 import { projects } from "@/lib/projects";
@@ -52,7 +51,7 @@ function GlowStrip({position,rotation=[0,0,0],size,color="#ff3d9a"}:{
     <meshBasicMaterial color={color} toneMapped={false} side={THREE.DoubleSide}/>
   </mesh>;
 }
-function Door({x,index,accent}:{x:number;index:number;accent:string}){
+function Door({x,accent}:{x:number;accent:string}){
   return <group position={[x,0,10]}>
     <mesh position={[0,2.2,-.04]}>
       <boxGeometry args={[1.99,4.4,.17]}/><meshStandardMaterial color="#170b20" roughness={.46} metalness={.46}/>
@@ -64,7 +63,6 @@ function Door({x,index,accent}:{x:number;index:number;accent:string}){
     <mesh position={[.96,2.2,-.19]}><boxGeometry args={[.05,4.4,.06]}/><meshBasicMaterial color={accent}/></mesh>
     <mesh position={[0,4.37,-.19]}><boxGeometry args={[1.94,.07,.05]}/><meshBasicMaterial color={accent}/></mesh>
     <mesh position={[.63,1.9,-.25]}><sphereGeometry args={[.12,8,8]}/><meshStandardMaterial color="#ffd2e9" metalness={.7} roughness={.19}/></mesh>
-    <Text position={[0,3.17,-.28]} rotation={[0,Math.PI,0]} fontSize={.36} color="#f5b6e0" anchorX="center" anchorY="middle">{projects[index].wordmark}</Text>
   </group>;
 }
 function RoomScene({progress,yaw,pitch}: {progress:number;yaw:number;pitch:number}) {
@@ -108,7 +106,7 @@ function RoomScene({progress,yaw,pitch}: {progress:number;yaw:number;pitch:numbe
     {/* Gallery beyond the doorway, in the same 3D coordinate system. */}
     <Wall position={[0,3,10.4]} size={[17.2,6.0]} color="#130a1b"/>
     <GlowStrip position={[0,6.15,10.3]} size={[16,.08]} color="#f36cbf"/>
-    {projects.map((p,i)=><Door key={p.index} index={i} x={-5.9+i*2.95} accent={p.accent}/>)}
+    {projects.map((p,i)=><Door key={p.index} x={-5.9+i*2.95} accent={p.accent}/>)}
   </>;
 }
 
