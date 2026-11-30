@@ -1,156 +1,152 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { projects } from "@/lib/projects";
+import ProjectLogo from "./ProjectLogo";
 import styles from "./FiveGates.module.css";
 
 const ProjectRoom = dynamic(() => import("./ProjectRoom"), {
   ssr: false,
-  loading: () => <div className={styles.loading}>Preparing your gallery...</div>,
+  loading: () => <div className={styles.loading}>Preparing the project room...</div>,
 });
 
-const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value));
+const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 export default function Work() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const root = useRef<HTMLElement>(null);
+  const animation = useRef(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [progress, setProgress] = useState(0);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reduce, setReduce] = useState(false);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const change = () => setReducedMotion(media.matches);
-    change();
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
+    const mq = matchMedia("(prefers-reduced-motion:reduce)");
+    const update = () => setReduce(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (selected === null) {
+      setProgress(0);
+      return;
+    }
+    const update = () => {
+      animation.current = 0;
+      if (!root.current) return;
+      const bounds = root.current.getBoundingClientRect();
+      const travel = Math.max(1, bounds.height - innerHeight);
+      setProgress(clamp(-bounds.top / travel));
+    };
+    const schedule = () => {
+      if (!animation.current) animation.current = requestAnimationFrame(update);
+    };
+    update();
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    return () => {
+      removeEventListener("scroll", schedule);
+      removeEventListener("resize", schedule);
+      cancelAnimationFrame(animation.current);
+      animation.current = 0;
+    };
+  }, [selected]);
+
+  const exit = useCallback(() => {
+    const el = root.current;
+    if (el) {
+      scrollTo({ top: scrollY + el.getBoundingClientRect().top, behavior: "instant" });
+    }
+    setProgress(0);
+    setSelected(null);
   }, []);
 
   useEffect(() => {
     if (selected === null) return;
-    let raf = 0;
-    let previous = -1;
-    const update = () => {
-      raf = 0;
-      const section = sectionRef.current;
-      if (!section) return;
-      const rect = section.getBoundingClientRect();
-      const travel = Math.max(1, rect.height - window.innerHeight);
-      const value = clamp(-rect.top / travel);
-      if (Math.abs(value - previous) > 0.001) {
-        previous = value;
-        setProgress(value);
-      }
+    const handler = (event: KeyboardEvent) => {
+      if (event.key === "Escape") exit();
     };
-    const queue = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
-    window.addEventListener("scroll", queue, { passive: true });
-    window.addEventListener("resize", queue);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", queue);
-      window.removeEventListener("resize", queue);
-    };
-  }, [selected]);
-
-  useEffect(() => {
-    const keyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && selected !== null) exitRoom();
-    };
-    window.addEventListener("keydown", keyDown);
-    return () => window.removeEventListener("keydown", keyDown);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected]);
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [selected, exit]);
 
   const project = selected === null ? null : projects[selected];
-  const roomProgress = clamp((progress - 0.11) / 0.70);
-  const roomOpacity = clamp((progress - 0.10) / 0.28);
+  const enter = clamp((progress - 0.08) / 0.68);
+  const roomVisible = clamp((progress - 0.09) / 0.25);
   const roomReady = progress > 0.68;
-
-  function openDoor(index: number) {
-    setProgress(0);
-    setSelected(index);
-  }
-
-  function exitRoom() {
-    const section = sectionRef.current;
-    if (section) {
-      window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top, behavior: "auto" });
-    }
-    setSelected(null);
-    setProgress(0);
-  }
 
   return (
     <section
+      ref={root}
       id="work"
-      ref={sectionRef}
-      className={[styles.section, selected !== null ? styles.sectionActive : ""].join(" ")}
-      aria-label="Explore selected projects"
-      style={{ "--entry": progress, "--room-opacity": roomOpacity } as CSSProperties}
+      aria-label="Selected projects, five interactive gates"
+      className={[styles.section, project ? styles.expanded : ""].join(" ")}
+      style={{ "--travel-progress": progress, "--room-visibility": roomVisible } as CSSProperties}
     >
       <div className={styles.viewport}>
-        <div className={styles.ambient} aria-hidden="true" />
-        <div className={styles.gridLines} aria-hidden="true" />
+        <div className={styles.halo} aria-hidden="true" />
+        <div className={styles.ceiling} aria-hidden="true" />
+        <div className={styles.gallerySides} aria-hidden="true" />
+        <div className={styles.floor} aria-hidden="true" />
+        <div className={styles.galleryContent} data-fading={progress > 0.14 ? "true" : undefined}>
+          <div className={styles.title}>
+            <span>MUHAMMAD HADI / SELECTED WORK</span>
+            <h2>Five gates. <em>Five worlds.</em></h2>
+            <p>Choose a door to enter the experience. Or keep scrolling to explore the rest.</p>
+          </div>
 
-        <div className={styles.heading} data-entered={roomReady ? "true" : undefined}>
-          <span className={styles.eyebrow}>MUHAMMAD HADI / SELECTED WORK</span>
-          <h2>Five gates. <em>Five worlds.</em></h2>
-          <p>Choose a door to enter the experience. Or keep scrolling to explore the rest.</p>
-        </div>
-
-        <div className={styles.gateRow} aria-label="Choose a project" aria-hidden={roomReady} inert={roomReady}>
-          {projects.map((item, index) => (
-            <button
-              type="button"
-              key={item.href}
-              className={styles.gate}
-              style={{ "--gate-accent": item.accent } as CSSProperties}
-              data-open={selected === index ? "true" : undefined}
-              onClick={() => openDoor(index)}
-              aria-label={"Open " + item.name + " project gate"}
-              aria-pressed={selected === index}
-            >
-              <span className={styles.gateArch} aria-hidden="true">
-                <span className={styles.gateInside} />
-                <span className={styles.gateSlab}>
-                  <span className={styles.gateNumber}>{item.index}</span>
-                  <span className={styles.gateMark}>{item.wordmark}</span>
-                  <span className={styles.gateTitle}>{item.name}</span>
-                  <span className={styles.gateHandle}><span /></span>
-                  <span className={styles.gateTag}>{item.category}</span>
+          <div className={styles.gates} aria-label="Project entrances">
+            {projects.map((item, index) => (
+              <button
+                key={item.index}
+                type="button"
+                aria-label={"Open the " + item.name + " gate"}
+                aria-pressed={selected === index}
+                data-opening={selected === index ? "true" : undefined}
+                className={styles.gate}
+                style={{ "--accent": item.accent } as CSSProperties}
+                onClick={() => {
+                  if (selected !== null && selected !== index) return;
+                  setSelected(index);
+                }}
+              >
+                <span className={styles.arch}>
+                  <span className={styles.doorGlow} />
+                  <span className={styles.door}>
+                    <span className={styles.doorNo}>{item.index.padStart(2,"0")}</span>
+                    <span className={styles.logoBadge}><ProjectLogo project={item} /></span>
+                    <strong>{item.name}</strong>
+                    <span className={styles.category}>{item.category}</span>
+                    <span className={styles.waveDecoration} />
+                    <span className={styles.handle}><span /></span>
+                    <span className={styles.gateAction}>ENTER PROJECT ↗</span>
+                  </span>
                 </span>
-              </span>
-              <span className={styles.gateUnder}>ENTER PROJECT <span aria-hidden="true">↗</span></span>
-            </button>
-          ))}
+              </button>
+            ))}
+          </div>
         </div>
 
         {project && (
-          <div className={[styles.roomSlot, roomReady ? styles.roomInteractive : ""].join(" ")}>
-            <ProjectRoom
-              project={project}
-              progress={reducedMotion ? Math.min(roomProgress, 1) : roomProgress}
-              interactive={roomReady}
-            />
+          <div className={styles.roomLayer} data-active={roomReady ? "true" : undefined}>
+            <ProjectRoom project={project} progress={reduce ? Math.min(enter, 1) : enter} interactive={roomReady} onExit={exit} />
           </div>
         )}
 
-        {selected !== null && (
-          <div className={styles.roomTopbar}>
-            <button className={styles.exitButton} onClick={exitRoom} type="button">← Exit room</button>
-            <span className={styles.roomCount}>{project?.name} &nbsp; / &nbsp; {projects[selected].index} OF 05</span>
+        {project && (
+          <div className={styles.roomHud}>
+            <button type="button" onClick={exit}>← Exit room</button>
+            <span>{project.name} <i /> {project.index} OF 05</span>
           </div>
         )}
-
-        <div className={styles.scrollNote} data-entered={selected !== null ? "true" : undefined}>
-          {selected === null ? (
-            <span>CLICK A DOOR TO ENTER <span className={styles.dot}>✦</span> SCROLL TO CONTINUE ↓</span>
-          ) : roomReady ? (
-            <span>DRAG TO LOOK AROUND <span className={styles.dot}>✦</span> EXIT TO RETURN</span>
-          ) : (
-            <span>DOOR UNLOCKED <span className={styles.dot}>✦</span> SCROLL TO WALK INSIDE ↓</span>
-          )}
+        <div className={styles.help} aria-live="polite">
+          {selected === null
+            ? <>✦ CLICK A DOOR TO ENTER <b>·</b> SCROLL TO CONTINUE ↓</>
+            : roomReady
+              ? <>✦ DRAG TO LOOK AROUND <b>·</b> CLICK THE GALLERY GATE TO RETURN</>
+              : <>✦ DOOR UNLOCKED <b>·</b> SCROLL TO WALK INSIDE ↓</>}
         </div>
       </div>
     </section>
