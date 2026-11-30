@@ -6,243 +6,185 @@ import { projects } from "@/lib/projects";
 import ProjectLogo from "./ProjectLogo";
 import styles from "./FiveGates.module.css";
 
-type Props = {
-  project: Project;
-  progress: number;
-  interactive: boolean;
-  onExit: () => void;
-};
-type Tab = "overview" | "showcase" | "screens" | "process";
-const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-const auditionFeatures = [
-  ["✂", "Trim & arrange", "Precise edits, right in your browser."],
-  ["◉", "Vocal separation", "Separate voice and instrumental tracks."],
-  ["♫", "Audio effects", "Fine-tune the sound and experiment."],
-  ["↗", "Fast workflow", "One focused audio creation workspace."],
+type Props={project:Project;progress:number;interactive:boolean;onExit:()=>void};
+type ExhibitTab="overview"|"audio"|"screens"|"tech";
+const tabs:{id:ExhibitTab;label:string;icon:string}[]=[
+  {id:"overview",label:"Project Overview",icon:"▣"},
+  {id:"audio",label:"Audio Showcase",icon:"◇"},
+  {id:"screens",label:"Screens Gallery",icon:"▧"},
+  {id:"tech",label:"Tech & Process",icon:"⌘"},
 ];
-const tabs: { id: Tab; icon: string; label: string }[] = [
-  { id: "overview", icon: "▣", label: "Project Overview" },
-  { id: "showcase", icon: "◇", label: "Audio Showcase" },
-  { id: "screens", icon: "▧", label: "Screens Gallery" },
-  { id: "process", icon: "⌘", label: "Tech & Process" },
+const audixoFeatures=[
+  {icon:"◉",title:"Recording",subtitle:"Capture audio in the browser"},
+  {icon:"✂",title:"Audio Trimming",subtitle:"Edit and refine clips"},
+  {icon:"♫",title:"Vocal Separation",subtitle:"Explore voice and music"},
+  {icon:"✦",title:"Audio Effects",subtitle:"Shape the final sound"},
 ];
-
-function HeadphoneIcon() {
-  return (
-    <svg viewBox="0 0 150 150" aria-hidden="true" fill="none">
-      <path d="M31 87V70a44 44 0 0 1 88 0v17" stroke="currentColor" strokeWidth="10" strokeLinecap="round"/>
-      <rect x="19" y="75" width="31" height="51" rx="15" stroke="currentColor" strokeWidth="8" />
-      <rect x="100" y="75" width="31" height="51" rx="15" stroke="currentColor" strokeWidth="8" />
-      <path d="M120 124c-3 18-17 19-36 19" stroke="currentColor" strokeWidth="5"/>
-    </svg>
-  );
+function normalize(angle:number){return ((angle%360)+360)%360}
+function distance(a:number,b:number){let delta=Math.abs(normalize(a)-normalize(b));return Math.min(delta,360-delta)}
+function clamp(n:number,min:number,max:number){return Math.max(min,Math.min(max,n))}
+function viewProps(yaw:number,center:number):{style:CSSProperties;active:boolean}{
+  const dist=distance(yaw,center);
+  const opacity=clamp((105-dist)/65,0,1);
+  const signed=((yaw-center+540)%360)-180;
+  const tilt=clamp(signed/4,-16,16);
+  return {style:{opacity,transform:"perspective(1500px) translateX("+clamp(signed*-.20,-30,30)+"px) rotateY("+tilt+"deg) scale("+(1-Math.min(dist,90)*.0018)+")",pointerEvents:dist<38?"auto":"none"},active:dist<38};
 }
-function EarbudIcon() {
-  return (
-    <svg viewBox="0 0 150 150" aria-hidden="true" fill="none">
-      <path d="M45 35c-12-10-30-4-32 12-3 15 10 26 25 24l6 48" stroke="currentColor" strokeWidth="9" strokeLinecap="round"/>
-      <path d="M105 35c12-10 30-4 32 12 3 15-10 26-25 24l-6 48" stroke="currentColor" strokeWidth="9" strokeLinecap="round"/>
-      <path d="M45 35c15-13 31-11 36 3M105 35c-12-12-27-12-34-2" stroke="currentColor" strokeWidth="6" strokeLinecap="round"/>
-    </svg>
-  );
-}
-
-function Waveform({ active }: { active: boolean }) {
-  return (
-    <div className={styles.waveform} aria-label="Decorative animated audio waveform">
-      {Array.from({ length: 53 }, (_, i) => {
-        const height = 14 + Math.abs(Math.sin(i * 2.37) * Math.cos(i * 0.49)) * 82;
-        return <span key={i} className={active ? styles.waveActive : ""} style={{ "--bar": height + "%", "--delay": (i * 29) + "ms" } as CSSProperties} />;
-      })}
+function AudioWave({playing}:{playing:boolean}){return <div className={styles.waveforms} aria-label="Decorative audio waveform">
+  {Array.from({length:43},(_,i)=><i key={i} className={playing?styles.wavePlaying:""} style={{"--wave-size":(14+Math.abs(Math.sin(i*1.87)*Math.cos(i*.32))*78)+"%","--delay":(i*31)+"ms"} as CSSProperties}/>)}
+</div>}
+function AudioIcon({kind}:{kind:"headphone"|"earbud"}){return kind==="headphone"?
+<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" aria-hidden="true"><path d="M27 89V69a48 48 0 0196 0v20"/><rect x="17" y="76" width="28" height="47" rx="13"/><rect x="105" y="76" width="28" height="47" rx="13"/><path d="M121 122q-4 20-34 20"/></svg>:
+<svg viewBox="0 0 150 150" fill="none" stroke="currentColor" strokeWidth="7" strokeLinecap="round" aria-hidden="true"><path d="M42 30C8 19 5 77 39 74l5 48M108 30c34-11 37 47 3 44l-5 48"/><path d="M38 42q-8 11 5 19M112 42q8 11-5 19"/></svg>}
+function Showcase({project,tab,setTab}:{project:Project;tab:ExhibitTab;setTab:(s:ExhibitTab)=>void}){
+  const audixo=project.name==="Audixo";
+  const [playing,setPlaying]=useState(false);
+  useEffect(()=>setPlaying(false),[tab,project.name]);
+  return <div className={styles.exhibitScreen}>
+    <div className={styles.screenToolbar}><span><i/> MUHAMMAD HADI / SELECTED WORK</span><span>{project.index} / 05</span></div>
+    <div className={styles.screenBody} key={tab}>
+      {tab==="overview"?<>
+        <div className={styles.screenIntro}>
+          <span className={styles.eyebrow}>PROJECT / {project.category}</span>
+          <h3>{audixo?<>A modern audio<br/>experience for <em>creators.</em></>:project.tagline}</h3>
+          <p>{project.description}</p>
+          <a target="_blank" rel="noreferrer noopener" href={project.href}>EXPLORE LIVE PROJECT ↗</a>
+          <button type="button" className={styles.minorAction} onClick={()=>setTab("audio")}>◇ Explore the showcase</button>
+        </div>
+        <div className={styles.screenPreview}>
+          <div className={styles.previewChrome}><span>● ● ●</span><span>{new URL(project.href).hostname}</span></div>
+          <img src={project.image} loading="lazy" alt={"Original screenshot of "+project.name}/>
+        </div>
+      </>:tab==="audio"?<div className={styles.audioPanel}>
+          <span className={styles.eyebrow}>{audixo?"BROWSER AUDIO STUDIO":"PROJECT EXPERIENCE"}</span>
+          <h3>{audixo?"Shape every sound.":project.name}</h3>
+          <p>{audixo?"Explore the recording, trimming, vocal separation and effects workflow. This waveform is a visual demo, not a real audio player.":project.description}</p>
+          <AudioWave playing={playing}/>
+          <div className={styles.waveTools}><button type="button" onClick={()=>setPlaying(v=>!v)}>{playing?"Ⅱ Pause visual":"▷ Play visual"}</button>{(audixo?["RECORD","TRIM","VOCALS","EFFECTS"]:project.tags).map(s=><span key={s}>{s}</span>)}</div>
+        </div>:tab==="screens"?<div className={styles.screensPanel}>
+          <span className={styles.eyebrow}>ORIGINAL PROJECT SCREENSHOT</span>
+          <img src={project.image} loading="lazy" alt={project.name+" screenshot"}/>
+          <a href={project.href} target="_blank" rel="noopener noreferrer">OPEN LIVE WEBSITE ↗</a>
+        </div>:<div className={styles.techPanel}>
+          <span className={styles.eyebrow}>PROCESS & TECHNOLOGY</span>
+          <h3>{project.name}</h3>
+          <p>{project.description}</p>
+          <div>{project.tags.map(t=><span key={t}>{t}</span>)}</div>
+          <button type="button" onClick={()=>setTab("overview")}>← Back to Overview</button>
+        </div>}
     </div>
-  );
+    <div className={styles.screenFoot}><span>●&nbsp; ACTIVE PROJECT SHOWCASE</span><span>{project.year}</span></div>
+  </div>;
 }
-
-function ProjectScreen({ project, tab, setTab }: { project: Project; tab: Tab; setTab: (tab: Tab) => void }) {
-  const audixo = project.name === "Audixo";
-  return (
-    <div className={styles.displayPanel}>
-      <div className={styles.displayTop}>
-        <span><i className={styles.liveDot} /> LIVE PORTFOLIO EXPERIENCE</span>
-        <span>{project.index} / {String(projects.length).padStart(2, "0")}</span>
-      </div>
-      <div className={styles.displayMain} key={tab}>
-        {tab === "overview" ? (
-          <>
-            <div className={styles.displayText}>
-              <span className={styles.displayKicker}>{project.category}</span>
-              <h3>{audixo ? <>An audio studio<br />built for <em>creators.</em></> : project.tagline}</h3>
-              <p>{project.description}</p>
-              <a href={project.href} target="_blank" rel="noopener noreferrer" className={styles.projectCta}>Visit live project ↗</a>
-            </div>
-            <div className={styles.screenshotCard}>
-              <div className={styles.browserBar}><b/><b/><b/><span>{new URL(project.href).hostname}</span></div>
-              <img src={project.image} alt={project.name + " actual project interface"} loading="lazy" />
-              <div className={styles.screenshotShine} />
-            </div>
-          </>
-        ) : tab === "showcase" ? (
-          <div className={styles.showcaseView}>
-            <span className={styles.displayKicker}>{audixo ? "AUDIO WORKSPACE / VISUAL DEMO" : "INTERACTIVE PRODUCT SHOWCASE"}</span>
-            <h3>{audixo ? "Every sound has a story." : project.name}</h3>
-            <p>{audixo ? "Trim, separate vocals and shape your audio. This waveform is a visual demo; visit the app to edit real audio." : project.description}</p>
-            <Waveform active />
-            <div className={styles.studioTools}>{(audixo ? ["TRIM", "VOCALS", "EFFECTS", "EXPORT"] : project.tags).map(s => <span key={s}>{s}</span>)}</div>
-            <a href={project.href} target="_blank" rel="noopener noreferrer" className={styles.projectCta}>Open the real app ↗</a>
-          </div>
-        ) : tab === "screens" ? (
-          <div className={styles.galleryView}>
-            <span className={styles.displayKicker}>ORIGINAL PROJECT SCREENSHOT</span>
-            <img src={project.image} alt={project.name + " website screenshot"} loading="lazy" />
-            <a href={project.href} target="_blank" rel="noopener noreferrer" className={styles.projectCta}>Explore live website ↗</a>
-          </div>
-        ) : (
-          <div className={styles.processView}>
-            <span className={styles.displayKicker}>THE BUILD / TECH & PROCESS</span>
-            <h3>{project.name}</h3>
-            <p>{project.description}</p>
-            <div className={styles.processTags}>{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-            <button type="button" onClick={() => setTab("overview")} className={styles.softButton}>← Back to project</button>
-          </div>
-        )}
-      </div>
-      <div className={styles.displayBottom}><i className={styles.liveDot}/> {project.name.toUpperCase()} / INTERACTIVE EXHIBIT <span>{project.year}</span></div>
-    </div>
-  );
-}
-
-export default function ProjectRoom({ project, progress, interactive, onExit }: Props) {
-  const [tab, setTab] = useState<Tab>("overview");
-  const [yaw, setYaw] = useState(0);
-  const [pitch, setPitch] = useState(0);
-  const [returning, setReturning] = useState(false);
-  const gesture = useRef<{ x: number; y: number; id: number } | null>(null);
-  const timer = useRef<number | null>(null);
-  const audixo = project.name === "Audixo";
-  const features = audixo ? auditionFeatures : project.tags.map(tag => ["✦", tag, project.tagline]);
-
-  useEffect(() => {
-    setYaw(0); setPitch(0); setTab("overview"); setReturning(false);
-  }, [project.href]);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-
-  function beginExit() {
-    if (returning) return;
-    setReturning(true);
-    setPitch(0);
+function GalleryThumbnail(){return <div className={styles.outsideGallery}>
+  <h3>Five gates. <em>Five worlds.</em></h3>
+  <div className={styles.outsideGates}>{projects.map(item=><span key={item.index}><i><ProjectLogo project={item}/></i><b>{item.name}</b></span>)}</div>
+</div>}
+export default function ProjectRoom({project,progress,interactive,onExit}:Props){
+  const [tab,setTab]=useState<ExhibitTab>("overview");
+  const [yaw,setYaw]=useState(0);
+  const [pitch,setPitch]=useState(0);
+  const [exiting,setExiting]=useState(false);
+  const start=useRef<{x:number;y:number;id:number}|null>(null);
+  const timeout=useRef<ReturnType<typeof setTimeout>|null>(null);
+  useEffect(()=>{setTab("overview");setYaw(0);setPitch(0);setExiting(false)},[project.href]);
+  useEffect(()=>()=>{if(timeout.current)clearTimeout(timeout.current)},[]);
+  const exitRoom=()=>{
+    if(exiting)return;
+    setExiting(true);
     setYaw(180);
-    timer.current = window.setTimeout(onExit, 800);
-  }
-  function onDown(e: PointerEvent<HTMLDivElement>) {
-    if (!interactive || returning || (e.target instanceof Element && e.target.closest("button,a"))) return;
-    gesture.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  }
-  function onMove(e: PointerEvent<HTMLDivElement>) {
-    const start = gesture.current;
-    if (!interactive || !start || start.id !== e.pointerId || returning) return;
-    setYaw(v => clamp(v - (e.clientX - start.x) * 0.28, -190, 190));
-    setPitch(v => clamp(v + (e.clientY - start.y) * 0.14, -22, 22));
-    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  }
-  function onUp(e: PointerEvent<HTMLDivElement>) {
-    if (gesture.current?.id !== e.pointerId) return;
-    gesture.current = null;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
-  }
-  const variables = {
-    "--look-y": yaw + "deg",
-    "--look-x": pitch + "deg",
-    "--walk": (progress * 470 - 345) + "px",
-    "--brand": project.accent,
-  } as CSSProperties;
-  const facingExit = Math.abs(yaw) > 105;
-  return (
-    <div
-      className={[styles.roomView, interactive ? styles.roomCanDrag : "", returning ? styles.returning : ""].join(" ")}
-      style={variables}
-      onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
-      aria-label={project.name + " 3D project room, drag to rotate"}
-    >
-      <div className={styles.roomWorld}>
-        <div className={[styles.roomFace, styles.frontWall].join(" ")}>
-          <div className={styles.roomCrown}><span>✦ {project.name.toUpperCase()} PROJECT ROOM ✦</span></div>
-          <div className={styles.roomBrand}><span className={styles.roomBrandLogo}><ProjectLogo project={project} /></span><strong>{project.name}</strong><small>{project.category}</small></div>
-          <div className={styles.roomInterior}>
-            <aside className={styles.wallSidebar}>
-              <div className={styles.sidebarIcon}><ProjectLogo project={project} /></div>
-              <h3>About {project.name}</h3>
-              <p>{project.description}</p>
-              <div className={styles.sidebarBullets}>{project.tags.map(x=><span key={x}>✧ {x}</span>)}</div>
-            </aside>
-            <div className={styles.centerDisplay}>
-              <ProjectScreen project={project} tab={tab} setTab={setTab} />
-            </div>
-            <aside className={styles.wallSidebar}>
-              <div className={styles.sidebarSymbol}>✧</div>
-              <h3>Key Features</h3>
-              <div className={styles.featureList}>
-                {features.map(([symbol, title, description]) => (
-                  <button type="button" key={title} onClick={() => setTab("showcase")} title={"Discover " + title}>
-                    <span>{symbol}</span><strong>{title}</strong><small>{description}</small>
-                  </button>
-                ))}
-              </div>
-            </aside>
-          </div>
-          <div className={styles.exhibitBase}>
-            <div className={styles.pedestal}>
-              <div className={styles.pedestalArt}><HeadphoneIcon /></div>
-              <button type="button" onClick={()=>setTab("showcase")}>◉ Explore audio tools ↗</button>
-            </div>
-            <div className={styles.roomTabs} role="tablist" aria-label="Project wall sections">
-              {tabs.map(item => (
-                <button
-                  key={item.id} role="tab" aria-selected={tab === item.id}
-                  className={tab === item.id ? styles.tabActive : ""}
-                  onClick={()=>setTab(item.id)} type="button"
-                >
-                  <span>{item.icon}</span>{item.label}
-                </button>
-              ))}
-            </div>
-            <div className={styles.pedestal}>
-              <div className={styles.pedestalArt}><EarbudIcon /></div>
-              <button type="button" onClick={()=>setTab("screens")}>▧ Screens gallery ↗</button>
-            </div>
-          </div>
-        </div>
-        <div className={[styles.roomFace, styles.leftWall].join(" ")}>
-          <div className={styles.alcove}><span>IMMERSIVE PROJECT EXPERIENCE</span><h3>Designed<br/><em>to explore.</em></h3><p>Drag to rotate and discover the room from every angle.</p></div>
-        </div>
-        <div className={[styles.roomFace, styles.rightWall].join(" ")}>
-          <div className={styles.alcove}><span>DISCOVER MORE</span><h3>Beyond<br/><em>the screen.</em></h3><p>Interact with project details, screenshots and the live application.</p></div>
-        </div>
-        <div className={[styles.roomFace, styles.backWall].join(" ")}>
-          <div className={styles.backArch}>
-            <span className={styles.backCaption}>THE GALLERY IS JUST OUTSIDE</span>
-            <h2>Five gates. <em>Five worlds.</em></h2>
-            <div className={styles.miniGates} aria-hidden="true">
-              {projects.map(item => <span key={item.index}><ProjectLogo project={item} /><small>{item.name}</small></span>)}
-            </div>
-            <button type="button" onClick={beginExit} className={styles.returnPortal}>← RETURN TO THE GALLERY</button>
-            <p>Click to turn around and return to the five gates.</p>
-          </div>
-        </div>
-        <div className={[styles.roomFace, styles.roomFloor].join(" ")}/>
-        <div className={[styles.roomFace, styles.roomCeiling].join(" ")}/>
+    setPitch(0);
+    timeout.current=setTimeout(onExit,670);
+  };
+  const down=(event:PointerEvent<HTMLDivElement>)=>{
+    if(!interactive||exiting||(event.target instanceof Element && event.target.closest("a,button,[role=tab]")))return;
+    start.current={x:event.clientX,y:event.clientY,id:event.pointerId};
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const move=(event:PointerEvent<HTMLDivElement>)=>{
+    const s=start.current;
+    if(!s||s.id!==event.pointerId||exiting||!interactive)return;
+    setYaw(y=>normalize(y-(event.clientX-s.x)*.32));
+    setPitch(p=>clamp(p+(event.clientY-s.y)*.1,-17,17));
+    start.current={x:event.clientX,y:event.clientY,id:event.pointerId};
+  };
+  const up=(event:PointerEvent<HTMLDivElement>)=>{
+    if(start.current?.id!==event.pointerId)return;
+    start.current=null;
+    if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
+  };
+  const front=viewProps(yaw,0),right=viewProps(yaw,90),back=viewProps(yaw,180),left=viewProps(yaw,270);
+  return <div className={[styles.room,interactive?styles.roomDrag:"",exiting?styles.roomExiting:""].join(" ")}
+    style={{"--walk-in":progress,"--pitch":pitch+"deg","--brand":project.accent} as CSSProperties}
+    onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+    aria-label={"Explore "+project.name+" project room by dragging"}>
+    <div className={styles.roomCeiling} aria-hidden="true"/>
+    <div className={styles.roomColumns} aria-hidden="true"/>
+    <div className={styles.roomMarble} aria-hidden="true"/>
+    <div className={styles.roomFace} style={front.style} aria-hidden={!front.active} inert={!front.active}>
+      <div className={styles.roomHeading}><small>✦ {project.name.toUpperCase()} / PROJECT ROOM ✦</small>
+        <h2><span><ProjectLogo project={project}/></span>{project.name.toUpperCase()}</h2>
+        <p>{project.category}</p></div>
+      <div className={styles.roomMain}>
+        <button type="button" className={styles.archExit} onClick={exitRoom} aria-label="Return to Five Gates gallery">
+          <span className={styles.exitArchTop}>THE GALLERY</span>
+          <span className={styles.exitMini}><GalleryThumbnail/></span>
+          <strong>← RETURN TO GALLERY</strong>
+        </button>
+        <aside className={styles.infoPillar}>
+          <div className={styles.infoIcon}><ProjectLogo project={project}/></div>
+          <h3>About {project.name}</h3>
+          <p>{project.description}</p>
+          <div className={styles.infoBullets}>{project.tags.map(t=><span key={t}>✦ {t}</span>)}</div>
+        </aside>
+        <div className={styles.mainShowcase}><Showcase project={project} tab={tab} setTab={setTab}/></div>
+        <aside className={styles.featuresPillar}>
+          <span className={styles.featureSpark}>✦</span>
+          <h3>Key Features</h3>
+          {(project.name==="Audixo"?audixoFeatures:project.tags.map(x=>({icon:"✦",title:x,subtitle:project.tagline}))).map(item=><button key={item.title} type="button" onClick={()=>setTab("audio")}>
+            <span>{item.icon}</span><b>{item.title}</b><small>{item.subtitle}</small></button>)}
+        </aside>
       </div>
-      {interactive && (
-        <div className={styles.cameraOverlay}>
-          <span>{facingExit ? "GALLERY EXIT AHEAD" : "DRAG TO LOOK AROUND / 360° VIEW"}</span>
-          <div className={styles.cameraButtons}>
-            <button type="button" aria-label="Look left" onClick={()=>setYaw(v=>clamp(v+38,-190,190))}>←</button>
-            <button type="button" aria-label="Look forward" onClick={()=>{setYaw(0);setPitch(0)}}>◎</button>
-            <button type="button" aria-label="Look behind" onClick={()=>{setYaw(180);setPitch(0)}}>↶</button>
-            <button type="button" aria-label="Look right" onClick={()=>setYaw(v=>clamp(v-38,-190,190))}>→</button>
-          </div>
+      <div className={styles.roomLower}>
+        <button className={styles.pedestal} type="button" onClick={()=>setTab("audio")}><span><AudioIcon kind="headphone"/></span><b>Explore Audio Tools ›</b></button>
+        <div className={styles.roomTabs} role="tablist" aria-label="Room displays">
+          {tabs.map(item=><button key={item.id} type="button" role="tab" aria-selected={tab===item.id}
+          className={tab===item.id?styles.currentTab:""} onClick={()=>setTab(item.id)}><span>{item.icon}</span>{item.label}</button>)}
         </div>
-      )}
+        <button className={styles.pedestal} type="button" onClick={()=>setTab("screens")}><span><AudioIcon kind="earbud"/></span><b>See Project Screens ›</b></button>
+      </div>
     </div>
-  );
+    <div className={styles.roomFace} style={right.style} aria-hidden={!right.active} inert={!right.active}>
+      <div className={styles.sideRoom}>
+        <span>PROJECT DETAILS / {project.name.toUpperCase()}</span>
+        <h3>Beyond<br/><em>the screen.</em></h3>
+        <p>{project.description}</p>
+        <div className={styles.sideFrames}>{project.tags.map(t=><button key={t} type="button" onClick={()=>{setTab("tech");setYaw(0)}}>{t} ↗</button>)}</div>
+        <button type="button" onClick={()=>setYaw(0)}>↶ VIEW MAIN SCREEN</button>
+      </div>
+    </div>
+    <div className={styles.roomFace} style={back.style} aria-hidden={!back.active} inert={!back.active}>
+      <div className={styles.backPortal}>
+        <span>THE GALLERY IS JUST OUTSIDE</span>
+        <GalleryThumbnail/>
+        <button type="button" onClick={exitRoom}>← RETURN TO THE GALLERY</button>
+        <p>Click the open gate to return to all five projects.</p>
+      </div>
+    </div>
+    <div className={styles.roomFace} style={left.style} aria-hidden={!left.active} inert={!left.active}>
+      <div className={styles.sideRoom}>
+        <span>IMMERSIVE PORTFOLIO / 2026</span>
+        <h3>Made to<br/><em>explore.</em></h3>
+        <p>Move your cursor to explore the room and discover the project from different angles.</p>
+        <div className={styles.sideFrames}><button type="button" onClick={()=>setYaw(0)}>▣ PROJECT SCREEN</button><button type="button" onClick={()=>setYaw(180)}>↶ THE GALLERY</button></div>
+      </div>
+    </div>
+    {interactive&&<div className={styles.roomControls}>
+      <span>DRAG TO LOOK AROUND</span>
+      <button type="button" aria-label="Turn left" onClick={()=>setYaw(y=>normalize(y+45))}>←</button>
+      <button type="button" aria-label="Look front" onClick={()=>{setYaw(0);setPitch(0)}}>◎</button>
+      <button type="button" aria-label="Look behind" onClick={()=>{setYaw(180);setPitch(0)}}>↶</button>
+      <button type="button" aria-label="Turn right" onClick={()=>setYaw(y=>normalize(y-45))}>→</button>
+    </div>}
+  </div>;
 }

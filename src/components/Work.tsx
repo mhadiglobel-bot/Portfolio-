@@ -7,148 +7,107 @@ import ProjectLogo from "./ProjectLogo";
 import styles from "./FiveGates.module.css";
 
 const ProjectRoom = dynamic(() => import("./ProjectRoom"), {
-  ssr: false,
-  loading: () => <div className={styles.loading}>Preparing the project room...</div>,
+  ssr:false,
+  loading:()=> <div className={styles.roomLoading}>Opening the gallery...</div>,
 });
+const clamp=(n:number)=>Math.min(1,Math.max(0,n));
 
-const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+function Gate({item,index,selected,onClick}:{item:(typeof projects)[number];index:number;selected:boolean;onClick:()=>void}) {
+  return <button type="button" className={styles.gate} data-selected={selected?"true":undefined}
+    aria-pressed={selected} aria-label={"Open "+item.name+" gate"} onClick={onClick}
+    style={{"--gate-accent":item.accent} as CSSProperties}>
+      <span className={styles.archOuter}>
+        <span className={styles.archInner}>
+          <span className={styles.portalLight}/>
+          <span className={styles.doorPanel}>
+            <span className={styles.doorNo}>{String(index+1).padStart(2,"0")}</span>
+            <span className={styles.logo}><ProjectLogo project={item}/></span>
+            <strong className={styles.gateName}>{item.name}</strong>
+            <span className={styles.gateSubtitle}>{item.category}</span>
+            <span className={styles.waveArt} aria-hidden="true">
+              <svg viewBox="0 0 200 70" preserveAspectRatio="none" fill="none">
+                {Array.from({length:7},(_,i)=><path key={i} d={"M0 "+(35+i*2)+" Q50 "+(65+i*3)+" 100 "+(35-i*3)+" T200 "+(39+i*2)} stroke="currentColor" strokeWidth=".75" opacity={.35+i*.065}/>)}
+              </svg>
+            </span>
+            <span className={styles.handle} aria-hidden="true"><span/></span>
+            <span className={styles.enterPill}>ENTER PROJECT ↗</span>
+          </span>
+        </span>
+      </span>
+    </button>;
+}
 
 export default function Work() {
-  const root = useRef<HTMLElement>(null);
-  const animation = useRef(0);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [progress, setProgress] = useState(0);
-  const [reduce, setReduce] = useState(false);
+  const root=useRef<HTMLElement>(null);
+  const frame=useRef(0);
+  const [selected,setSelected]=useState<number|null>(null);
+  const [progress,setProgress]=useState(0);
+  const [reduceMotion,setReduceMotion]=useState(false);
 
-  useEffect(() => {
-    const mq = matchMedia("(prefers-reduced-motion:reduce)");
-    const update = () => setReduce(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
+  useEffect(()=>{
+    const media=matchMedia("(prefers-reduced-motion:reduce)");
+    const change=()=>setReduceMotion(media.matches);
+    change(); media.addEventListener("change",change);
+    return ()=>media.removeEventListener("change",change);
+  },[]);
 
-  useEffect(() => {
-    if (selected === null) {
-      setProgress(0);
-      return;
-    }
-    const update = () => {
-      animation.current = 0;
-      if (!root.current) return;
-      const bounds = root.current.getBoundingClientRect();
-      const travel = Math.max(1, bounds.height - innerHeight);
-      setProgress(clamp(-bounds.top / travel));
+  useEffect(()=>{
+    if(selected===null)return;
+    const measure=()=>{
+      frame.current=0;
+      const box=root.current?.getBoundingClientRect();if(!box)return;
+      const distance=Math.max(1,box.height-innerHeight);
+      setProgress(clamp(-box.top/distance));
     };
-    const schedule = () => {
-      if (!animation.current) animation.current = requestAnimationFrame(update);
-    };
-    update();
-    addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", schedule);
-    return () => {
-      removeEventListener("scroll", schedule);
-      removeEventListener("resize", schedule);
-      cancelAnimationFrame(animation.current);
-      animation.current = 0;
-    };
-  }, [selected]);
+    const schedule=()=>{if(!frame.current)frame.current=requestAnimationFrame(measure)};
+    measure();
+    addEventListener("scroll",schedule,{passive:true});
+    addEventListener("resize",schedule);
+    return ()=>{removeEventListener("scroll",schedule);removeEventListener("resize",schedule);cancelAnimationFrame(frame.current);frame.current=0};
+  },[selected]);
 
-  const exit = useCallback(() => {
-    const el = root.current;
-    if (el) {
-      scrollTo({ top: scrollY + el.getBoundingClientRect().top, behavior: "instant" });
-    }
-    setProgress(0);
-    setSelected(null);
-  }, []);
+  const exit=useCallback(()=>{
+    if(root.current)window.scrollTo({top:window.scrollY+root.current.getBoundingClientRect().top,behavior:"instant"});
+    setSelected(null);setProgress(0);
+  },[]);
+  useEffect(()=>{
+    if(selected===null)return;
+    const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")exit()};
+    addEventListener("keydown",onKey);return ()=>removeEventListener("keydown",onKey);
+  },[exit,selected]);
 
-  useEffect(() => {
-    if (selected === null) return;
-    const handler = (event: KeyboardEvent) => {
-      if (event.key === "Escape") exit();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [selected, exit]);
-
-  const project = selected === null ? null : projects[selected];
-  const enter = clamp((progress - 0.08) / 0.68);
-  const roomVisible = clamp((progress - 0.09) / 0.25);
-  const roomReady = progress > 0.68;
-
-  return (
-    <section
-      ref={root}
-      id="work"
-      aria-label="Selected projects, five interactive gates"
-      className={[styles.section, project ? styles.expanded : ""].join(" ")}
-      style={{ "--travel-progress": progress, "--room-visibility": roomVisible } as CSSProperties}
-    >
-      <div className={styles.viewport}>
-        <div className={styles.halo} aria-hidden="true" />
-        <div className={styles.ceiling} aria-hidden="true" />
-        <div className={styles.gallerySides} aria-hidden="true" />
-        <div className={styles.floor} aria-hidden="true" />
-        <div className={styles.galleryContent} data-fading={progress > 0.14 ? "true" : undefined}>
-          <div className={styles.title}>
-            <span>MUHAMMAD HADI / SELECTED WORK</span>
-            <h2>Five gates. <em>Five worlds.</em></h2>
-            <p>Choose a door to enter the experience. Or keep scrolling to explore the rest.</p>
-          </div>
-
-          <div className={styles.gates} aria-label="Project entrances">
-            {projects.map((item, index) => (
-              <button
-                key={item.index}
-                type="button"
-                aria-label={"Open the " + item.name + " gate"}
-                aria-pressed={selected === index}
-                data-opening={selected === index ? "true" : undefined}
-                className={styles.gate}
-                style={{ "--accent": item.accent } as CSSProperties}
-                onClick={() => {
-                  if (selected !== null && selected !== index) return;
-                  setSelected(index);
-                }}
-              >
-                <span className={styles.arch}>
-                  <span className={styles.doorGlow} />
-                  <span className={styles.door}>
-                    <span className={styles.doorNo}>{item.index.padStart(2,"0")}</span>
-                    <span className={styles.logoBadge}><ProjectLogo project={item} /></span>
-                    <strong>{item.name}</strong>
-                    <span className={styles.category}>{item.category}</span>
-                    <span className={styles.waveDecoration} />
-                    <span className={styles.handle}><span /></span>
-                    <span className={styles.gateAction}>ENTER PROJECT ↗</span>
-                  </span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {project && (
-          <div className={styles.roomLayer} data-active={roomReady ? "true" : undefined}>
-            <ProjectRoom project={project} progress={reduce ? Math.min(enter, 1) : enter} interactive={roomReady} onExit={exit} />
-          </div>
-        )}
-
-        {project && (
-          <div className={styles.roomHud}>
-            <button type="button" onClick={exit}>← Exit room</button>
-            <span>{project.name} <i /> {project.index} OF 05</span>
-          </div>
-        )}
-        <div className={styles.help} aria-live="polite">
-          {selected === null
-            ? <>✦ CLICK A DOOR TO ENTER <b>·</b> SCROLL TO CONTINUE ↓</>
-            : roomReady
-              ? <>✦ DRAG TO LOOK AROUND <b>·</b> CLICK THE GALLERY GATE TO RETURN</>
-              : <>✦ DOOR UNLOCKED <b>·</b> SCROLL TO WALK INSIDE ↓</>}
+  const active=selected===null?null:projects[selected];
+  const fade=clamp((progress-.13)/.31);
+  const roomProgress=clamp((progress-.23)/.55);
+  const roomReady=progress>=.69;
+  return <section id="work" ref={root} className={[styles.section,active?styles.expanded:""].join(" ")}
+    style={{"--progress":progress,"--fade":fade} as CSSProperties} aria-label="Selected work, interactive five gates">
+    <div className={styles.viewport}>
+      <div className={styles.archCeiling} aria-hidden="true"/>
+      <div className={styles.sideArchitectural} aria-hidden="true"/>
+      <div className={styles.floor} aria-hidden="true"/>
+      <div className={styles.gallery} data-fading={fade>.85?"true":undefined}
+        style={{"--zoom-scale":1+progress*2.35,"--zoom-offset":active?(2-selected!)*progress*12+"%":"0%"} as CSSProperties}>
+        <header className={styles.heading}>
+          <span>MUHAMMAD HADI / SELECTED WORK</span>
+          <h2>Five gates. <em>Five worlds.</em></h2>
+          <p>Choose a door to enter the experience. Or keep scrolling to explore the rest.</p>
+          <span className={styles.headingEmblem} aria-hidden="true">✦</span>
+        </header>
+        <div className={styles.gateRow} role="group" aria-label="Five project doors" inert={fade>.85}>
+          {projects.map((item,index)=><Gate key={item.index} item={item} index={index}
+            selected={index===selected} onClick={()=>{if(selected===null){setProgress(0);setSelected(index)}}}/>)}
         </div>
       </div>
-    </section>
-  );
+      {active&&<div className={styles.roomLayer} data-interactive={roomReady?"true":undefined}
+        style={{opacity:fade}}><ProjectRoom project={active} progress={reduceMotion?1:roomProgress}
+        interactive={roomReady} onExit={exit}/></div>}
+      {active&&<button type="button" className={styles.exitTop} onClick={exit}>← EXIT ROOM</button>}
+      <div className={styles.hint} aria-live="polite">
+        {selected===null?"✦ CLICK A DOOR TO ENTER  •  SCROLL TO CONTINUE ↓":
+          roomReady?"✦ DRAG TO LOOK AROUND  •  CLICK EXIT TO RETURN":
+          "✦ GATE OPENED  •  SCROLL TO ENTER ↓"}
+      </div>
+    </div>
+  </section>;
 }
