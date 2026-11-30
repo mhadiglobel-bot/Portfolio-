@@ -122,9 +122,9 @@ export default function ImmersiveRoom({project,onLeave,active}:Props){
   box(-7,2.8,2.7,.24,5.6,23,wallMat);box(7,2.8,2.7,.24,5.6,23,wallMat);
   box(0,2.8,-6.4,14,5.6,.22,wallMat);
   // Main project display, physically fixed to the wall.
-  box(0,2.9,-6.22,11.45,5.12,.25,trimMat);
-  box(0,2.9,-6.05,11.2,4.96,.10,frameMat);
-  const screen=plane(0,2.9,-5.98,11.02,4.8,0,stage.mat);screen.userData.action="project";hitTargets.push(screen);
+  box(0,2.9,-6.22,9.1,5.12,.25,trimMat);
+  box(0,2.9,-6.05,8.83,4.96,.10,frameMat);
+  const screen=plane(0,2.9,-5.98,8.533333,4.8,0,stage.mat);screen.userData.action="project";hitTargets.push(screen);
   // Rear wall with a real opening and trim. The camera travels through this opening.
   box(-4.7,2.8,5.6,4.6,5.6,.26,wallMat);box(4.7,2.8,5.6,4.6,5.6,.26,wallMat);
   box(0,5.1,5.6,4.8,1,.26,wallMat);
@@ -133,6 +133,7 @@ export default function ImmersiveRoom({project,onLeave,active}:Props){
   }
   box(0,4.64,5.48,4.9,.13,.15,pink);
   const out=plane(0,4.99,5.43,2.5,.48,Math.PI,exitSign.mat);out.userData.action="gallery";hitTargets.push(out);
+  const doorwayTarget=plane(0,2.3,5.4,4.55,4.5,Math.PI,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));doorwayTarget.userData.action="gallery";hitTargets.push(doorwayTarget);
   // Actual five-gate foyer beyond the opening (not a flipped screenshot).
   box(0,2.8,13.4,14,5.6,.22,wallMat);
   for(let i=0;i<projects.length;i++){
@@ -239,7 +240,7 @@ export default function ImmersiveRoom({project,onLeave,active}:Props){
     const dy=turn(yaw,desiredYaw),dp=desiredPitch-pitch,dz=walkZ-camera.position.z;
     yaw+=dy*blend;pitch+=dp*blend;camera.position.z+=dz*blend;
     moving=Math.abs(dy)+Math.abs(dp)+Math.abs(dz)>.0005;
-    if(now-screenUpdate>120){screenUpdate=now;scan.position.x=Math.sin(now*.0012)*5;dirty=true;}
+    if(now-screenUpdate>120){screenUpdate=now;scan.position.x=Math.sin(now*.0012)*4;dirty=true;}
     const slide=Math.floor((now-started)/5500)%2;
     if(slide!==lastSlide){lastSlide=slide;drawStage(slide);}
    }
