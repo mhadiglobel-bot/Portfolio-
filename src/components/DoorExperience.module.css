@@ -154,3 +154,38 @@
 @keyframes cardApproach{from{opacity:.32;transform:perspective(1000px) translateY(42px) rotateX(9deg) scale(.96)}to{opacity:1;transform:none}}
 @media(max-width:700px){.roomCard{grid-template-columns:1fr;gap:1rem}}
 @media(prefers-reduced-motion:reduce){.detailWrap article[data-arrived],.yearRoll b{animation:none}}
+
+/* The front is a single opaque surface. The edge occupies the hinge depth
+   without a stack of overlapping faces fighting for the same pixels. */
+.doorFace {
+  transform: translateZ(5px);
+  background: linear-gradient(155deg,color-mix(in srgb,var(--accent) 38%,#241428),#201322 66%);
+  backface-visibility:visible;
+}
+.doorEdge {
+  position:absolute; inset:0 auto 0 0; width:13px; transform-origin:left;
+  transform:rotateY(90deg); background:linear-gradient(90deg,#382330,#b973a2);
+}
+.doorBack {transform:translateZ(-12px) rotateY(180deg)}
+.gallery[data-phase=idle] .gate:hover .doorLeaf {
+  transform:rotateY(-12deg);
+}
+.gallery[data-phase=closing] {animation:portalBack 1.75s cubic-bezier(.24,.72,.24,1) both}
+@keyframes portalBack {
+  0% {opacity:0;transform:translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale))}
+  29% {opacity:1}
+  80%,100% {opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+.gallery[data-phase=closing] .gate[data-active] .doorLeaf {transition-delay:.58s}
+.projectLayer[data-phase=closing] {animation:roomExit .62s ease both}
+@keyframes roomExit {from{opacity:1;transform:none}to{opacity:0;transform:scale(1.04)}}
+.roomCard .visit {justify-self:start}
+.flow {list-style:none;display:grid;gap:.7rem;padding:0;counter-reset:flow}
+.flow li {counter-increment:flow;display:flex;align-items:center;gap:1rem;padding:1rem;border:1px solid #f1a2d244;border-radius:8px;background:#2e1b31}
+.flow li::before {content:counter(flow,decimal-leading-zero);font:.78rem monospace;color:#ffb9e3}
+@keyframes yearDown {from{transform:translateY(-105%)}to{transform:none}}
+.yearRoll b {animation:yearDown .35s ease-out both}
+@media(prefers-reduced-motion:reduce){
+  .gallery[data-phase=closing],.projectLayer[data-phase=closing],.yearRoll b{animation:none!important}
+  .gallery[data-phase=closing] .gate[data-active] .doorLeaf{transition-delay:0s}
+}

@@ -8,7 +8,7 @@ import styles from "./DoorExperience.module.css";
 
 type Phase = "idle" | "opening" | "inside" | "closing";
 const OPEN_MS = 1650;
-const CLOSE_MS = 1400;
+const CLOSE_MS = 1750;
 
 function Gate({ project, index, active, onActivate, buttonRef }: {
   project: Project; index: number; active: boolean; onActivate: () => void;
@@ -24,7 +24,7 @@ function Gate({ project, index, active, onActivate, buttonRef }: {
         <span className={styles.archGlow} />
         <span className={styles.portalInside} aria-hidden="true"><span className={styles.portalDot}>✦</span></span>
         <span className={styles.doorLeaf}>
-          <span className={styles.solidLayers} aria-hidden="true">{Array.from({length:7},(_,n)=><i key={n} style={{transform:`translateZ(${-3*(n+1)}px)`}}/>)}</span>
+          <span className={styles.doorEdge} aria-hidden="true"/>
           <span className={styles.doorBack} aria-hidden="true"/><span className={styles.hingeTop} aria-hidden="true"/><span className={styles.hingeBottom} aria-hidden="true"/>
           <span className={styles.doorFace}>
           <span className={styles.doorNumber}>{String(index + 1).padStart(2, "0")}</span>
@@ -41,6 +41,14 @@ function Gate({ project, index, active, onActivate, buttonRef }: {
     </button>
   );
 }
+
+const workflows: Record<string,string[]> = {
+  Audixo: ["Record or import a track", "Trim audio or separate vocals and instruments", "Apply effects and export the result"],
+  "Rank Ur Business": ["Search for a business", "Narrow results with filters", "Open a listing to review its details"],
+  "Alden Rovell": ["Browse jewellery, footwear and lifestyle collections", "Review product details", "Continue shopping from the storefront"],
+  "Mirfaq International": ["Choose a transport service", "Review options for the journey", "Submit a transport or package enquiry"],
+  "Genzio AI": ["Organize inboxes and leads", "Set up an outreach sequence", "Manage follow-ups from one workflow"],
+};
 
 function ProjectView({ project, onBack, backRef }: {
   project: Project; onBack: () => void; backRef: Ref<HTMLButtonElement>;
@@ -77,11 +85,12 @@ function ProjectView({ project, onBack, backRef }: {
       </div>
     </article>
     <article className={styles.roomCard} data-project-card>
-      <div><h3>Inside the interface</h3><p>{project.name} homepage</p></div>
-      <img src={project.image} alt={project.name+" homepage in full"}/>
+      <div><h3>What you can do</h3><p>{project.name} brings these parts of the workflow together.</p></div>
+      <ol className={styles.flow}>{(workflows[project.name] ?? project.tags).map(step=><li key={step}>{step}</li>)}</ol>
     </article>
     <article className={styles.roomCard} data-project-card>
-      <h3>Project focus</h3><ul className={styles.features}>{project.tags.map(tag=><li key={tag}>{tag}</li>)}</ul>
+      <div><h3>Explore the project</h3><p>Open {project.name} to try the live experience.</p></div>
+      <a className={styles.visit} href={project.href} target="_blank" rel="noreferrer">Visit {project.name} ↗</a>
     </article>
     <div className={styles.detailFooter}><button type="button" onClick={onBack}>Return to gallery ↑</button></div>
   </div>;
@@ -89,15 +98,15 @@ function ProjectView({ project, onBack, backRef }: {
 
 function YearMotion() {
   const root = useRef<HTMLElement>(null);
-  const [year, setYear] = useState(2020);
-  const latest=Math.max(...projects.map(project=>Number(project.year)));
+  const [year, setYear] = useState(2025);
+  const latest=2027;
   useEffect(() => {
     const node=root.current;
     if(!node)return;
     const update=()=>{
       const rect=node.getBoundingClientRect();
       const progress=Math.max(0,Math.min(1,(innerHeight*.85-rect.top)/(innerHeight*.43)));
-      setYear(2020+Math.floor(progress*(latest-2020)));
+      setYear(2025+Math.floor(progress*2+.00001));
     };
     update();
     window.addEventListener("scroll",update,{passive:true});
@@ -145,7 +154,7 @@ export default function Work() {
     const section = sectionRef.current;
     if (!gate || !section) return;
     const rect = gate.querySelector("."+styles.arch)?.getBoundingClientRect() ?? gate.getBoundingClientRect();
-    const box = section.getBoundingClientRect();
+    const box = section.querySelector("."+styles.gallery)?.getBoundingClientRect() ?? section.getBoundingClientRect();
     const zoom = Math.max(3.4, box.width / rect.width * 1.12);
     setShift({
       zoom,
@@ -163,7 +172,7 @@ export default function Work() {
   }, [reduceMotion]);
 
   const closeDoor = useCallback(() => {
-    if (selectedRef.current === null || phase === "closing") return;
+    if (selectedRef.current === null || phase !== "inside") return;
     setPhase("closing");
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
