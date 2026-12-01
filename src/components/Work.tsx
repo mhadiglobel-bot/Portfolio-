@@ -7,7 +7,6 @@ import ProjectLogo from "./ProjectLogo";
 import styles from "./DoorExperience.module.css";
 
 type Phase = "idle" | "opening" | "inside" | "closing";
-type DetailTab = "overview" | "screens" | "details";
 const OPEN_MS = 1650;
 const CLOSE_MS = 1400;
 
@@ -43,67 +42,74 @@ function Gate({ project, index, active, onActivate, buttonRef }: {
   );
 }
 
-function ProjectView({ project, tab, onTabChange, onBack, backRef }: {
-  project: Project; tab: DetailTab; onTabChange: (tab: DetailTab) => void;
-  onBack: () => void; backRef: Ref<HTMLButtonElement>;
+function ProjectView({ project, onBack, backRef }: {
+  project: Project; onBack: () => void; backRef: Ref<HTMLButtonElement>;
 }) {
-  const isAudixo = project.name === "Audixo";
-  const features = isAudixo
-    ? ["Record directly in the browser", "Trim and refine audio", "Separate vocals and instruments", "Apply creative audio effects"]
-    : project.tags;
-  return (
-    <div className={styles.detailWrap} style={{ "--accent": project.accent } as CSSProperties}>
-      <div className={styles.detailTopbar}>
-        <button ref={backRef} type="button" onClick={onBack} className={styles.backButton}>
-          <span aria-hidden="true">←</span> Back to five gates
-        </button>
-        <span className={styles.detailBreadcrumb}>SELECTED WORK <i /> {project.index} / {String(projects.length).padStart(2, "0")}</span>
-      </div>
-      <div className={styles.detailHeading}>
-        <span className={styles.miniLabel}>BEHIND THE DOOR <b>✦</b> {project.category.toUpperCase()}</span>
-        <h2>{isAudixo ? <>The future of <em>audio.</em></> : <>{project.name}<em>.</em></>}</h2>
-        <p>{project.tagline}</p>
-      </div>
-      <div className={styles.showcase} key={tab}>
-        <div className={styles.showcaseLeft}>
-          <div className={styles.brandLine}><span className={styles.brandIcon}><ProjectLogo project={project}/></span><div><strong>{project.name}</strong><small>{project.year} / SELECTED PROJECT</small></div></div>
-          {tab === "overview" ? <>
-            <span className={styles.contentKicker}>01 / PROJECT OVERVIEW</span>
-            <h3>{isAudixo ? <>Every sound has<br /><em>a story.</em></> : <>{project.tagline}</>}</h3>
-            <p>{project.description}</p>
-            <div className={styles.pills}>{project.tags.map(t => <span key={t}>{t}</span>)}</div>
-            <a className={styles.visit} href={project.href} target="_blank" rel="noopener noreferrer">Explore live project <span>↗</span></a>
-          </> : tab === "screens" ? <>
-            <span className={styles.contentKicker}>02 / SCREENS GALLERY</span>
-            <h3>Inside the<br /><em>interface.</em></h3>
-            <p>Here is a real screenshot of {project.name}. Explore the live project to see the complete experience.</p>
-            <a className={styles.visit} href={project.href} target="_blank" rel="noopener noreferrer">Open project website <span>↗</span></a>
-          </> : <>
-            <span className={styles.contentKicker}>03 / FEATURES & PROCESS</span>
-            <h3>Built with<br /><em>purpose.</em></h3>
-            <p>{project.description}</p>
-            <ul className={styles.features}>{features.map(feature => <li key={feature}><span>✦</span>{feature}</li>)}</ul>
-          </>}
-        </div>
-        <div className={styles.showcaseRight}>
-          <div className={styles.imageAura} aria-hidden="true" />
-          <div className={styles.browserFrame}>
-            <div className={styles.browserTop}><span className={styles.browserDots}><i/><i/><i/></span><span className={styles.browserAddress}>{new URL(project.href).hostname}</span><span className={styles.browserMenu}>↗</span></div>
-            <div className={styles.browserBody} data-slide={tab}><img src={project.image} alt={project.name + " actual website preview"} loading="eager" /></div>
-          </div>
-          <span className={styles.previewCaption}>ACTUAL PROJECT PREVIEW <i /> {project.name.toUpperCase()}</span>
-        </div>
-      </div>
-      <div className={styles.bottomNav} role="tablist" aria-label="Explore this project">
-        {([{ id: "overview", text: "Project Overview", icon: "◈" }, { id: "screens", text: "Screens Gallery", icon: "▤" }, { id: "details", text: "Features & Process", icon: "⌘" }] as const).map(item => (
-          <button key={item.id} type="button" role="tab" aria-selected={tab === item.id}
-            className={styles.tab} data-current={tab === item.id ? "true" : undefined}
-            onClick={() => onTabChange(item.id)}><span>{item.icon}</span>{item.text}</button>
-        ))}
-      </div>
-      <div className={styles.yearTrack} aria-label={"Project year "+project.year}><span>SELECTED WORK / PROJECT {project.index}</span><div className={styles.yearDigits}>{project.year.split("").map((digit,i)=><span key={i}><b style={{animationDelay:`${i*90}ms`}}>{digit}</b></span>)}</div><span>{project.category}</span></div><div className={styles.detailFooter}><span>MUHAMMAD HADI / {project.year}</span><button type="button" onClick={onBack}>RETURN TO GALLERY ↑</button></div>
+  const content = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const cards = content.current?.querySelectorAll("[data-project-card]");
+    if (!cards || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.setAttribute("data-arrived", "");
+        observer.unobserve(entry.target);
+      }
+    }, {threshold: .18});
+    cards.forEach(card => observer.observe(card));
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={content} className={styles.detailWrap} style={{"--accent":project.accent} as CSSProperties}>
+    <div className={styles.detailTopbar}>
+      <button ref={backRef} type="button" onClick={onBack} className={styles.backButton}>← Back to five gates</button>
     </div>
-  );
+    <div className={styles.detailHeading}><h2>{project.name}<em>.</em></h2><p>{project.tagline}</p></div>
+    <article className={styles.showcase} data-project-card>
+      <div className={styles.showcaseLeft}>
+        <div className={styles.brandIcon}><ProjectLogo project={project}/></div>
+        <h3>{project.tagline}</h3><p>{project.description}</p>
+        <a className={styles.visit} href={project.href} target="_blank" rel="noopener noreferrer">Explore live project ↗</a>
+      </div>
+      <div className={styles.showcaseRight}>
+        <div className={styles.browserFrame}>
+          <div className={styles.browserTop}>{new URL(project.href).hostname}</div>
+          <div className={styles.browserBody}><img src={project.image} alt={project.name+" website"} loading="eager"/></div>
+        </div>
+      </div>
+    </article>
+    <article className={styles.roomCard} data-project-card>
+      <div><h3>Inside the interface</h3><p>{project.name} homepage</p></div>
+      <img src={project.image} alt={project.name+" homepage in full"}/>
+    </article>
+    <article className={styles.roomCard} data-project-card>
+      <h3>Project focus</h3><ul className={styles.features}>{project.tags.map(tag=><li key={tag}>{tag}</li>)}</ul>
+    </article>
+    <div className={styles.detailFooter}><button type="button" onClick={onBack}>Return to gallery ↑</button></div>
+  </div>;
+}
+
+function YearMotion() {
+  const root = useRef<HTMLElement>(null);
+  const [year, setYear] = useState(2020);
+  const latest=Math.max(...projects.map(project=>Number(project.year)));
+  useEffect(() => {
+    const node=root.current;
+    if(!node)return;
+    const update=()=>{
+      const rect=node.getBoundingClientRect();
+      const progress=Math.max(0,Math.min(1,(innerHeight*.85-rect.top)/(innerHeight*.43)));
+      setYear(2020+Math.floor(progress*(latest-2020)));
+    };
+    update();
+    window.addEventListener("scroll",update,{passive:true});
+    window.addEventListener("resize",update);
+    return ()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update);};
+  },[latest]);
+  const displayed=Math.min(year,latest);
+  return <section ref={root} className={styles.years} aria-label="Selected work through the years">
+    <div className="container-x"><h2>Through the years</h2><div className={styles.yearRoll} aria-hidden="true">
+      {String(displayed).split("").map((digit,index)=><span key={index}><b key={digit}>{digit}</b></span>)}
+    </div></div>
+  </section>;
 }
 
 export default function Work() {
@@ -114,7 +120,6 @@ export default function Work() {
   const selectedRef = useRef<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [tab, setTab] = useState<DetailTab>("overview");
   const [shift, setShift] = useState({ x: 0, y: 0, zoom: 3.4 });
   const [reduceMotion, setReduceMotion] = useState(false);
 
@@ -147,7 +152,6 @@ export default function Work() {
       x: (box.left + box.width / 2 - (rect.left + rect.width / 2)) * zoom,
       y: (box.top + box.height / 2 - (rect.top + rect.height / 2)) * zoom,
     });
-    setTab("overview");
     selectedRef.current = index;
     setSelected(index);
     setPhase("opening");
@@ -167,8 +171,7 @@ export default function Work() {
       selectedRef.current = null;
       setSelected(null);
       setPhase("idle");
-      setTab("overview");
-      if (index !== null) requestAnimationFrame(() => gateRefs.current[index]?.focus({ preventScroll: true }));
+        if (index !== null) requestAnimationFrame(() => gateRefs.current[index]?.focus({ preventScroll: true }));
     }, reduceMotion ? 25 : CLOSE_MS);
   }, [reduceMotion, phase]);
 
@@ -181,7 +184,7 @@ export default function Work() {
 
   const project = selected === null ? null : projects[selected];
   return (
-    <section id="work" ref={sectionRef} className={styles.work} data-phase={phase}
+    <><section id="work" ref={sectionRef} className={styles.work} data-phase={phase}
       style={{ "--focus-scale": shift.zoom, "--focus-x": shift.x + "px", "--focus-y": shift.y + "px", "--focus-x-mid": shift.x*.68 + "px", "--focus-y-mid": shift.y*.68 + "px" } as CSSProperties}
       aria-label="Selected work. Enter a project through one of five doors.">
       
@@ -205,10 +208,10 @@ export default function Work() {
         <div className={styles.projectLayer} data-phase={phase} data-lenis-prevent
           role="dialog" aria-modal={phase === "inside"} aria-label={project.name + " project details"}
           inert={phase !== "inside"} data-no-cursor-glow>
-          <ProjectView project={project} tab={tab} onTabChange={setTab} onBack={closeDoor} backRef={backRef}/>
+          <ProjectView project={project} onBack={closeDoor} backRef={backRef}/>
         </div>, document.body
       )}
 
-    </section>
+    </section><YearMotion/></>
   );
 }
