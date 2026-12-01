@@ -189,3 +189,34 @@
   .gallery[data-phase=closing],.projectLayer[data-phase=closing],.yearRoll b{animation:none!important}
   .gallery[data-phase=closing] .gate[data-active] .doorLeaf{transition-delay:0s}
 }
+
+/* Use one composited door leaf with a single face and a bevel. Its base
+   transform stays the same when the corridor finishes its camera animation. */
+.gate {cursor:default;perspective:none;transform:none!important;opacity:1!important}
+.arch {perspective:900px;isolation:isolate;transform-style:flat}
+.doorLeaf {
+  z-index:2;pointer-events:none;transform-style:flat;
+  transition:transform .68s cubic-bezier(.22,.72,.24,1),box-shadow .5s;
+  border-radius:inherit;box-shadow:4px 0 #542745,8px 0 #29172c;
+  transform:rotateY(0deg);
+}
+.doorFace {
+  justify-content:center;gap:.7rem;transform:none;
+  background:linear-gradient(146deg,color-mix(in srgb,var(--accent) 33%,#221429),#180e20 76%);
+}
+.gate[data-open] .doorLeaf {transform:rotateY(-88deg);box-shadow:8px 0 #663455,12px 0 #331c32}
+.gate .portalInside {display:grid;align-items:center;justify-items:center;padding:.65rem}
+.enterRoom,.doorControl {
+  border:1px solid #d887bca0;background:#30182e;color:#ffe1f6;
+  border-radius:6px;font:600 clamp(.7rem,1vw,1rem)/1.25 var(--font-space),sans-serif;
+  padding:.55rem;min-height:44px;cursor:pointer;
+}
+.enterRoom {max-width:90%;opacity:1;transition:opacity .3s .25s}
+.enterRoom:disabled {visibility:hidden;opacity:0;transition:none}
+.doorControl {margin-top:.6rem;width:100%}
+.doorControl:hover,.enterRoom:hover {background:#67294f}
+.gallery[data-phase=inside] {transform:translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale))}
+.projectLayer {overflow-x:hidden}
+@media (prefers-reduced-motion:reduce) {
+  .doorLeaf,.enterRoom {transition:none}
+}
