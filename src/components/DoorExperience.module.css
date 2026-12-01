@@ -137,3 +137,20 @@
   .projectLayer[data-phase=opening] { animation: none; }
   .gallery[data-phase=closing] .gate[data-active] .doorLeaf { transition-delay: 0s; }
 }
+
+.gallery[data-phase=idle] .gates:has(.gate:hover) .gate:not(:hover){opacity:.5;transform:none}
+.detailWrap{gap:clamp(1.5rem,5vw,4rem);padding-bottom:4rem}
+.detailTopbar{position:sticky;top:0;z-index:2;padding:.65rem 0;background:#100c15ea}
+.detailWrap article[data-project-card]{transform-origin:50% 15%}
+.detailWrap article[data-arrived]{animation:cardApproach .7s cubic-bezier(.18,.78,.23,1) both}
+.roomCard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:2rem;align-items:center;padding:clamp(1.25rem,4vw,3.5rem);min-height:38svh;border:1px solid #f4aadd42;border-radius:18px;background:linear-gradient(145deg,#25162a,#130e1a 68%);box-shadow:0 20px 60px #0005}
+.roomCard h3{font:500 clamp(1.6rem,4vw,3.4rem)/1 var(--font-space),sans-serif;letter-spacing:-.045em}.roomCard p{margin-top:.75rem;color:#d8bfd4}
+.roomCard img{width:100%;border-radius:8px;border:1px solid #ec9edf4c}
+.years{padding-block:clamp(3.75rem,9vw,8rem);background:radial-gradient(ellipse at 28% 80%,#8d275d35,transparent 55%);border-top:1px solid #d795ca30}
+.years h2{font-size:clamp(1.2rem,2vw,1.85rem);color:#dec1d9}
+.yearRoll{display:flex;font:600 clamp(5rem,18vw,15rem)/.94 var(--font-space),sans-serif;letter-spacing:-.085em;color:#fbe5f7}
+.yearRoll span{display:inline-block;overflow:hidden;padding-right:.07em;margin-right:-.07em}
+.yearRoll b{display:block;animation:rollDigit .38s ease-out both}
+@keyframes cardApproach{from{opacity:.32;transform:perspective(1000px) translateY(42px) rotateX(9deg) scale(.96)}to{opacity:1;transform:none}}
+@media(max-width:700px){.roomCard{grid-template-columns:1fr;gap:1rem}}
+@media(prefers-reduced-motion:reduce){.detailWrap article[data-arrived],.yearRoll b{animation:none}}
