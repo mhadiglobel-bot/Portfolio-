@@ -1,8 +1,8 @@
 "use client";
 
 import SkillsStage from "./SkillsStage";
-import { useState } from "react";
-import styles from "./PortfolioSections.module.css";
+import { useState, type CSSProperties } from "react";
+import styles from "./SkillsExhibit.module.css";
 
 
 
@@ -43,20 +43,26 @@ const disciplines = [
 
 export default function Capabilities() {
   const [active, setActive] = useState(0);
-  return <section id="expertise" className={`container-x ${styles.atlas}`}>
-    <header className={styles.skillsHeader}><h2>Skills &amp; <em>expertise.</em></h2></header>
-    <div className={styles.workbench}>
-      {[
-        {name:"Design", items:[1,0]},
-        {name:"Engineering", items:[3,2]},
-        {name:"Launch & operations", items:[5,4,6]},
-      ].map(group=><section key={group.name} className={styles.discipline}>
-        <h3>{group.name}</h3>
-        {group.items.map(i=><button type="button" key={i} aria-pressed={active===i} onFocus={()=>setActive(i)} onPointerEnter={()=>setActive(i)} onClick={()=>setActive(i)}>
-          <SkillsStage active={i} title={disciplines[i].title}/>
-          <span><strong>{disciplines[i].title}</strong><span>{disciplines[i].detail}</span></span>
-        </button>)}
-      </section>)}
+  const skill = disciplines[active];
+  return <section id="expertise" className={`container-x ${styles.exhibit}`} aria-labelledby="skills-title">
+    <h2 id="skills-title">Skills &amp; <em>expertise.</em></h2>
+    <div className={styles.scene} style={{"--skill-light":skill.accent} as CSSProperties}>
+      <div className={styles.visual} aria-hidden="true">
+        <div className={styles.floor}/>
+        <div className={styles.platform}/>
+        <div className={styles.model} key={active}><SkillsStage active={active} title={skill.title}/></div>
+      </div>
+      <div key={skill.title} className={styles.description} aria-live="polite">
+        <h3>{skill.title}</h3>
+        <p>{skill.short}</p>
+        <p>{skill.detail}</p>
+      </div>
     </div>
+    <nav className={styles.select} aria-label="Explore skills">
+      {disciplines.map((item,index) => <button type="button" key={item.title}
+        onClick={()=>setActive(index)} onFocus={()=>setActive(index)}
+        onPointerEnter={event=>{if(event.pointerType==="mouse")setActive(index)}}
+        aria-pressed={active===index}>{item.title}</button>)}
+    </nav>
   </section>;
 }
