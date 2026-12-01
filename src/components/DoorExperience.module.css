@@ -117,3 +117,23 @@
 @media(prefers-reduced-motion:reduce){.gallery[data-phase=opening],.gallery[data-phase=closing],.showcase,.yearDigits b,.browserBody img{animation:none!important}.doorLeaf,.projectLayer,.gate{transition:none!important}}
 
 .solidLayers{border-radius:inherit}.solidLayers i{border-radius:inherit}.doorFace .handle{right:10%}.projectLayer[data-phase=opening]{animation:portalReveal .57s 1.08s ease both;pointer-events:none}@keyframes portalReveal{from{opacity:0;transform:scale(1.035) translateY(15px)}to{opacity:1;transform:scale(1) translateY(0)}}.gallery[data-phase=closing] .gate[data-active] .doorLeaf{transform:rotateY(0);transition-delay:.42s}.gate[data-active]{transform:none}.gallery[data-phase=opening] .gate,.gallery[data-phase=inside] .gate,.gallery[data-phase=closing] .gate{pointer-events:none}@media(prefers-reduced-motion:reduce){.projectLayer[data-phase=opening]{animation:none!important}.gallery[data-phase=closing] .gate[data-active] .doorLeaf{transition-delay:0s}}
+/* Leave the corridor visible through the hinge swing and overlap the room reveal
+   with the end of the camera move. Use the same overlap when returning. */
+@keyframes portalDive {
+  0%, 30% { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale)); }
+}
+@keyframes portalBack {
+  0% { opacity: 0; transform: translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale)); }
+  34%, 100% { opacity: 1; }
+  76%, 100% { transform: translate3d(0,0,0) scale(1); }
+}
+.gallery[data-phase=opening] .gate:not([data-active]) { opacity: .42; }
+.gallery[data-phase=closing] .gate[data-active] .doorLeaf { transition-delay: .5s; }
+.projectLayer[data-phase=opening] { animation: portalReveal .52s 1.13s ease both; }
+.showcase { animation: none; }
+@media(prefers-reduced-motion:reduce) {
+  .projectLayer[data-phase=opening] { animation: none; }
+  .gallery[data-phase=closing] .gate[data-active] .doorLeaf { transition-delay: 0s; }
+}
