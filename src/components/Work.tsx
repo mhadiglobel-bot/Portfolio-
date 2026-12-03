@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { projects, type Project } from "@/lib/projects";
 import { projectStories } from "@/lib/project-stories";
 import ProjectLogo from "./ProjectLogo";
-import { LocalTime } from "./PortfolioTime";
+import LocalClock from "./LocalClock";
 import ProjectDeck from "./ProjectDeck";
 import styles from "./DoorExperience.module.css";
 
@@ -85,7 +85,7 @@ function YearMotion() {
   return <section ref={root} className={styles.years} aria-label="Selected work through the years">
     <div className="container-x"><h2>Through the years</h2><div className={styles.yearRoll} aria-hidden="true">
       {String(displayed).split("").map((digit,index)=><span key={index}><b key={digit}>{digit}</b></span>)}
-    </div><LocalTime /></div>
+    </div><LocalClock /></div>
   </section>;
 }
 
