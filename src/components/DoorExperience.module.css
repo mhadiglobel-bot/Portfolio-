@@ -12,7 +12,22 @@
   justify-content:center;
   padding-block:clamp(5rem,12svh,8rem) clamp(2rem,7svh,5rem);
   position:relative;
-  background:radial-gradient(ellipse at 50% 78%,#42203e 0%,#1c1224 43%,#100b16 80%);
+  background:
+    radial-gradient(ellipse at 20% 56%,#71114c52,transparent 51%),
+    radial-gradient(ellipse at 83% 63%,#5b28975c,transparent 52%),
+    #100b16;
+}
+.gallery::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse 22rem 18rem at var(--light-x,50%) var(--light-y,65%),#ec60d629,transparent 100%);
+  opacity:0;
+  transition:opacity .45s;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .gallery[data-phase=idle]:hover::after {opacity:1}
 }
 .gallery::before {
   content:"";
@@ -33,6 +48,7 @@
 .galleryHeader em {font:italic 400 1em/1 var(--font-instrument),serif;color:#eca7da}
 .gates {
   position:relative;
+  z-index:1;
   width:min(1140px,94%);
   display:grid;
   grid-template-columns:repeat(5,minmax(0,1fr));
@@ -49,18 +65,17 @@
   perspective:950px;
   perspective-origin:50% 42%;
   border-radius:49% 49% 4px 4px/23% 23% 4px 4px;
-  background:#09070d;
+  background:#120a18;
   border:1px solid color-mix(in srgb,var(--accent) 50%,#b99bb0);
   box-shadow:0 0 0 4px #302136,0 0 0 6px #1a111d,0 12px 20px #07040bae;
+  transition:box-shadow .55s;
 }
 .arch::after {
   content:"";
   position:absolute;
-  left:-5%;right:-5%;bottom:-7px;height:6px;
-  border-radius:50%;
-  background:color-mix(in srgb,var(--accent) 77%,#120916);
-  filter:blur(8px);
-  opacity:.42;
+  left:-24%;right:-24%;bottom:-29px;height:56px;
+  background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 65%,transparent),transparent 68%);
+  opacity:.24;
   transition:opacity .35s;
 }
 .doorLeaf,.portalInside {position:absolute;inset:5px;border-radius:inherit}
@@ -95,7 +110,7 @@
   transform-origin:left center;
   pointer-events:none;
   transform:rotateY(0deg);
-  transition:transform .55s cubic-bezier(.2,.73,.22,1),box-shadow .5s;
+  transition:transform .8s cubic-bezier(.22,.72,.19,1),box-shadow .5s;
   border:1px solid color-mix(in srgb,var(--accent) 65%,#cfb0c9);
   box-shadow:inset 0 0 0 4px #f4cde719,inset 0 0 0 6px #241428,0 3px 6px #0009;
   overflow:hidden;
@@ -151,14 +166,18 @@
   font:400 1.6rem/1 sans-serif;
 }
 .gate[data-open] .doorLeaf {
-  transform:rotateY(-87deg);
-  box-shadow:4px 0 #a77991,8px 0 #57334e,11px 0 #2f2035;
+  transform:rotateY(82deg);
+  box-shadow:4px 0 #a77991,8px 0 #57334e,11px 0 #2f2035,inset -24px 0 30px #0c0715ac;
+}
+.gate[data-open] .arch,.gate:has(:focus-visible) .arch {
+  box-shadow:0 0 0 4px #554058,0 0 0 6px #1a111d,0 0 28px color-mix(in srgb,var(--accent) 48%,transparent);
 }
 .gate[data-open] .arch::after {opacity:1}
 @media(hover:hover) {
-  .gate:not([data-open]):hover .doorLeaf {transform:rotateY(-13deg)}
+  .gate:not([data-open]):is(:hover,:has(:focus-visible)) .doorLeaf {transform:rotateY(9deg)}
+  .gate:hover .arch::after {opacity:.85}
   .gate:hover .handle::after {transform:rotate(-19deg)}
-  .gates:has(.gate:hover) .gate:not(:hover):not([data-open]) {opacity:.7}
+  .gates:has(.gate:is(:hover,:has(:focus-visible))) .gate:not(:hover):not(:has(:focus-visible)):not([data-open]) {opacity:.39;filter:saturate(.65)}
 }
 .galleryFoot {margin-top:1.5rem;font-size:.86rem;color:#d1b8d0}
 .gallery[data-phase=opening],.gallery[data-phase=closing] {
@@ -169,7 +188,7 @@
 .gallery[data-phase=inside] {opacity:0;transform:translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale));pointer-events:none}
 @keyframes gateTravel {
   0% {opacity:1;transform:none}
-  60% {opacity:1}
+  65% {opacity:1}
   100% {opacity:0;transform:translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale))}
 }
 .projectLayer {
@@ -178,12 +197,18 @@
   z-index:70;
   overflow:auto;
   overscroll-behavior:contain;
-  background:radial-gradient(ellipse at 70% 0%,#301735,transparent 62%),#130e1a;
+  background:
+    radial-gradient(ellipse at 15% 18%,#641b5750,transparent 65%),
+    radial-gradient(ellipse at 88% 83%,#50268e58,transparent 57%),
+    #130e1a;
   color:#fcf0fa;
 }
-.projectLayer[data-phase=opening] {opacity:0;animation:projectReveal .6s .72s ease both}
-.projectLayer[data-phase=closing] {animation:projectReveal .62s ease reverse both}
-@keyframes projectReveal {from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:none}}
+.projectLayer[data-phase=opening] {opacity:0;animation:projectReveal .73s .59s cubic-bezier(.2,.66,.23,1) both}
+.projectLayer[data-phase=closing] {animation:projectReveal .78s .13s ease reverse both}
+@keyframes projectReveal {
+  from {opacity:0;transform:scale(1.075);clip-path:inset(10% 16% 5% round 18% 18% 5px 5px)}
+  to {opacity:1;transform:none;clip-path:inset(0 round 0)}
+}
 .years {padding-block:clamp(3.75rem,9vw,8rem);background:radial-gradient(ellipse at 28% 80%,#8d275d35,transparent 55%);border-top:1px solid #d795ca30}
 .years h2 {font-size:clamp(1.2rem,2vw,1.85rem);color:#dec1d9}
 .yearRoll {display:flex;font:600 clamp(5rem,18vw,15rem)/.94 var(--font-space),sans-serif;letter-spacing:-.085em;color:#fbe5f7}
@@ -206,7 +231,7 @@
   .gallery[data-phase=opening],.gallery[data-phase=closing],.projectLayer[data-phase=opening],.projectLayer[data-phase=closing],.yearRoll b {animation:none}
   .gallery[data-phase=opening],.projectLayer[data-phase=closing] {opacity:0}
   .projectLayer[data-phase=opening] {opacity:1}
-  .doorLeaf,.gate,.handle::after {transition:none}
+  .doorLeaf,.gate,.handle::after,.arch {transition:none}
 }
 .logoBox {grid-template-rows:minmax(0,1fr);height:clamp(22px,3.1vw,43px)}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type Ref, type RefObject } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type Ref, type RefObject } from "react";
 import type { Project } from "@/lib/projects";
 import { projectStories } from "@/lib/project-stories";
 import ProjectLogo from "./ProjectLogo";
@@ -8,11 +8,67 @@ import styles from "./ProjectDeck.module.css";
 
 const chapterTitles = ["Overview", "Purpose", "What I built", "Workflow", "Value"];
 
-export default function ProjectDeck({ project, scroller, backRef, onBack }: {
+function DemoMonitor({ project, visible }: { project: Project; visible: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const pauseRequested = useRef(false);
+  const film = { AU: "audixo", RB: "urbusiness", AR: "alden", MI: "mirfaq", GZ: "genzio" }[project.wordmark];
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      if (visible && !motion.matches && !pauseRequested.current) void video.play().catch(() => {});
+      else video.pause();
+    };
+    sync();
+    motion.addEventListener("change", sync);
+    return () => motion.removeEventListener("change", sync);
+  }, [visible]);
+
+  function togglePlayback() {
+    const video = videoRef.current;
+    if (!video) return;
+    pauseRequested.current = !video.paused;
+    if (video.paused) void video.play().catch(() => {});
+    else video.pause();
+  }
+
+  function tilt(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse") return;
+    const monitor = event.currentTarget;
+    const rect = monitor.getBoundingClientRect();
+    monitor.style.setProperty("--tilt-x", ((.5 - (event.clientY - rect.top) / rect.height) * 11) + "deg");
+    monitor.style.setProperty("--tilt-y", (((event.clientX - rect.left) / rect.width - .5) * 12) + "deg");
+  }
+
+  return (
+    <div className={styles.monitor} onPointerMove={tilt}>
+      <figure className={styles.preview}>
+        <figcaption><i aria-hidden="true"/>{new URL(project.href).hostname}</figcaption>
+        {film && !failed ? (
+          <video ref={videoRef} src={"/projects/demos/" + film + ".mp4"} poster={project.image}
+            aria-label={project.name + " website walkthrough"} muted loop playsInline preload="none"
+            onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)}/>
+        ) : <img src={project.image} alt={project.name + " website preview"}/>}
+        {film && !failed && <button type="button" className={styles.play} onClick={togglePlayback}
+          aria-label={(playing ? "Pause" : "Play") + " project walkthrough"}>
+          <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>
+        </button>}
+      </figure>
+      <span className={styles.monitorFoot} aria-hidden="true" />
+    </div>
+  );
+}
+
+export default function ProjectDeck({ project, scroller, backRef, onBack, inside }: {
   project: Project;
   scroller: RefObject<HTMLDivElement | null>;
   backRef: Ref<HTMLButtonElement>;
   onBack: () => void;
+  inside: boolean;
 }) {
   const chapters = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -55,26 +111,22 @@ export default function ProjectDeck({ project, scroller, backRef, onBack }: {
 
   const workflow = story?.workflow ?? project.tags;
   const chapterContent = [
-    { title: project.name, copy: project.description, visual:
-      <div className={styles.monitor}>
-        <figure className={styles.preview}>
-          <figcaption>{new URL(project.href).hostname}</figcaption>
-          <img src={project.image} alt={project.name + " website preview"}/>
-        </figure>
-        <span className={styles.monitorFoot} aria-hidden="true" />
-      </div>,
-    },
-    { title: "Why it exists", copy: story?.purpose ?? project.description, visual:
+    { title: project.name, copy: project.description, visual: <DemoMonitor project={project} visible={inside && active === 0}/> },
+    { title: story?.headings[0] ?? "Why it exists", copy: story?.purpose ?? project.description, visual:
       <div className={styles.statement}><ProjectLogo project={project}/><strong>{project.tagline}</strong></div>,
     },
-    { title: "What I built", copy: story?.build ?? project.description, visual:
+    { title: story?.headings[1] ?? "What I built", copy: story?.build ?? project.description, visual:
       <ul className={styles.deliverables}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>,
     },
-    { title: "How it works", copy: null, visual:
+    { title: story?.headings[2] ?? "How it works", copy: null, visual:
       <ol className={styles.workflow}>{workflow.map(step => <li key={step}>{step}</li>)}</ol>,
     },
-    { title: "What it makes easier", copy: story?.value ?? project.description, visual:
-      <a className={styles.visit} href={project.href} target="_blank" rel="noreferrer">Open {project.name} <span aria-hidden="true">↗</span></a>,
+    { title: story?.headings[3] ?? "What it makes easier", copy: story?.value ?? project.description, visual:
+      <a className={styles.destination} href={project.href} target="_blank" rel="noreferrer">
+        <span className={styles.destinationMark}><ProjectLogo project={project}/></span>
+        <span><strong>Open {project.name}</strong><small>{new URL(project.href).hostname}</small></span>
+        <span aria-hidden="true">↗</span>
+      </a>,
     },
   ];
 
@@ -95,6 +147,7 @@ export default function ProjectDeck({ project, scroller, backRef, onBack }: {
                 <span className={styles.category}>{index === 0 ? project.category : chapterTitles[index]}</span>
                 <h2>{title}</h2>
                 {copy ? <p>{copy}</p> : null}
+                {index === 0 && <a className={styles.visit} href={project.href} target="_blank" rel="noreferrer">Visit live site <span aria-hidden="true">↗</span></a>}
               </div>
               <div className={styles.visual}>{visual}</div>
             </article>
