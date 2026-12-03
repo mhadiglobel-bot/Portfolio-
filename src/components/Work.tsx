@@ -24,10 +24,9 @@ function ProjectSummary({ project, id }: { project: Project; id?: string }) {
   );
 }
 
-function Gate({ project, open, onToggle, onEnter, register }: {
+function Gate({ project, open, onEnter, register }: {
   project: Project;
   open: boolean;
-  onToggle: () => void;
   onEnter: () => void;
   register: (element: HTMLButtonElement | null) => void;
 }) {
@@ -36,12 +35,7 @@ function Gate({ project, open, onToggle, onEnter, register }: {
     <div className={styles.gate} data-no-cursor-glow data-open={open ? "" : undefined}
       style={{ "--accent": project.accent } as CSSProperties}>
       <div className={styles.arch}>
-        <div id={portalId} className={styles.portalInside} inert={!open} aria-hidden={!open}>
-          {open ? <img className={styles.portalPreview} src={project.image} alt="" /> : null}
-          <span className={styles.portalName}>{project.name}</span>
-          <span className={styles.portalType}>{project.tagline}</span>
-          <button className={styles.enterProject} type="button" onClick={onEnter}>Enter project <span aria-hidden="true">↗</span></button>
-        </div>
+        <div className={styles.portalInside} aria-hidden="true" />
         <div className={styles.doorLeaf} aria-hidden="true">
           <span className={styles.reeding} />
           <span className={styles.plate}>
@@ -52,9 +46,8 @@ function Gate({ project, open, onToggle, onEnter, register }: {
           <span className={styles.footrail} />
         </div>
         <button ref={register} className={styles.doorSwitch} type="button"
-          aria-label={(open ? "Close " : "Open ") + project.name + " door"}
-          aria-controls={portalId} aria-describedby={portalId + "-description"} aria-expanded={open} onClick={onToggle}>
-          {open ? <span aria-hidden="true">×</span> : null}
+          aria-label={"Enter " + project.name} aria-haspopup="dialog" aria-describedby={portalId + "-description"} onClick={onEnter}>
+          <span className={styles.enterHint} aria-hidden="true">Click to enter</span>
         </button>
       </div>
       <div className={styles.hoverSummary} data-gate-summary>
@@ -68,7 +61,6 @@ export default function Work() {
   const sectionRef = useRef<HTMLElement>(null);
   const gateRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const roomRef = useRef<HTMLDivElement>(null);
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const selectedRef = useRef<number | null>(null);
@@ -135,7 +127,6 @@ export default function Work() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (selected !== null) returnToGallery();
-      else setOpenIndex(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -177,16 +168,11 @@ export default function Work() {
         </header>
         <div className={styles.gates} aria-label="Choose a project" inert={phase !== "idle"}>
           {projects.map((item, index) => (
-            <Gate key={item.index} project={item} open={openIndex === index}
+            <Gate key={item.index} project={item} open={selected === index}
               register={element => { gateRefs.current[index] = element; }}
-              onToggle={() => setOpenIndex(current => current === index ? null : index)}
               onEnter={() => enterRoom(index)} />
           ))}
         </div>
-        {openIndex !== null && <div className={styles.touchSummary}>
-          <ProjectSummary project={projects[openIndex]} />
-        </div>}
-        <p className={styles.galleryFoot}>Open a door to explore a project.</p>
       </div>
       {project && createPortal(
         <div ref={roomRef} className={styles.projectLayer} data-phase={phase} data-lenis-prevent onKeyDown={trapRoomFocus}
