@@ -23,6 +23,33 @@ function CalendarPage({ index }: { index: number }) {
   );
 }
 
+function TurningSheet({ index }: { index: number }) {
+  return (
+    <span className={styles.leaf}>
+      <span className={styles.strip}>
+        <SheetSurface index={index} />
+        <span className={styles.middle}>
+          <SheetSurface index={index} />
+          <span className={styles.tip}><SheetSurface index={index} /></span>
+        </span>
+      </span>
+    </span>
+  );
+}
+
+function SheetSurface({ index }: { index: number }) {
+  return (
+    <>
+      <span className={styles.front}>
+        <span className={styles.ink}><CalendarPage index={index} /></span>
+      </span>
+      <span className={styles.reverse}>
+        <span className={styles.ink}><BindingHoles /></span>
+      </span>
+    </>
+  );
+}
+
 export function RoleFlip() {
   const [turn, setTurn] = useState(0);
   const calendar = useRef<HTMLButtonElement>(null);
@@ -33,7 +60,7 @@ export function RoleFlip() {
 
   function turnPage() {
     const now = performance.now();
-    if (now - lastTurn.current < 820) return;
+    if (now - lastTurn.current < 780) return;
     lastTurn.current = now;
     setTurn(previousTurn => previousTurn + 1);
   }
@@ -69,12 +96,7 @@ export function RoleFlip() {
           <span className={styles.page} data-skill-page={roles[current]}>
             <CalendarPage index={current} />
           </span>
-          {turn > 0 && (
-            <span key={turn} className={styles.leaf}>
-              <span className={styles.face}><CalendarPage index={previous} /></span>
-              <span className={styles.rear}><BindingHoles /></span>
-            </span>
-          )}
+          {turn > 0 && <TurningSheet key={turn} index={previous} />}
         </span>
         <span className={styles.rings}>{bindingSlots.map(slot => <i key={slot} />)}</span>
       </span>

@@ -1,107 +1,140 @@
 .calendar {
   display:block;
   position:relative;
-  width:min(100%,25rem);
-  margin-block:.95rem 1.2rem;
-  padding:.6rem .65rem .6rem 0;
+  width:min(100%,28rem);
+  margin-block:1rem 1.3rem;
+  padding:.55rem .65rem .65rem 0;
   text-align:left;
   cursor:pointer;
-  perspective:950px;
-  border-radius:5px;
+  perspective:900px;
+  border-radius:6px;
 }
 .calendar:focus-visible {outline:2px solid #fac3ed;outline-offset:5px}
 .calendarBody {
-  --calendar-line:#c58bab;
-  --paper:linear-gradient(155deg,#5e2b52,#271429 61%,#211325);
+  --paper:linear-gradient(160deg,#54294e 0%,#321c36 52%,#241628);
+  --binding-inset:5.8%;
   display:block;
   position:relative;
-  height:clamp(4.3rem,8.5vw,6.1rem);
-  transform:rotateY(-7deg) rotateX(5deg);
-  transform-origin:left center;
+  height:clamp(4.65rem,7.5vw,6.45rem);
+  transform:rotateY(-8deg) rotateX(8deg);
   transform-style:preserve-3d;
 }
 .stand {
   position:absolute;
-  inset:0 0 -.38rem .36rem;
-  transform:translateZ(-10px);
-  border:1px solid #9f6195;
-  border-radius:4px;
-  background:linear-gradient(170deg,#3e2138,#190d20 84%,#613658);
-  box-shadow:.35rem .45rem 1.2rem #07040a,1px 1px 14px #b44c9f33;
+  inset:.12rem -.46rem -.52rem .35rem;
+  transform:translateZ(-11px);
+  border:1px solid #8d537e;
+  border-radius:4px 9px 12px 12px;
+  background:linear-gradient(112deg,#20121f 0%,#130d1a 78%,#553254);
+  box-shadow:.18rem .48rem .5rem #050207cb,.4rem .55rem 1.8rem #100511bd;
 }
-.book,.leaf {position:absolute;inset:0;transform-style:preserve-3d}
 .paperBlock {
   position:absolute;
-  inset:.18rem -.18rem -.22rem .15rem;
-  border:1px solid #a16e95;
-  border-radius:4px;
-  background:repeating-linear-gradient(0deg,#885379 0 1px,#512b4c 2px 3px);
+  inset:.09rem -.23rem -.31rem .1rem;
+  border:1px solid #9f6b94;
+  border-radius:5px 5px 8px 8px;
+  background:repeating-linear-gradient(0deg,#a06d93 0 1px,#593a57 1px 2.5px);
   transform:translateZ(-4px);
 }
-.page,.face,.rear {
+.book,.leaf,.strip,.middle,.tip {position:absolute;transform-style:preserve-3d}
+.book,.leaf {inset:0}
+.page,.ink {
   position:absolute;
   inset:0;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  justify-content:center;
-  gap:.28rem;
-  padding:.85rem 1.05rem .4rem;
-  border:1px solid var(--calendar-line);
-  border-radius:4px;
+  display:grid;
+  place-items:center start;
+  padding:.75rem 1rem .72rem 1.1rem;
+  border:1px solid #e5abd266;
+  border-radius:5px;
   background:var(--paper);
   box-shadow:inset 0 1px #f2c2e332;
-  backface-visibility:hidden;
-}
-.leaf {
-  transform-origin:50% 0;
-  animation:turnSheet .8s cubic-bezier(.25,.52,.24,1) both;
-}
-.rear {
-  transform:rotateX(180deg);
-  background:linear-gradient(160deg,#6d395b,#32182f 78%);
-  box-shadow:inset 0 -15px 30px #1b0c1e77;
 }
 .word {
-  color:#fff0fa;
-  font:600 clamp(1.15rem,3vw,2.4rem)/1.05 var(--font-space),sans-serif;
-  letter-spacing:-.06em;
-  text-wrap:balance;
+  color:#fff1fc;
+  font:600 clamp(1.45rem,3.5vw,2.85rem)/1.05 var(--font-space),sans-serif;
+  letter-spacing:-.061em;
+  text-shadow:0 2px 12px #fca7df26;
 }
 .pageNumber {
-  color:#e2a8cd;
-  font:.66rem/1.1 ui-monospace,monospace;
-  letter-spacing:.1em;
+  position:absolute;
+  bottom:.47rem;right:.65rem;
+  font:.65rem/1 ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.075em;
+  color:#d9b8d5;
 }
 .holes,.rings {
   position:absolute;
   display:flex;
   justify-content:space-between;
-  inset-inline:7%;
+  inset-inline:var(--binding-inset);
   pointer-events:none;
 }
-.holes {top:.2rem}
-.holes i {width:clamp(4px,1.1vw,9px);height:4px;border-radius:2px;background:#100914;box-shadow:0 1px #dfa8d666}
-.rear .holes {top:auto;bottom:.2rem}
-.rings {top:-.43rem;transform:translateZ(5px)}
+.holes {top:.23rem}
+.holes i {width:8px;height:5px;border-radius:3px;background:#100914;box-shadow:0 1px #eaa6d76e}
+.rings {top:-.48rem;transform:translateZ(7px)}
 .rings i {
-  width:clamp(4px,1.2vw,10px);
-  height:.88rem;
-  border-radius:45%;
-  border:1px solid #e3a5d3;
-  border-bottom-color:#532950;
-  background:linear-gradient(90deg,#834368,#ffcff0 52%,#7b3a73);
-  box-shadow:1px 1px 3px #190e1b99;
+  width:8px;height:1rem;
+  transform:rotate(-9deg);
+  border:2px solid #d9a8cf;
+  border-right-color:#8e5f87;
+  border-bottom-color:#98698d;
+  border-radius:50% 48% 45% 40%;
+  box-shadow:inset 1px 0 #ffe0f2,1px 1px 2px #080513a6;
+  background:linear-gradient(90deg,#e7a2d327,transparent);
 }
-@keyframes turnSheet {
+.leaf {
+  transform-origin:50% 0;
+  animation:rollPage .74s cubic-bezier(.36,.08,.23,1) both;
+}
+.strip,.middle,.tip {
+  left:0;right:0;
+  transform-origin:50% 0;
+}
+.strip {top:0;height:33.33333%;--slice:0}
+.middle,.tip {top:100%;height:100%}
+.middle {--slice:1;animation:curvePage .74s cubic-bezier(.29,.31,.37,1) both}
+.tip {--slice:2;animation:curveTip .74s cubic-bezier(.29,.31,.37,1) both}
+.front,.reverse {
+  position:absolute;
+  inset:0 0 -1px;
+  overflow:hidden;
+  backface-visibility:hidden;
+}
+.front .ink,.reverse .ink {
+  top:calc(var(--slice) * -100%);
+  bottom:auto;
+  height:300%;
+}
+.reverse {transform:rotateY(180deg)}
+.reverse .ink {
+  background:linear-gradient(166deg,#704066,#492941 52%,#2e1a30);
+  box-shadow:inset 0 2px #ecabd860;
+}
+@keyframes rollPage {
   0% {transform:translateZ(2px) rotateX(0)}
-  50% {transform:translateZ(2px) rotateX(84deg)}
-  100% {transform:translateZ(2px) rotateX(180deg);visibility:hidden}
+  32% {transform:translateZ(2px) rotateX(45deg)}
+  57% {transform:translateZ(2px) rotateX(103deg)}
+  77% {transform:translateZ(2px) rotateX(180deg)}
+  100% {transform:translateZ(2px) rotateX(266deg);visibility:hidden}
+}
+@keyframes curvePage {
+  0%,100% {transform:rotateX(0)}
+  34% {transform:rotateX(20deg)}
+  70% {transform:rotateX(12deg)}
+}
+@keyframes curveTip {
+  0%,100% {transform:rotateX(0)}
+  38% {transform:rotateX(17deg)}
+  72% {transform:rotateX(10deg)}
 }
 @media(max-width:700px) {
-  .calendar {width:min(100%,18rem);margin-block:.45rem .65rem}
-  .calendarBody {height:4.15rem}
-  .word {font-size:1.52rem}
+  .calendar {width:min(100%,20rem);margin-block:.55rem .8rem}
+  .calendarBody {height:4.35rem}
+  .word {font-size:clamp(1.42rem,6vw,1.85rem)}
+  .rings i {width:6px;height:.87rem}
+  .holes i {width:6px}
+  .pageNumber {bottom:.3rem}
 }
 @media(prefers-reduced-motion:reduce) {
   .leaf {display:none}
