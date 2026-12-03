@@ -19,26 +19,33 @@ function Gate({ project, open, onToggle, onEnter, register }: {
   onEnter: () => void;
   register: (element: HTMLButtonElement | null) => void;
 }) {
-  return <div className={styles.gate} data-no-cursor-glow
-    style={{"--accent":project.accent} as CSSProperties} data-open={open ? "" : undefined}>
-    <div className={styles.arch}>
-      <div className={styles.portalInside} aria-hidden={!open}>
-        <button type="button" className={styles.enterRoom} disabled={!open} onClick={onEnter}>
-          Enter {project.name} <span aria-hidden="true">↗</span>
+  const portalId = "gate-" + project.index;
+  return (
+    <div className={styles.gate} data-no-cursor-glow data-open={open ? "" : undefined}
+      style={{ "--accent": project.accent } as CSSProperties}>
+      <div className={styles.arch}>
+        <div id={portalId} className={styles.portalInside} inert={!open} aria-hidden={!open}>
+          <span className={styles.portalName}>{project.name}</span>
+          <span className={styles.portalType}>{project.tagline}</span>
+          <button className={styles.enterProject} type="button" onClick={onEnter}>Enter project <span aria-hidden="true">↗</span></button>
+        </div>
+        <div className={styles.doorLeaf} aria-hidden="true">
+          <span className={styles.reeding} />
+          <span className={styles.plate}>
+            <span className={styles.logoBox}><ProjectLogo project={project} /></span>
+            <span className={styles.gateTitle}>{project.name}</span>
+          </span>
+          <span className={styles.handle} />
+          <span className={styles.footrail} />
+        </div>
+        <button ref={register} className={styles.doorSwitch} type="button"
+          aria-label={(open ? "Close " : "Open ") + project.name + " door"}
+          aria-controls={portalId} aria-expanded={open} onClick={onToggle}>
+          {open ? <span aria-hidden="true">×</span> : null}
         </button>
       </div>
-      <div className={styles.doorLeaf} aria-hidden="true">
-        <div className={styles.doorFace}>
-          <span className={styles.logoBox}><ProjectLogo project={project}/></span>
-          <span className={styles.gateTitle}>{project.name}</span>
-          <span className={styles.handle}><i/></span>
-        </div>
-      </div>
     </div>
-    <button type="button" className={styles.doorControl} ref={register}
-      aria-label={(open ? "Close " : "Open ") + project.name + " door"}
-      aria-expanded={open} onClick={onToggle}>{open ? "Close door" : "Open door"}</button>
-  </div>;
+  );
 }
 
 function YearMotion() {
@@ -129,13 +136,16 @@ export default function Work() {
       selectedRef.current = null;
       setSelected(null);
       setPhase("idle");
-        if (index !== null) requestAnimationFrame(() => gateRefs.current[index]?.focus({ preventScroll: true }));
+      if (index !== null) requestAnimationFrame(() => gateRefs.current[index]?.focus({ preventScroll: true }));
     }, reduceMotion ? 25 : CLOSE_MS);
   }, [reduceMotion, phase]);
 
   useEffect(() => {
-    if (selected === null) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") returnToGallery(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (selected !== null) returnToGallery();
+      else setOpenIndex(null);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selected, returnToGallery]);
@@ -159,14 +169,12 @@ export default function Work() {
   const project = selected === null ? null : projects[selected];
   return (
     <><section id="work" ref={sectionRef} className={styles.work} data-phase={phase}
-      style={{ "--focus-scale": shift.zoom, "--focus-x": shift.x + "px", "--focus-y": shift.y + "px", "--focus-x-mid": shift.x*.68 + "px", "--focus-y-mid": shift.y*.68 + "px" } as CSSProperties}
+      style={{ "--focus-scale": shift.zoom, "--focus-x": shift.x + "px", "--focus-y": shift.y + "px" } as CSSProperties}
       aria-label="Selected work. Enter a project through one of five doors.">
       
       <div className={styles.gallery} data-phase={phase}>
         <header className={styles.galleryHeader}>
-          <span className={styles.overline}><i/> MUHAMMAD HADI / SELECTED WORK <i/></span>
           <h2>Five gates. <em>Five worlds.</em></h2>
-          <p>Open a door to reveal its entrance.</p>
         </header>
         <div className={styles.gates} aria-label="Choose a project" inert={phase !== "idle"}>
           {projects.map((item, index) => (
@@ -176,7 +184,7 @@ export default function Work() {
               onEnter={() => enterRoom(index)} />
           ))}
         </div>
-        <div className={styles.galleryFoot}> <span>✧ CHOOSE A DOOR TO ENTER</span> <span className={styles.separator}>✦</span> <span>SCROLL TO CONTINUE ↓</span> </div>
+        <p className={styles.galleryFoot}>Open a door to explore a project.</p>
       </div>
       {project && createPortal(
         <div ref={roomRef} className={styles.projectLayer} data-phase={phase} data-lenis-prevent onKeyDown={trapRoomFocus}
