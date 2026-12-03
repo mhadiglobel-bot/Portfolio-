@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { projects, type Project } from "@/lib/projects";
 import { projectStories } from "@/lib/project-stories";
@@ -182,13 +182,21 @@ export default function Work() {
     }
   }
 
+  function moveGalleryLight(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || reduceMotion) return;
+    const gallery = event.currentTarget;
+    const bounds = gallery.getBoundingClientRect();
+    gallery.style.setProperty("--light-x", (event.clientX - bounds.left) + "px");
+    gallery.style.setProperty("--light-y", (event.clientY - bounds.top) + "px");
+  }
+
   const project = selected === null ? null : projects[selected];
   return (
     <><section id="work" ref={sectionRef} className={styles.work} data-phase={phase}
       style={{ "--focus-scale": shift.zoom, "--focus-x": shift.x + "px", "--focus-y": shift.y + "px" } as CSSProperties}
       aria-label="Selected work. Enter a project through one of five doors.">
       
-      <div className={styles.gallery} data-phase={phase}>
+      <div className={styles.gallery} data-phase={phase} onPointerMove={moveGalleryLight}>
         <header className={styles.galleryHeader}>
           <h2>Five gates. <em>Five worlds.</em></h2>
         </header>
@@ -209,7 +217,7 @@ export default function Work() {
         <div ref={roomRef} className={styles.projectLayer} data-phase={phase} data-lenis-prevent onKeyDown={trapRoomFocus}
           role="dialog" aria-modal={phase === "inside"} aria-label={project.name + " project details"}
           inert={phase !== "inside"} data-no-cursor-glow>
-          <ProjectDeck project={project} scroller={roomRef} onBack={returnToGallery} backRef={backRef}/>
+          <ProjectDeck project={project} scroller={roomRef} onBack={returnToGallery} backRef={backRef} inside={phase === "inside"}/>
         </div>, document.body
       )}
 
