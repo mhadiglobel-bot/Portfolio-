@@ -220,3 +220,18 @@
 @media (prefers-reduced-motion:reduce) {
   .doorLeaf,.enterRoom {transition:none}
 }
+
+/* Aim the camera through the already-open frame. The slide overlay takes
+   over while the frame is still moving, then gives way on the reverse move. */
+.gallery[data-phase=opening] {animation:passThrough 1.32s cubic-bezier(.45,.06,.2,1) both}
+.gallery[data-phase=closing] {animation:passThrough 1.32s cubic-bezier(.28,.69,.22,1) reverse both}
+@keyframes passThrough {
+  0% {opacity:1;transform:translate3d(0,0,0) scale(1)}
+  64% {opacity:1}
+  100% {opacity:0;transform:translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale))}
+}
+.projectLayer[data-phase=opening] {animation:portalReveal .52s .8s ease both}
+.projectLayer[data-phase=closing] {animation:roomExit .65s ease both}
+.arch {border-color:color-mix(in srgb,var(--accent) 56%,#c896b6)}
+.doorFace {background:linear-gradient(156deg,color-mix(in srgb,var(--accent) 48%,#2b1731),#1b0f21 74%)}
+.gate[data-open] .arch {box-shadow:0 0 24px color-mix(in srgb,var(--accent) 42%,transparent),inset 0 0 20px #121019}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { RoleFlip } from "./PortfolioTime";
 import RollingText from "./RollingText";
 import Image from "next/image";
 
@@ -73,6 +74,7 @@ export default function Hero() {
             <br />
             <em><RollingText animateOnLoad delayOffset={8} staggerMs={48}>Hadi.</RollingText></em>
           </h1>
+          <RoleFlip />
           <p className="signature-bio">I’m an independent developer and product engineer. I write the interface, tune the motion and take the build from a GitHub commit to production.</p>
           <a className="folio-link" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
         </div>

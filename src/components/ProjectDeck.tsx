@@ -66,8 +66,8 @@ export default function ProjectDeck({ project, scroller, backRef, onBack }: {
   return <div ref={chapters} className={styles.track} style={{"--accent":project.accent} as CSSProperties}>
     <div className={styles.stage}>
       <header className={styles.bar}>
-        <button ref={backRef} type="button" onClick={onBack}>← Back to gallery</button>
         <span>{project.wordmark} <span aria-hidden="true">/</span> {project.name}</span>
+        <button ref={backRef} type="button" onClick={onBack}><span aria-hidden="true">← </span>Back to gallery</button>
       </header>
       <div className={styles.stack} aria-label={project.name + " project chapters"}>
         {chapterContent.map((content,index) => <article key={chapterTitles[index]} className={styles.card}
