@@ -209,3 +209,51 @@
   .doorLeaf,.gate,.handle::after {transition:none}
 }
 .logoBox {grid-template-rows:minmax(0,1fr);height:clamp(22px,3.1vw,43px)}
+
+.portalPreview {
+  display:block;
+  width:100%;
+  aspect-ratio:1.55;
+  object-fit:cover;
+  object-position:top;
+  border:1px solid color-mix(in srgb,var(--accent) 70%,#d5a2ca);
+  border-radius:5px;
+  box-shadow:0 8px 18px #110815c9;
+  animation:previewRise .42s .22s both;
+}
+@keyframes previewRise {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.summary {
+  position:relative;
+  padding:clamp(1rem,1.8vw,1.45rem);
+  border:1px solid color-mix(in srgb,var(--accent) 50%,#89627e);
+  border-radius:9px;
+  background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--accent) 18%,transparent),transparent 62%),#211326;
+  box-shadow:0 16px 30px #0a050eba;
+  color:#fff0fa;
+}
+.summary h3 {font:600 clamp(1.22rem,2.2vw,1.7rem)/1.04 var(--font-space),sans-serif;letter-spacing:-.04em}
+.summary p,.summary li {font-size:clamp(.79rem,1vw,.92rem);line-height:1.5;color:#e4cedf}
+.summary p {margin:.6rem 0 .75rem}
+.summary ul {display:grid;gap:.35rem;margin:0;padding:0;list-style:none}
+.summary li {display:flex;gap:.55rem;align-items:baseline}
+.summary li::before {content:"";flex:0 0 5px;height:5px;border-radius:50%;background:#f0a8d5;transform:translateY(-2px)}
+.hoverSummary {display:none}
+.touchSummary {position:relative;width:min(30rem,90%);margin:1rem auto 0}
+@media(min-width:980px) and (hover:hover) {
+  .touchSummary {display:none}
+  .hoverSummary {
+    display:block;position:absolute;z-index:4;
+    left:calc(100% + 1rem);top:50%;
+    width:clamp(246px,25vw,350px);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translate(-7px,-50%);
+    transition:opacity .25s,transform .28s,visibility .25s;
+  }
+  .gate:nth-child(n+4) .hoverSummary {left:auto;right:calc(100% + 1rem);transform:translate(7px,-50%)}
+  .gallery[data-phase=idle] .gate:is(:hover,:focus-visible,:has(:focus-visible)) {z-index:4}
+  .gallery[data-phase=idle] .gate:is(:hover,:has(:focus-visible)) .hoverSummary {opacity:1;visibility:visible;transform:translate(0,-50%)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .portalPreview {animation:none}
+  .hoverSummary {transition:none}
+}

@@ -125,3 +125,57 @@
   .card {visibility:hidden;transform:none}
   .card[data-current] {visibility:visible}
 }
+
+.stack {
+  --stack-gutter:clamp(23px,4.8svh,44px);
+  border-radius:0;
+  background:transparent;
+}
+.backing {position:absolute;inset:0;pointer-events:none}
+.backing i {
+  position:absolute;
+  inset:calc(var(--stack-gutter) * .49) 3% 12%;
+  border:1px solid #ae74aa6b;
+  border-radius:14px;
+  background:linear-gradient(160deg,#342038,#181021);
+}
+.backing i:nth-child(2) {top:calc(var(--stack-gutter) * .66);inset-inline:2.2%}
+.backing i:nth-child(3) {top:calc(var(--stack-gutter) * .83);inset-inline:1.3%}
+.card {
+  --distance-back:clamp(0,calc(var(--position) - var(--index)),4);
+  top:var(--stack-gutter);
+  border-radius:14px 14px 8px 8px;
+  transform-origin:50% 0;
+  transform:translateY(calc(clamp(0,var(--offset),1.3)*108% - var(--distance-back) * var(--stack-gutter) / 4))
+    rotateX(calc(clamp(0,var(--offset),1)*-6deg))
+    scale(calc(1 - var(--distance-back) * .014));
+  filter:brightness(calc(1 - var(--distance-back) * .085));
+}
+.monitor {perspective:1200px;padding-bottom:clamp(.7rem,2vw,1.8rem)}
+.monitor .preview {
+  position:relative;z-index:1;
+  border:5px solid #0b0810;
+  border-top-width:8px;
+  background:#322638;
+  box-shadow:0 0 0 1px #b07da980,0 11px 28px #0a060ed0;
+  transition:transform .4s cubic-bezier(.22,.73,.24,1),box-shadow .4s;
+}
+.monitorFoot {
+  display:block;
+  position:absolute;
+  left:50%;
+  width:27%;
+  height:clamp(.8rem,3vw,2.2rem);
+  transform:translate(-50%,-1px);
+  clip-path:polygon(28% 0,72% 0,82% 74%,100% 96%,0 96%,18% 74%);
+  background:linear-gradient(115deg,#51364c,#917386 48%,#35223c);
+}
+.monitor {position:relative}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .monitor:hover .preview {transform:rotateY(0) rotateX(0) translateY(-4px);box-shadow:0 0 0 1px #dba7d7,0 15px 30px #0a060ed0}
+}
+@media(max-height:460px) { .stack {--stack-gutter:16px} }
+@media(prefers-reduced-motion:reduce) {
+  .card {transform:none;filter:none}
+  .monitor .preview {transition:none}
+}
