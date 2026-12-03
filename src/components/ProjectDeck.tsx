@@ -56,10 +56,13 @@ export default function ProjectDeck({ project, scroller, backRef, onBack }: {
   const workflow = story?.workflow ?? project.tags;
   const chapterContent = [
     { title: project.name, copy: project.description, visual:
-      <figure className={styles.preview}>
-        <figcaption>{new URL(project.href).hostname}</figcaption>
-        <img src={project.image} alt={project.name + " website preview"}/>
-      </figure>,
+      <div className={styles.monitor}>
+        <figure className={styles.preview}>
+          <figcaption>{new URL(project.href).hostname}</figcaption>
+          <img src={project.image} alt={project.name + " website preview"}/>
+        </figure>
+        <span className={styles.monitorFoot} aria-hidden="true" />
+      </div>,
     },
     { title: "Why it exists", copy: story?.purpose ?? project.description, visual:
       <div className={styles.statement}><ProjectLogo project={project}/><strong>{project.tagline}</strong></div>,
@@ -83,6 +86,7 @@ export default function ProjectDeck({ project, scroller, backRef, onBack }: {
           <button ref={backRef} type="button" onClick={onBack}><span aria-hidden="true">← </span>Back to gallery</button>
         </header>
         <div className={styles.stack} aria-label={project.name + " project chapters"}>
+          <div className={styles.backing} aria-hidden="true"><i/><i/><i/></div>
           {chapterContent.map(({title,copy,visual},index) => (
             <article key={chapterTitles[index]} className={styles.card}
               inert={active !== index} data-current={active === index ? "" : undefined}

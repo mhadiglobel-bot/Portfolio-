@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { projects, type Project } from "@/lib/projects";
+import { projectStories } from "@/lib/project-stories";
 import ProjectLogo from "./ProjectLogo";
 import { LocalTime } from "./PortfolioTime";
 import ProjectDeck from "./ProjectDeck";
@@ -11,6 +12,17 @@ import styles from "./DoorExperience.module.css";
 type Phase = "idle" | "opening" | "inside" | "closing";
 const OPEN_MS = 1320;
 const CLOSE_MS = 1320;
+
+function ProjectSummary({ project, id }: { project: Project; id?: string }) {
+  const highlights = projectStories[project.wordmark]?.workflow ?? project.tags;
+  return (
+    <div className={styles.summary} style={{ "--accent": project.accent } as CSSProperties}>
+      <h3>{project.name}</h3>
+      <p id={id}>{project.description}</p>
+      <ul>{highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul>
+    </div>
+  );
+}
 
 function Gate({ project, open, onToggle, onEnter, register }: {
   project: Project;
@@ -25,6 +37,7 @@ function Gate({ project, open, onToggle, onEnter, register }: {
       style={{ "--accent": project.accent } as CSSProperties}>
       <div className={styles.arch}>
         <div id={portalId} className={styles.portalInside} inert={!open} aria-hidden={!open}>
+          {open ? <img className={styles.portalPreview} src={project.image} alt="" /> : null}
           <span className={styles.portalName}>{project.name}</span>
           <span className={styles.portalType}>{project.tagline}</span>
           <button className={styles.enterProject} type="button" onClick={onEnter}>Enter project <span aria-hidden="true">↗</span></button>
@@ -40,9 +53,12 @@ function Gate({ project, open, onToggle, onEnter, register }: {
         </div>
         <button ref={register} className={styles.doorSwitch} type="button"
           aria-label={(open ? "Close " : "Open ") + project.name + " door"}
-          aria-controls={portalId} aria-expanded={open} onClick={onToggle}>
+          aria-controls={portalId} aria-describedby={portalId + "-description"} aria-expanded={open} onClick={onToggle}>
           {open ? <span aria-hidden="true">×</span> : null}
         </button>
+      </div>
+      <div className={styles.hoverSummary} data-gate-summary>
+        <ProjectSummary project={project} id={portalId + "-description"} />
       </div>
     </div>
   );
@@ -184,6 +200,9 @@ export default function Work() {
               onEnter={() => enterRoom(index)} />
           ))}
         </div>
+        {openIndex !== null && <div className={styles.touchSummary}>
+          <ProjectSummary project={projects[openIndex]} />
+        </div>}
         <p className={styles.galleryFoot}>Open a door to explore a project.</p>
       </div>
       {project && createPortal(
