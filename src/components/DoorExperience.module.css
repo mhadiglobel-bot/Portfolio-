@@ -214,16 +214,11 @@
 }
 .logoBox {grid-template-rows:minmax(0,1fr);height:clamp(22px,3.1vw,43px)}
 
-.summary {
-  position:relative;
-  padding:clamp(1rem,1.8vw,1.45rem);
-  border:1px solid color-mix(in srgb,var(--accent) 50%,#89627e);
-  border-radius:9px;
-  background:radial-gradient(ellipse at 0 0,color-mix(in srgb,var(--accent) 18%,transparent),transparent 62%),#211326;
-  box-shadow:0 16px 30px #0a050eba;
-  color:#fff0fa;
+.summary {color:#fff0fa;text-shadow:0 2px 18px #0e0813}
+.summary h3 {
+  font:600 clamp(1.6rem,2.65vw,2.7rem)/1.04 var(--font-space),sans-serif;
+  letter-spacing:-.055em;
 }
-.summary h3 {font:600 clamp(1.22rem,2.2vw,1.7rem)/1.04 var(--font-space),sans-serif;letter-spacing:-.04em}
 .summary p,.summary li {font-size:clamp(.79rem,1vw,.92rem);line-height:1.5;color:#e4cedf}
 .summary p {margin:.6rem 0 .75rem}
 .summary ul {display:grid;gap:.35rem;margin:0;padding:0;list-style:none}
@@ -233,13 +228,13 @@
 @media(min-width:980px) and (hover:hover) {
   .hoverSummary {
     display:block;position:absolute;z-index:4;
-    left:calc(100% + 1rem);top:50%;
+    left:calc(100% + clamp(1.25rem,3vw,3.8rem));top:50%;
     width:clamp(246px,25vw,350px);
     opacity:0;visibility:hidden;pointer-events:none;
     transform:translate(-7px,-50%);
-    transition:opacity .25s,transform .28s,visibility .25s;
+    transition:opacity .36s ease,transform .36s ease,visibility .36s;
   }
-  .gate:nth-child(n+4) .hoverSummary {left:auto;right:calc(100% + 1rem);transform:translate(7px,-50%)}
+  .gate:nth-child(n+4) .hoverSummary {left:auto;right:calc(100% + clamp(1.25rem,3vw,3.8rem));transform:translate(7px,-50%)}
   .gallery[data-phase=idle] .gate:is(:hover,:focus-visible,:has(:focus-visible)) {z-index:4}
   .gallery[data-phase=idle] .gate:is(:hover,:has(:focus-visible)) .hoverSummary {opacity:1;visibility:visible;transform:translate(0,-50%)}
 }
