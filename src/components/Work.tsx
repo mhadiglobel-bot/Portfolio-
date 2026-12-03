@@ -32,7 +32,7 @@ function Gate({ project, open, onToggle, onEnter, register }: {
         <div className={styles.doorLeaf} aria-hidden="true">
           <span className={styles.reeding} />
           <span className={styles.plate}>
-            <span className={styles.logoBox}>{project.wordmark === "GZ" ? project.wordmark : <ProjectLogo project={project} />}</span>
+            <span className={styles.logoBox}><ProjectLogo project={project} /></span>
             <span className={styles.gateTitle}>{project.name}</span>
           </span>
           <span className={styles.handle} />
