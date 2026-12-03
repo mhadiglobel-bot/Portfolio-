@@ -1,6 +1,6 @@
 type Particle = { x: number; y: number; drift: number; drop: number; delay: number; size: number; color: string };
 const colors = ["#ed58af", "#b470fa", "#ffe3f7", "#db7dda"];
-const duration = 1240;
+const duration = 1860;
 
 function sampleClock(root: HTMLElement, bounds: DOMRect): Particle[] {
   const mask = document.createElement("canvas");
@@ -55,14 +55,14 @@ function sampleClock(root: HTMLElement, bounds: DOMRect): Particle[] {
 
   const pixels = ctx.getImageData(0, 0, mask.width, mask.height).data;
   const points: Particle[] = [];
-  const step = bounds.width < 550 ? 4 : 6;
+  const step = bounds.width < 550 ? 3 : 4;
   for (let y = 0; y < mask.height; y += step) {
     for (let x = 0; x < mask.width; x += step) {
       const offset = (y * mask.width + x) * 4;
-      if (pixels[offset + 3] < 42 || (pixels[offset] < 180 && Math.random() < .63)) continue;
+      if (pixels[offset + 3] < 42 || (pixels[offset] < 180 && Math.random() < .38)) continue;
       points.push({
         x: x + Math.random() * 2, y: y + Math.random() * 2,
-        drift: (Math.random() - .5) * 120, drop: 40 + Math.random() * 120,
+        drift: (Math.random() - .5) * 170, drop: 40 + Math.random() * 170,
         delay: Math.random() * .2, size: .7 + Math.random() * 1.5,
         color: colors[Math.floor(Math.random() * colors.length)],
       });
@@ -101,7 +101,7 @@ export function animateClockParticles(
       return;
     }
     for (const point of falling) {
-      const progress = clamp((time - 50 - point.delay * 420) / 510);
+      const progress = clamp((time - 50 - point.delay * 420) / 790);
       const fade = clamp(time / 110) * (1 - progress ** 1.6);
       if (fade < .02) continue;
       const burst = Math.sin(Math.min(progress * 2.1, Math.PI / 2)) * .7 + progress * .3;
@@ -110,8 +110,8 @@ export function animateClockParticles(
       ctx.fillRect(point.x + point.drift * burst, point.y + point.drop * progress ** 1.65 - 10 * Math.sin(progress * Math.PI), point.size, point.size);
     }
     for (const point of forming) {
-      const progress = clamp((time - 400 - point.delay * 480) / 550);
-      const fade = clamp(progress * 5) * (1 - clamp((time - 940) / 250));
+      const progress = clamp((time - 650 - point.delay * 480) / 750);
+      const fade = clamp(progress * 5) * (1 - clamp((time - 1390) / 405));
       if (fade < .02) continue;
       const scatter = (1 - progress) ** 2;
       ctx.fillStyle = point.color;
