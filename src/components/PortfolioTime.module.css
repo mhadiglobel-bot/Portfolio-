@@ -1,23 +1,110 @@
-.role {
-  display: grid;
-  align-items: center;
-  margin-block: .65rem 1rem;
-  width: max-content;
-  max-width: 100%;
-  min-height: 2.8em;
-  padding-inline: .85em;
-  border: 1px solid #df92cb75;
-  border-radius: 5px;
-  color: #fcd2ee;
-  background: linear-gradient(145deg,#401c36,#1b101f);
-  box-shadow: 0 3px #5e2c51,0 6px #2a182e;
-  font: 500 clamp(.95rem,1.65vw,1.4rem)/1.2 var(--font-space),sans-serif;
-  perspective: 420px;
+.calendar {
+  display:block;
+  position:relative;
+  width:min(100%,25rem);
+  margin-block:.95rem 1.2rem;
+  padding:.6rem .65rem .6rem 0;
+  text-align:left;
+  cursor:pointer;
+  perspective:950px;
+  border-radius:5px;
 }
-.role span { display: block; transform-origin: 50% 0; animation: flip-page .65s cubic-bezier(.22,.7,.22,1) both; }
-@keyframes flip-page {
-  from { opacity: 0; transform: rotateX(-86deg) translateY(-.25em); }
-  to { opacity: 1; transform: none; }
+.calendar:focus-visible {outline:2px solid #fac3ed;outline-offset:5px}
+.calendarBody {
+  --calendar-line:#c58bab;
+  --paper:linear-gradient(155deg,#5e2b52,#271429 61%,#211325);
+  display:block;
+  position:relative;
+  height:clamp(4.3rem,8.5vw,6.1rem);
+  transform:rotateY(-7deg) rotateX(5deg);
+  transform-origin:left center;
+  transform-style:preserve-3d;
+}
+.stand {
+  position:absolute;
+  inset:0 0 -.38rem .36rem;
+  transform:translateZ(-10px);
+  border:1px solid #9f6195;
+  border-radius:4px;
+  background:linear-gradient(170deg,#3e2138,#190d20 84%,#613658);
+  box-shadow:.35rem .45rem 1.2rem #07040a,1px 1px 14px #b44c9f33;
+}
+.book,.leaf {position:absolute;inset:0;transform-style:preserve-3d}
+.paperBlock {
+  position:absolute;
+  inset:.18rem -.18rem -.22rem .15rem;
+  border:1px solid #a16e95;
+  border-radius:4px;
+  background:repeating-linear-gradient(0deg,#885379 0 1px,#512b4c 2px 3px);
+  transform:translateZ(-4px);
+}
+.page,.face,.rear {
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:.28rem;
+  padding:.85rem 1.05rem .4rem;
+  border:1px solid var(--calendar-line);
+  border-radius:4px;
+  background:var(--paper);
+  box-shadow:inset 0 1px #f2c2e332;
+  backface-visibility:hidden;
+}
+.leaf {
+  transform-origin:50% 0;
+  animation:turnSheet .8s cubic-bezier(.25,.52,.24,1) both;
+}
+.rear {
+  transform:rotateX(180deg);
+  background:linear-gradient(160deg,#6d395b,#32182f 78%);
+  box-shadow:inset 0 -15px 30px #1b0c1e77;
+}
+.word {
+  color:#fff0fa;
+  font:600 clamp(1.15rem,3vw,2.4rem)/1.05 var(--font-space),sans-serif;
+  letter-spacing:-.06em;
+  text-wrap:balance;
+}
+.pageNumber {
+  color:#e2a8cd;
+  font:.66rem/1.1 ui-monospace,monospace;
+  letter-spacing:.1em;
+}
+.holes,.rings {
+  position:absolute;
+  display:flex;
+  justify-content:space-between;
+  inset-inline:7%;
+  pointer-events:none;
+}
+.holes {top:.2rem}
+.holes i {width:clamp(4px,1.1vw,9px);height:4px;border-radius:2px;background:#100914;box-shadow:0 1px #dfa8d666}
+.rear .holes {top:auto;bottom:.2rem}
+.rings {top:-.43rem;transform:translateZ(5px)}
+.rings i {
+  width:clamp(4px,1.2vw,10px);
+  height:.88rem;
+  border-radius:45%;
+  border:1px solid #e3a5d3;
+  border-bottom-color:#532950;
+  background:linear-gradient(90deg,#834368,#ffcff0 52%,#7b3a73);
+  box-shadow:1px 1px 3px #190e1b99;
+}
+@keyframes turnSheet {
+  0% {transform:translateZ(2px) rotateX(0)}
+  50% {transform:translateZ(2px) rotateX(84deg)}
+  100% {transform:translateZ(2px) rotateX(180deg);visibility:hidden}
+}
+@media(max-width:700px) {
+  .calendar {width:min(100%,18rem);margin-block:.45rem .65rem}
+  .calendarBody {height:4.15rem}
+  .word {font-size:1.52rem}
+}
+@media(prefers-reduced-motion:reduce) {
+  .leaf {display:none}
 }
 .clock {
   display: grid;
@@ -31,4 +118,3 @@
 .clock div+div { border-left: 1px solid #ce87bc40; }
 .clock span { font-size: .75rem; color: #d6accd; }
 .clock strong,.clock time { color: #ffe6f8; font: 500 clamp(.82rem,2.1vw,1.6rem)/1.2 var(--font-space),sans-serif; font-variant-numeric: tabular-nums; }
-@media(prefers-reduced-motion:reduce) { .role span {animation:none} }
