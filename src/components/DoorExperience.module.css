@@ -38,7 +38,7 @@
   border-top:1px solid #d78fcb34;
   mask-image:linear-gradient(#000,transparent);
 }
-.galleryHeader,.galleryFoot {position:relative;text-align:center}
+.galleryHeader {position:relative;text-align:center}
 .galleryHeader h2 {
   font:500 clamp(2.9rem,6vw,6.5rem)/.95 var(--font-space),sans-serif;
   letter-spacing:-.074em;
@@ -92,19 +92,6 @@
   background:radial-gradient(ellipse at 56% 56%,color-mix(in srgb,var(--accent) 38%,#251429),#100b16 68%);
   color:#fff1fa;
 }
-.portalName {font:600 clamp(.92rem,1.65vw,1.35rem)/1.14 var(--font-space),sans-serif;text-wrap:balance}
-.portalType {font-size:clamp(.7rem,1vw,.86rem);color:#ead0e3;line-height:1.3}
-.enterProject {
-  margin-top:.55rem;
-  min-height:44px;
-  padding:.45rem .6rem;
-  border-bottom:1px solid #efaad0;
-  color:#ffdeef;
-  font-weight:600;
-  font-size:clamp(.77rem,1vw,.92rem);
-  cursor:pointer;
-}
-.enterProject:hover {color:white;border-color:white}
 .doorLeaf {
   z-index:1;
   transform-origin:left center;
@@ -156,15 +143,14 @@
 }
 .footrail {position:absolute;bottom:5%;left:8%;right:8%;height:11%;border-top:1px solid #eeb8d651;border-bottom:1px solid #0005}
 .doorSwitch {position:absolute;inset:0;z-index:3;border-radius:inherit;background:none;color:#fff0f8;cursor:pointer}
-.doorSwitch:focus-visible,.enterProject:focus-visible {outline:2px solid #ffbbdf;outline-offset:4px}
-.gate[data-open] .doorSwitch {
-  inset:12% 9px auto auto;
-  display:grid;place-items:center;
-  width:44px;height:44px;
-  border:1px solid #f1a0d65c;border-radius:50%;
-  background:#291531d9;
-  font:400 1.6rem/1 sans-serif;
+.doorSwitch:focus-visible {outline:2px solid #ffbbdf;outline-offset:4px}
+.enterHint {
+  position:absolute;left:50%;top:52%;transform:translate(-50%,5px);opacity:0;
+  width:max-content;max-width:95%;padding:.35rem .68rem;border-radius:20px;
+  background:#160c1ded;color:#fff0f9;font-size:.73rem;
+  transition:opacity .22s,transform .27s;
 }
+.gallery[data-phase=idle] .doorSwitch:is(:hover,:focus-visible) .enterHint {opacity:1;transform:translate(-50%,0)}
 .gate[data-open] .doorLeaf {
   transform:rotateY(82deg);
   box-shadow:4px 0 #a77991,8px 0 #57334e,11px 0 #2f2035,inset -24px 0 30px #0c0715ac;
@@ -174,12 +160,11 @@
 }
 .gate[data-open] .arch::after {opacity:1}
 @media(hover:hover) {
-  .gate:not([data-open]):is(:hover,:has(:focus-visible)) .doorLeaf {transform:rotateY(9deg)}
+  .gate:not([data-open]):is(:hover,:has(:focus-visible)) .doorLeaf {transform:rotateY(12deg)}
   .gate:hover .arch::after {opacity:.85}
   .gate:hover .handle::after {transform:rotate(-19deg)}
-  .gates:has(.gate:is(:hover,:has(:focus-visible))) .gate:not(:hover):not(:has(:focus-visible)):not([data-open]) {opacity:.39;filter:saturate(.65)}
+  .gallery[data-phase=idle] .gates:has(.gate:is(:hover,:has(:focus-visible))) .gate:not(:hover):not(:has(:focus-visible)):not([data-open]) {opacity:.12;filter:saturate(.55)}
 }
-.galleryFoot {margin-top:1.5rem;font-size:.86rem;color:#d1b8d0}
 .gallery[data-phase=opening],.gallery[data-phase=closing] {
   animation:gateTravel 1.32s cubic-bezier(.31,.7,.25,1) both;
   pointer-events:none;
@@ -187,7 +172,7 @@
 .gallery[data-phase=closing] {animation-direction:reverse}
 .gallery[data-phase=inside] {opacity:0;transform:translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale));pointer-events:none}
 @keyframes gateTravel {
-  0% {opacity:1;transform:none}
+  0%,18% {opacity:1;transform:none}
   65% {opacity:1}
   100% {opacity:0;transform:translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale))}
 }
@@ -229,18 +214,6 @@
 }
 .logoBox {grid-template-rows:minmax(0,1fr);height:clamp(22px,3.1vw,43px)}
 
-.portalPreview {
-  display:block;
-  width:100%;
-  aspect-ratio:1.55;
-  object-fit:cover;
-  object-position:top;
-  border:1px solid color-mix(in srgb,var(--accent) 70%,#d5a2ca);
-  border-radius:5px;
-  box-shadow:0 8px 18px #110815c9;
-  animation:previewRise .42s .22s both;
-}
-@keyframes previewRise {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .summary {
   position:relative;
   padding:clamp(1rem,1.8vw,1.45rem);
@@ -257,9 +230,7 @@
 .summary li {display:flex;gap:.55rem;align-items:baseline}
 .summary li::before {content:"";flex:0 0 5px;height:5px;border-radius:50%;background:#f0a8d5;transform:translateY(-2px)}
 .hoverSummary {display:none}
-.touchSummary {position:relative;width:min(30rem,90%);margin:1rem auto 0}
 @media(min-width:980px) and (hover:hover) {
-  .touchSummary {display:none}
   .hoverSummary {
     display:block;position:absolute;z-index:4;
     left:calc(100% + 1rem);top:50%;
@@ -273,6 +244,8 @@
   .gallery[data-phase=idle] .gate:is(:hover,:has(:focus-visible)) .hoverSummary {opacity:1;visibility:visible;transform:translate(0,-50%)}
 }
 @media(prefers-reduced-motion:reduce) {
-  .portalPreview {animation:none}
   .hoverSummary {transition:none}
 }
+
+.portalInside {background:radial-gradient(ellipse at 65% 53%,color-mix(in srgb,var(--accent) 28%,#fff1fd),color-mix(in srgb,var(--accent) 65%,#251429) 65%,#16091d);opacity:.48;transition:opacity .48s}
+.gate[data-open] .portalInside {opacity:1}
