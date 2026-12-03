@@ -20,9 +20,9 @@ const disciplines = [
     accent: "#c58aff",
   },
   {
-    title: "AI Integration",
-    short: "Practical AI features, LLM APIs and workflow automation.",
-    detail: "I connect chatbot conversations to product data and APIs so an assistant can answer questions and trigger useful actions.",
+    title: "AI Integration & Call Agents",
+    short: "Chatbots, call agents and workflow automation.",
+    detail: "I connect conversational assistants to product data and APIs, and work on call-agent flows for answering questions and routing requests.",
     accent: "#f05acb",
   },
   {

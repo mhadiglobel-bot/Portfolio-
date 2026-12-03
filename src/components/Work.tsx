@@ -4,12 +4,13 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Keyb
 import { createPortal } from "react-dom";
 import { projects, type Project } from "@/lib/projects";
 import ProjectLogo from "./ProjectLogo";
+import { LocalTime } from "./PortfolioTime";
 import ProjectDeck from "./ProjectDeck";
 import styles from "./DoorExperience.module.css";
 
 type Phase = "idle" | "opening" | "inside" | "closing";
-const OPEN_MS = 1650;
-const CLOSE_MS = 1750;
+const OPEN_MS = 1320;
+const CLOSE_MS = 1320;
 
 function Gate({ project, open, onToggle, onEnter, register }: {
   project: Project;
@@ -42,7 +43,7 @@ function Gate({ project, open, onToggle, onEnter, register }: {
 
 function YearMotion() {
   const root = useRef<HTMLElement>(null);
-  const [year, setYear] = useState(2025);
+  const [year, setYear] = useState(2020);
   const latest=2027;
   useEffect(() => {
     const node=root.current;
@@ -50,7 +51,7 @@ function YearMotion() {
     const update=()=>{
       const rect=node.getBoundingClientRect();
       const progress=Math.max(0,Math.min(1,(innerHeight*.85-rect.top)/(innerHeight*.43)));
-      setYear(2025+Math.floor(progress*2+.00001));
+      setYear(2020+Math.floor(progress*(latest-2020)+.00001));
     };
     update();
     window.addEventListener("scroll",update,{passive:true});
@@ -61,7 +62,7 @@ function YearMotion() {
   return <section ref={root} className={styles.years} aria-label="Selected work through the years">
     <div className="container-x"><h2>Through the years</h2><div className={styles.yearRoll} aria-hidden="true">
       {String(displayed).split("").map((digit,index)=><span key={index}><b key={digit}>{digit}</b></span>)}
-    </div></div>
+    </div><LocalTime /></div>
   </section>;
 }
 
@@ -101,7 +102,7 @@ export default function Work() {
     if (!gate || !section) return;
     const rect = gate.querySelector("."+styles.arch)?.getBoundingClientRect() ?? gate.getBoundingClientRect();
     const box = section.querySelector("."+styles.gallery)?.getBoundingClientRect() ?? section.getBoundingClientRect();
-    const zoom = Math.max(3.4, box.width / rect.width * 1.12);
+    const zoom = Math.max(innerWidth / rect.width, innerHeight / rect.height) * 1.08;
     const originX = box.left + box.width / 2;
     const originY = box.top + box.height / 2;
     setShift({

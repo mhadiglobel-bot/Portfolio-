@@ -1,0 +1,34 @@
+.role {
+  display: grid;
+  align-items: center;
+  margin-block: .65rem 1rem;
+  width: max-content;
+  max-width: 100%;
+  min-height: 2.8em;
+  padding-inline: .85em;
+  border: 1px solid #df92cb75;
+  border-radius: 5px;
+  color: #fcd2ee;
+  background: linear-gradient(145deg,#401c36,#1b101f);
+  box-shadow: 0 3px #5e2c51,0 6px #2a182e;
+  font: 500 clamp(.95rem,1.65vw,1.4rem)/1.2 var(--font-space),sans-serif;
+  perspective: 420px;
+}
+.role span { display: block; transform-origin: 50% 0; animation: flip-page .65s cubic-bezier(.22,.7,.22,1) both; }
+@keyframes flip-page {
+  from { opacity: 0; transform: rotateX(-86deg) translateY(-.25em); }
+  to { opacity: 1; transform: none; }
+}
+.clock {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  margin-top: clamp(1rem,3vw,2.25rem);
+  border: 1px solid #ce87bc58;
+  border-radius: 10px;
+  background: #211425;
+}
+.clock div { display: grid; min-width: 0; gap: .5rem; padding: clamp(.6rem,2vw,1.4rem); }
+.clock div+div { border-left: 1px solid #ce87bc40; }
+.clock span { font-size: .75rem; color: #d6accd; }
+.clock strong,.clock time { color: #ffe6f8; font: 500 clamp(.82rem,2.1vw,1.6rem)/1.2 var(--font-space),sans-serif; font-variant-numeric: tabular-nums; }
+@media(prefers-reduced-motion:reduce) { .role span {animation:none} }
