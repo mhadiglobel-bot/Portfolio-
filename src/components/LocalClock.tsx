@@ -15,8 +15,8 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 const dialTicks = Array.from({ length: 60 }, (_, index) => index);
 
-function clockParts(date: Date | undefined) {
-  return date ? [date.getHours(), date.getMinutes(), date.getSeconds()] : [null, null, null];
+function clockParts(date: Date | undefined, twelveHour = false) {
+  return date ? [twelveHour ? date.getHours() % 12 || 12 : date.getHours(), date.getMinutes(), date.getSeconds()] : [null, null, null];
 }
 
 function DialRing({ angle }: { angle: number }) {
@@ -65,11 +65,11 @@ function Digit({ value, old, mode }: { value: string; old: string; mode: Mode })
 }
 
 function ClockFace({ mode, reading }: { mode: Mode; reading: Reading | null }) {
-  const parts = clockParts(reading?.now);
-  const previous = clockParts(reading?.previous);
+  const parts = clockParts(reading?.now, true);
+  const previous = clockParts(reading?.previous, true);
   return <div className={styles.units} aria-hidden="true">
     {parts.map((value, unit) => {
-      const angle = value === null ? 0 : value / (unit === 0 ? 24 : 60) * 360;
+      const angle = value === null ? 0 : (unit === 0 ? value % 12 : value) / (unit === 0 ? 12 : 60) * 360;
       const old = pair(previous[unit]);
       return <div className={styles.unit} key={units[unit]}>
         <div className={styles.instrument}>
@@ -138,14 +138,13 @@ export default function LocalClock() {
         </button>
       </header>
       <div className={styles.status}>
-        <time className={styles.readout} dateTime={now?.toISOString()} aria-label={time}>
+        <div className={styles.readoutGroup}><span>24H</span><time className={styles.readout} dateTime={now?.toISOString()} aria-label={time}>
           {Array.from(time, (char, index) => <span key={index} aria-hidden="true"><b key={char}>{char}</b></span>)}
-        </time>
-        <ol className={styles.week} aria-label={day === null ? "Week, Monday to Sunday" : `Day ${day + 1} of 7`}>
-          {weekdays.map((name, index) => <li key={name}
-            aria-current={index === day ? "date" : undefined}
-            data-past={day !== null && index < day || undefined}>{name}</li>)}
-        </ol>
+        </time></div>
+        <span className={styles.period} aria-label={now ? "12-hour clock, " + (now.getHours() >= 12 ? "PM" : "AM") : "12-hour clock"}>
+          <span data-active={now && now.getHours() < 12 || undefined}>AM</span>
+          <span data-active={now && now.getHours() >= 12 || undefined}>PM</span>
+        </span>
       </div>
       <div className={styles.stage}>
         <div className={styles.layout} ref={current} data-mode={mode} data-incoming={!!outgoing || undefined}>

@@ -33,14 +33,12 @@
 .readout span {display:block;overflow:hidden}
 .readout b {display:block;animation:readoutIn .38s cubic-bezier(.2,.72,.28,1) both}
 @keyframes readoutIn {from {opacity:0;transform:translateY(45%)} to {opacity:1;transform:none}}
-.week {
-  display:grid;grid-template-columns:repeat(7,1fr);gap:clamp(.25rem,1.45vw,1rem);
-  margin:0;padding:0;list-style:none;text-align:center;
-  font:550 clamp(.57rem,1vw,.8rem)/1 ui-monospace,monospace;letter-spacing:.04em;
-}
-.week li {padding:.32rem .15rem .45rem;min-width:2em;color:#b9a2ba;border-bottom:2px solid #ae83ab3b}
-.week [data-past] {border-color:#a756a0}
-.week [aria-current] {color:#fff2fd;border-color:#ff90d6;box-shadow:0 4px 9px -5px #ff7dd5}
+.readoutGroup,.period {display:flex;align-items:center;gap:.65rem}
+.readoutGroup > span {font:600 .65rem ui-monospace,monospace;color:#d8b4d8;letter-spacing:.1em}
+.readoutGroup .readout {padding:.48rem .68rem;border:1px solid #d99ad449;border-radius:7px;background:#25132e80}
+.period {gap:.15rem;padding:.2rem;border:1px solid #c38ac34b;border-radius:8px;color:#baa5bc;font:600 .78rem ui-monospace,monospace}
+.period span {padding:.36rem .58rem;border-radius:5px;transition:background .35s,color .35s}
+.period [data-active] {color:#fff2fd;background:linear-gradient(110deg,#6a2e62,#512f79)}
 .switch {
   display:flex;align-items:center;gap:.55rem;min-height:44px;flex:none;padding:.15rem .2rem;
   color:#bfa7c1;font-size:.78rem;font-weight:600;cursor:pointer;
@@ -48,17 +46,17 @@
 .switch[aria-checked="false"] > span:first-child,.switch[aria-checked="true"] > span:last-child {color:#ffddf8}
 .switch:focus-visible {outline:2px solid #f6a9e1;outline-offset:3px;border-radius:5px}
 .switchTrack {
-  display:grid;align-items:center;width:2.45rem;height:1.4rem;padding:.16rem;
+  display:grid;align-items:center;width:3.16rem;height:1.65rem;padding:.16rem;
   border:1px solid #e59bd675;border-radius:2rem;
   background:linear-gradient(105deg,#653455,#422c62);box-shadow:inset 0 2px 8px #150b2080;
 }
 .switchTrack i {
-  width:.95rem;height:.95rem;border-radius:50%;
+  width:1.15rem;height:1.15rem;border-radius:50%;
   background:linear-gradient(155deg,#ffe7f4,#e887c8 68%,#a45fcd);
   box-shadow:0 0 10px #f58bccc0;
   transition:transform .48s cubic-bezier(.23,.76,.25,1);
 }
-.switch[aria-checked="true"] i {transform:translateX(1rem)}
+.switch[aria-checked="true"] i {transform:translateX(1.55rem)}
 .stage {position:relative;isolation:isolate;overflow:clip}
 .layout {padding:clamp(1.45rem,4vw,3.2rem) 0 clamp(.8rem,2vw,1.5rem)}
 .units {
@@ -149,15 +147,15 @@
 .dialOld {animation:dialOut .10s ease-in both}
 @keyframes dialIn {from {opacity:0;transform:translateY(13%)}}
 @keyframes dialOut {to {opacity:0;transform:translateY(-13%)}}
-.layout[data-outgoing] {position:absolute;inset:0;pointer-events:none;animation:disperse 1.24s both}
-.layout[data-incoming] {animation:assemble 1.24s both}
+.layout[data-outgoing] {position:absolute;inset:0;pointer-events:none;animation:disperse 1.86s both}
+.layout[data-incoming] {animation:assemble 1.86s both}
 .particles {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @keyframes disperse {
   0% {opacity:1}
-  18%,100% {opacity:0;filter:blur(3px);transform:scale(.983) translateY(8px)}
+  14%,100% {opacity:0;filter:blur(3px);transform:scale(.983) translateY(8px)}
 }
 @keyframes assemble {
-  0%,68% {opacity:0;filter:blur(3px);transform:scale(1.025) translateY(7px)}
+  0%,69% {opacity:0;filter:blur(3px);transform:scale(1.025) translateY(7px)}
   100% {opacity:1;filter:none;transform:none}
 }
 @media (max-width:420px) {
@@ -170,3 +168,8 @@
   .flaps,.dialOld,.particles,.layout[data-outgoing] {display:none}
   .dialNew,.layout[data-incoming],.readout b,.dateDigits {animation:none}
 }
+
+.flipTile {box-shadow:0 4px 0 #201223,0 6px #8c55854d,0 12px 24px #08050db3,inset 0 1px #ffdfeb42}
+.unit:nth-child(3) .dialRing [data-tip] {animation:tickAccent .65s ease-out}
+@keyframes tickAccent {from {stroke:#ffa1dc} to {stroke:#fff0fc}}
+@media (prefers-reduced-motion:reduce) {.unit:nth-child(3) .dialRing [data-tip] {animation:none}}
