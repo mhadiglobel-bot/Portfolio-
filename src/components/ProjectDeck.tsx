@@ -53,37 +53,62 @@ export default function ProjectDeck({ project, scroller, backRef, onBack }: {
     });
   }
 
+  const workflow = story?.workflow ?? project.tags;
   const chapterContent = [
-    <><div><p>{project.category}</p><h2>{project.name}</h2><p>{project.description}</p></div>
-      <img src={project.image} alt={project.name + " website preview"} /></>,
-    <><h2>Why {project.name} exists</h2><p>{story?.purpose ?? project.description}</p></>,
-    <><h2>{project.tagline}</h2><p>{story?.build ?? project.description}</p></>,
-    <><h2>How it works</h2><ol>{(story?.workflow ?? project.tags).map(step => <li key={step}>{step}</li>)}</ol></>,
-    <><h2>What it makes easier</h2><div><p>{story?.value ?? project.description}</p>
-      <a className={styles.visit} href={project.href} target="_blank" rel="noreferrer">Open {project.name} ↗</a></div></>,
+    { title: project.name, copy: project.description, visual:
+      <figure className={styles.preview}>
+        <figcaption>{new URL(project.href).hostname}</figcaption>
+        <img src={project.image} alt={project.name + " website preview"}/>
+      </figure>,
+    },
+    { title: "Why it exists", copy: story?.purpose ?? project.description, visual:
+      <div className={styles.statement}><ProjectLogo project={project}/><strong>{project.tagline}</strong></div>,
+    },
+    { title: "What I built", copy: story?.build ?? project.description, visual:
+      <ul className={styles.deliverables}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>,
+    },
+    { title: "How it works", copy: null, visual:
+      <ol className={styles.workflow}>{workflow.map(step => <li key={step}>{step}</li>)}</ol>,
+    },
+    { title: "What it makes easier", copy: story?.value ?? project.description, visual:
+      <a className={styles.visit} href={project.href} target="_blank" rel="noreferrer">Open {project.name} <span aria-hidden="true">↗</span></a>,
+    },
   ];
 
-  return <div ref={chapters} className={styles.track} style={{"--accent":project.accent} as CSSProperties}>
-    <div className={styles.stage}>
-      <header className={styles.bar}>
-        <span>{project.wordmark} <span aria-hidden="true">/</span> {project.name}</span>
-        <button ref={backRef} type="button" onClick={onBack}><span aria-hidden="true">← </span>Back to gallery</button>
-      </header>
-      <div className={styles.stack} aria-label={project.name + " project chapters"}>
-        {chapterContent.map((content,index) => <article key={chapterTitles[index]} className={styles.card}
-          inert={active !== index} data-current={active === index ? "" : undefined}
-          style={{"--index":index} as CSSProperties}>
-          <div className={styles.chapterLabel}>
-            <span className={styles.mark}><ProjectLogo project={project}/></span>
-            <span>{chapterTitles[index]}</span>
+  return (
+    <div ref={chapters} className={styles.track} style={{"--accent":project.accent} as CSSProperties}>
+      <div className={styles.stage}>
+        <header className={styles.bar}>
+          <span>{project.name}</span>
+          <button ref={backRef} type="button" onClick={onBack}><span aria-hidden="true">← </span>Back to gallery</button>
+        </header>
+        <div className={styles.stack} aria-label={project.name + " project chapters"}>
+          {chapterContent.map(({title,copy,visual},index) => (
+            <article key={chapterTitles[index]} className={styles.card}
+              inert={active !== index} data-current={active === index ? "" : undefined}
+              style={{"--index":index} as CSSProperties}>
+              <div className={styles.copy}>
+                <span className={styles.category}>{index === 0 ? project.category : chapterTitles[index]}</span>
+                <h2>{title}</h2>
+                {copy ? <p>{copy}</p> : null}
+              </div>
+              <div className={styles.visual}>{visual}</div>
+            </article>
+          ))}
+        </div>
+        <nav className={styles.progress} aria-label="Project slides">
+          <span aria-hidden="true">{String(active + 1).padStart(2,"0")} / {String(chapterTitles.length).padStart(2,"0")}</span>
+          <div className={styles.rail}>
+            {chapterTitles.map((title,index) => (
+              <button type="button" key={title} aria-label={title} title={title}
+                aria-current={index === active ? "step" : undefined} onClick={() => showChapter(index)}>
+                <span aria-hidden="true" />
+              </button>
+            ))}
           </div>
-          <div className={styles.content}>{content}</div>
-        </article>)}
+          <span className={styles.hint}>{active === chapterTitles.length - 1 ? "End of project" : "Scroll to continue ↓"}</span>
+        </nav>
       </div>
-      <nav className={styles.chapters} aria-label="Project chapters">
-        {chapterTitles.map((title,index) => <button type="button" key={title}
-          aria-current={index === active ? "step" : undefined} onClick={() => showChapter(index)}>{title}</button>)}
-      </nav>
     </div>
-  </div>;
+  );
 }
