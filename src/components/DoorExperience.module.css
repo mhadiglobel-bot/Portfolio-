@@ -209,12 +209,6 @@
   from {opacity:0;transform:scale(1.075);clip-path:inset(10% 16% 5% round 18% 18% 5px 5px)}
   to {opacity:1;transform:none;clip-path:inset(0 round 0)}
 }
-.years {padding-block:clamp(3.75rem,9vw,8rem);background:radial-gradient(ellipse at 28% 80%,#8d275d35,transparent 55%);border-top:1px solid #d795ca30}
-.years h2 {font-size:clamp(1.2rem,2vw,1.85rem);color:#dec1d9}
-.yearRoll {display:flex;font:600 clamp(5rem,18vw,15rem)/.94 var(--font-space),sans-serif;letter-spacing:-.085em;color:#fbe5f7}
-.yearRoll span {display:inline-block;overflow:hidden;padding-right:.07em;margin-right:-.07em}
-.yearRoll b {display:block;animation:yearDown .35s ease-out both}
-@keyframes yearDown {from{transform:translateY(-105%)}to{transform:none}}
 @media(max-width:760px) {
   .gates {
     width:100%;
@@ -228,7 +222,7 @@
   .gallery {min-height:85svh;padding-top:6rem}
 }
 @media(prefers-reduced-motion:reduce) {
-  .gallery[data-phase=opening],.gallery[data-phase=closing],.projectLayer[data-phase=opening],.projectLayer[data-phase=closing],.yearRoll b {animation:none}
+  .gallery[data-phase=opening],.gallery[data-phase=closing],.projectLayer[data-phase=opening],.projectLayer[data-phase=closing] {animation:none}
   .gallery[data-phase=opening],.projectLayer[data-phase=closing] {opacity:0}
   .projectLayer[data-phase=opening] {opacity:1}
   .doorLeaf,.gate,.handle::after,.arch {transition:none}

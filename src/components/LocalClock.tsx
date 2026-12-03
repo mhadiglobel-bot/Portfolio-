@@ -12,13 +12,24 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
   weekday: "short", day: "numeric", month: "short", year: "numeric",
 });
 
-function clockParts(date: Date | undefined, countdown: boolean) {
-  if (!date) return [null, null, null];
-  if (!countdown) return [date.getHours(), date.getMinutes(), date.getSeconds()];
-  const midnight = new Date(date);
-  midnight.setHours(24, 0, 0, 0);
-  const seconds = Math.ceil((+midnight - +date) / 1000);
-  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60];
+const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+const dialTicks = Array.from({ length: 60 }, (_, index) => index);
+
+function clockParts(date: Date | undefined) {
+  return date ? [date.getHours(), date.getMinutes(), date.getSeconds()] : [null, null, null];
+}
+
+function DialRing({ angle }: { angle: number }) {
+  return <span className={styles.dialRing} data-particle="ring" style={{ "--angle": angle + "deg" } as CSSProperties}>
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle className={styles.outerRim} cx="100" cy="100" r="98"/>
+      <circle className={styles.innerRim} cx="100" cy="100" r="81"/>
+      {dialTicks.map(index => <line key={index} x1="100" y1={index % 5 === 0 ? 10 : 12}
+        x2="100" y2="3.5" transform={`rotate(${index * 6} 100 100)`}
+        data-major={index % 5 === 0 || undefined} data-active={index * 6 < angle || undefined}
+        data-tip={angle > 0 && index === Math.ceil(angle / 6) - 1 || undefined}/>)}
+    </svg>
+  </span>;
 }
 
 function pair(value: number | null) {
@@ -53,37 +64,30 @@ function Digit({ value, old, mode }: { value: string; old: string; mode: Mode })
   );
 }
 
-function ClockFace({ mode, reading, countdown }: { mode: Mode; reading: Reading | null; countdown: boolean }) {
-  const parts = clockParts(reading?.now, countdown);
-  const previous = clockParts(reading?.previous, countdown);
-  const display = parts.map(pair).join(":");
-  return <div className={styles.face} data-countdown={countdown || undefined}>
-    <h3>{countdown ? "Until midnight" : "Local time"}</h3>
-    <time className={styles.srOnly} dateTime={reading ? countdown ? "PT" + parts[0] + "H" + parts[1] + "M" + parts[2] + "S" : reading.now.toISOString() : undefined}>
-      {display}
-    </time>
-    <div className={styles.units} aria-hidden="true">
-      {parts.map((value, unit) => {
-        const angle = value === null ? 0 : value / (unit === 0 ? Math.max(24, value) : 60) * 360;
-        const old = pair(previous[unit]);
-        return <div className={styles.unit} key={units[unit]}>
-          <div className={styles.instrument} style={{ "--angle": angle + "deg" } as CSSProperties}>
-            {mode === "dial" && <span className={styles.dialRing} data-particle="ring"><i/></span>}
-            <span className={mode === "dial" ? styles.dialDigits : styles.flipTile}
-              data-particle={mode === "flip" ? "tile" : undefined}>
-              {Array.from(pair(value), (digit, index) => <Digit key={index} value={digit} old={old[index]} mode={mode}/>)}
-            </span>
-          </div>
-          <span className={styles.unitName}>{units[unit]}</span>
-        </div>;
-      })}
-    </div>
+function ClockFace({ mode, reading }: { mode: Mode; reading: Reading | null }) {
+  const parts = clockParts(reading?.now);
+  const previous = clockParts(reading?.previous);
+  return <div className={styles.units} aria-hidden="true">
+    {parts.map((value, unit) => {
+      const angle = value === null ? 0 : value / (unit === 0 ? 24 : 60) * 360;
+      const old = pair(previous[unit]);
+      return <div className={styles.unit} key={units[unit]}>
+        <div className={styles.instrument}>
+          {mode === "dial" && <DialRing angle={angle}/>}
+          <span className={mode === "dial" ? styles.dialDigits : styles.flipTile}
+            data-particle={mode === "flip" ? "tile" : undefined}>
+            {Array.from(pair(value), (digit, index) => <Digit key={index} value={digit} old={old[index]} mode={mode}/>)}
+          </span>
+        </div>
+        <span className={styles.unitName}>{units[unit]}</span>
+      </div>;
+    })}
   </div>;
 }
 
 export default function LocalClock() {
   const [reading, setReading] = useState<Reading | null>(null);
-  const [mode, setMode] = useState<Mode>("flip");
+  const [mode, setMode] = useState<Mode>("dial");
   const [outgoing, setOutgoing] = useState<Mode | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const current = useRef<HTMLDivElement>(null);
@@ -112,31 +116,46 @@ export default function LocalClock() {
     setMode(mode === "flip" ? "dial" : "flip");
   }
 
-  function renderFace(style: Mode) {
-    return <><ClockFace mode={style} reading={reading} countdown={false}/><ClockFace mode={style} reading={reading} countdown/></>;
-  }
+  const now = reading?.now;
+  const day = now ? (now.getDay() + 6) % 7 : null;
+  const date = now ? dateFormat.format(now) : "Local date";
+  const dateISO = now ? [now.getFullYear(), pair(now.getMonth() + 1), pair(now.getDate())].join("-") : undefined;
+  const time = clockParts(now).map(pair).join(":");
 
-  return <section className={styles.clock} id="local-clock" aria-label="Local clock and midnight countdown">
-    <header className={styles.header}>
-      <div className={styles.date}>
-        <span className={styles.pulse} aria-hidden="true"/>
-        <time dateTime={reading ? [reading.now.getFullYear(), pair(reading.now.getMonth() + 1), pair(reading.now.getDate())].join("-") : undefined}>
-          {reading ? dateFormat.format(reading.now) : "Local date"}
+  return <section className={styles.clock} id="local-clock" aria-label="Local clock">
+    <div className="container-x">
+      <header className={styles.header}>
+        <time className={styles.date} dateTime={dateISO} aria-label={date}>
+          <span className={styles.weekday} aria-hidden="true">{day === null ? "–––" : weekdays[day]}</span>
+          <span className={styles.dateDigits} aria-hidden="true" key={dateISO}>
+            <span className={styles.year}>{now?.getFullYear() ?? "––––"}</span>
+            <span>{pair(now?.getDate() ?? null)}<i>/</i>{pair(now ? now.getMonth() + 1 : null)}</span>
+          </span>
         </time>
+        <button type="button" role="switch" aria-label="Circular dial" aria-checked={mode === "dial"}
+          aria-disabled={!!outgoing} className={styles.switch} onClick={toggle}>
+          <span>Flip</span><span className={styles.switchTrack} aria-hidden="true"><i/></span><span>Dial</span>
+        </button>
+      </header>
+      <div className={styles.status}>
+        <time className={styles.readout} dateTime={now?.toISOString()} aria-label={time}>
+          {Array.from(time, (char, index) => <span key={index} aria-hidden="true"><b key={char}>{char}</b></span>)}
+        </time>
+        <ol className={styles.week} aria-label={day === null ? "Week, Monday to Sunday" : `Day ${day + 1} of 7`}>
+          {weekdays.map((name, index) => <li key={name}
+            aria-current={index === day ? "date" : undefined}
+            data-past={day !== null && index < day || undefined}>{name}</li>)}
+        </ol>
       </div>
-      <button type="button" role="switch" aria-label="Circular dial" aria-checked={mode === "dial"}
-        aria-disabled={!!outgoing} className={styles.switch} onClick={toggle}>
-        <span>Flip</span><span className={styles.switchTrack} aria-hidden="true"><i/></span><span>Dial</span>
-      </button>
-    </header>
-    <div className={styles.stage}>
-      <div className={styles.layout} ref={current} data-mode={mode} data-incoming={!!outgoing || undefined}>
-        {renderFace(mode)}
+      <div className={styles.stage}>
+        <div className={styles.layout} ref={current} data-mode={mode} data-incoming={!!outgoing || undefined}>
+          <ClockFace mode={mode} reading={reading}/>
+        </div>
+        {outgoing && <div className={styles.layout} ref={departing} data-mode={outgoing} data-outgoing>
+          <ClockFace mode={outgoing} reading={reading}/>
+        </div>}
+        {outgoing && <canvas ref={canvas} className={styles.particles} aria-hidden="true"/>}
       </div>
-      {outgoing && <div className={styles.layout} ref={departing} data-mode={outgoing} data-outgoing aria-hidden="true">
-        {renderFace(outgoing)}
-      </div>}
-      {outgoing && <canvas ref={canvas} className={styles.particles} aria-hidden="true"/>}
     </div>
   </section>;
 }

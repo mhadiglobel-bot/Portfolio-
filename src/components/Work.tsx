@@ -64,31 +64,6 @@ function Gate({ project, open, onToggle, onEnter, register }: {
   );
 }
 
-function YearMotion() {
-  const root = useRef<HTMLElement>(null);
-  const [year, setYear] = useState(2020);
-  const latest=2027;
-  useEffect(() => {
-    const node=root.current;
-    if(!node)return;
-    const update=()=>{
-      const rect=node.getBoundingClientRect();
-      const progress=Math.max(0,Math.min(1,(innerHeight*.85-rect.top)/(innerHeight*.43)));
-      setYear(2020+Math.floor(progress*(latest-2020)+.00001));
-    };
-    update();
-    window.addEventListener("scroll",update,{passive:true});
-    window.addEventListener("resize",update);
-    return ()=>{window.removeEventListener("scroll",update);window.removeEventListener("resize",update);};
-  },[latest]);
-  const displayed=Math.min(year,latest);
-  return <section ref={root} className={styles.years} aria-label="Selected work through the years">
-    <div className="container-x"><h2>Through the years</h2><div className={styles.yearRoll} aria-hidden="true">
-      {String(displayed).split("").map((digit,index)=><span key={index}><b key={digit}>{digit}</b></span>)}
-    </div><LocalClock /></div>
-  </section>;
-}
-
 export default function Work() {
   const sectionRef = useRef<HTMLElement>(null);
   const gateRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -221,6 +196,6 @@ export default function Work() {
         </div>, document.body
       )}
 
-    </section><YearMotion/></>
+    </section><LocalClock /></>
   );
 }
