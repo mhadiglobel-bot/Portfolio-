@@ -135,7 +135,7 @@ export default function SmoothScroll() {
       });
 
       gsap.utils.toArray<HTMLElement>("section[id]").forEach((section) => {
-        if (section.id === "top" || section.id === "work") return;
+        if (section.id === "top" || section.id === "work" || section.id === "expertise") return;
         gsap.fromTo(
           section,
           { y: 24, autoAlpha: 0.92 },
