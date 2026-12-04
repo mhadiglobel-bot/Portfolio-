@@ -114,3 +114,68 @@
   .platform {width:min(59%,188px)}
   .model>div>div:last-child {width:clamp(72px,30%,120px)}
 }
+
+.scene {perspective:none}
+.spine {display:none}
+[data-presentation] .spine {
+  display:block;
+  position:absolute;
+  z-index:-1;
+  inset:6% auto 6% 50%;
+  width:1px;
+  background:#bd8bcb4d;
+  box-shadow:0 0 14px #bf7aff50;
+}
+.spine::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(#ff8bd1,#b179ff);
+  transform:scaleY(var(--timeline-progress,0));transform-origin:top;
+}
+.spine::after {
+  content:"";position:absolute;left:50%;
+  top:calc(9% + var(--timeline-progress,0) * 82%);width:9px;height:9px;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:#fff3fc;box-shadow:0 0 0 5px #dc84ee38,0 0 22px 4px #e77fddaf;
+}
+[data-presentation] .chapter {
+  --lane:calc(50% - clamp(1.25rem,4vw,4rem));
+  inset:auto auto auto 0;
+  top:50%;
+  width:var(--lane);
+  grid-template-columns:1fr;
+  gap:0;
+  overflow:visible;
+  padding:clamp(1rem,2.7vw,2.35rem);
+  border:1px solid color-mix(in srgb,var(--skill-light) 40%,#31203d);
+  border-radius:16px;
+  background:
+    radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--skill-light) 16%,transparent),transparent 64%),
+    linear-gradient(155deg,#251931,#150e1c 82%);
+  box-shadow:inset 0 1px #f6c8fa1c,0 20px 55px #0a050e82;
+  transform:translate(var(--slide),-50%) perspective(1100px) rotateY(var(--turn));
+}
+[data-presentation] .chapter:nth-child(even) {left:auto;right:0;background-position:right top}
+[data-presentation] .chapter::after {
+  content:"";position:absolute;top:50%;left:100%;width:clamp(1.25rem,4vw,4rem);height:1px;
+  background:linear-gradient(90deg,var(--skill-light),#ab76c171);
+}
+[data-presentation] .chapter:nth-child(even)::after {left:auto;right:100%;transform:scaleX(-1)}
+[data-presentation] .description {order:1}
+[data-presentation] .description h3 {font-size:clamp(1.7rem,4vw,3.5rem)}
+[data-presentation] .visual {height:clamp(90px,21svh,180px);margin-bottom:clamp(.6rem,2vh,1.35rem)}
+[data-presentation] .platform {width:min(59%,188px);box-shadow:0 7px #4f2351,0 12px #201224,0 3px 20px color-mix(in srgb,var(--skill-light) 42%,transparent)}
+[data-presentation] .model>div>div:last-child {width:clamp(55px,30%,98px)}
+[data-presentation] .chapter:nth-child(3n + 2) .model>div>div:last-child {border-radius:5% 21% 5% 21%}
+[data-presentation] .chapter:nth-child(3n) .model>div>div:last-child {border-radius:36%}
+[data-presentation] .chapter:nth-child(3n + 2) .platform {border-style:dashed}
+[data-presentation] .index {grid-template-columns:repeat(8,1fr)}
+@media(max-width:700px) {
+  [data-presentation] .spine {left:50%;inset-block:3%;opacity:.8}
+  [data-presentation] .chapter {--lane:calc(100% - 1.25rem);padding:.85rem}
+  [data-presentation] .chapter::after {display:none}
+  [data-presentation] .chapter:nth-child(even) {text-align:right}
+  [data-presentation] .visual {height:clamp(78px,18svh,124px)}
+  [data-presentation] .platform {width:min(46%,118px)}
+  [data-presentation] .model>div>div:last-child {width:clamp(48px,22%,69px)}
+  [data-presentation] .description h3 {font-size:clamp(1.55rem,6vw,2.3rem)}
+}
