@@ -190,9 +190,17 @@ export default function SmoothScroll() {
     };
     document.addEventListener("click", onClick);
 
+    const initialHash = location.hash;
+    const initialSection = initialHash === "#approach" || initialHash === "#faq"
+      ? document.getElementById(initialHash.slice(1)) : null;
+    const anchorFrame = initialSection ? requestAnimationFrame(() => {
+      if (location.hash === initialHash) lenis.scrollTo(initialSection, { immediate: true, offset: -72 });
+    }) : 0;
+
     document.fonts?.ready.then(() => ScrollTrigger.refresh()).catch(() => {});
 
     return () => {
+      cancelAnimationFrame(anchorFrame);
       document.removeEventListener("click", onClick);
       window.removeEventListener("portfolio:intro-done", handleIntroDone);
       ctx.revert();
