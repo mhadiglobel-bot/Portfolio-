@@ -65,7 +65,17 @@ export default function CursorGlow(){
   const field=canvas.parentElement!;
   const media=matchMedia("(prefers-reduced-motion:no-preference)");
   const gl=media.matches ? canvas.getContext("webgl",{alpha:true,premultipliedAlpha:false,depth:false,antialias:false}):null;
-  if(!gl)return;
+  function enableFallback() {
+   if (!media.matches) return;
+   const move = (event: PointerEvent) => {
+    if (!media.matches) return;
+    field.style.setProperty("--light-x", (event.clientX / innerWidth * 80 + 10) + "%");
+    field.style.setProperty("--light-y", (event.clientY / innerHeight * 80 + 10) + "%");
+   };
+   window.addEventListener("pointermove", move, { passive: true });
+   return () => window.removeEventListener("pointermove", move);
+  }
+  if (!gl) return enableFallback();
   const resources:(()=>void)[]=[];
   const dispose=()=>resources.reverse().forEach(release=>release());
   function shader(type:number,source:string){
@@ -140,11 +150,9 @@ export default function CursorGlow(){
     lastMove=now;
     if(!frame)frame=requestAnimationFrame(draw);
    }
-   let suppressed=false;
-   function suppress(target:EventTarget|null){const blocked=target instanceof Element&&Boolean(target.closest("[data-no-cursor-glow]"));if(blocked){if(!suppressed){if(frame)cancelAnimationFrame(frame);frame=0;lastMove=0;resize();}suppressed=true;return true;}suppressed=false;return false;}
-   function touch(e:TouchEvent){if(suppress(e.target))return;const t=e.touches[0];if(t)track(t.clientX,t.clientY);}
+   function touch(e:TouchEvent){const t=e.touches[0];if(t)track(t.clientX,t.clientY);}
    function move(e:PointerEvent){
-    if(e.pointerType==="touch"||suppress(e.target))return;
+    if(e.pointerType==="touch")return;
     track(e.clientX,e.clientY);
     const card=e.target instanceof Element?e.target.closest<HTMLElement>(".card-hover,.reel-image"):null;
     if(card!==lit){lit?.removeAttribute("data-lit");card?.setAttribute("data-lit","");lit=card;}
@@ -155,7 +163,7 @@ export default function CursorGlow(){
    resize();field.dataset.rendered="ink-flow";
    window.addEventListener("pointermove",move,{passive:true});window.addEventListener("resize",resize);
    return ()=>{window.removeEventListener("touchstart",touch);window.removeEventListener("touchmove",touch);cancelAnimationFrame(frame);window.removeEventListener("pointermove",move);window.removeEventListener("resize",resize);lit?.removeAttribute("data-lit");delete field.dataset.rendered;dispose();};
-  }catch{dispose();}
+  }catch{dispose();return enableFallback();}
  },[]);
  return <div className="liquid-field" aria-hidden="true"><canvas ref={ref}/></div>;
 }

@@ -33,7 +33,7 @@
   isolation:isolate;
   perspective:1200px;
   border-radius:10px;
-  background:#100b17;
+  background:transparent;
 }
 .card {
   --offset:calc(var(--index) - var(--position));
@@ -48,11 +48,12 @@
   border-radius:10px;
   background:
     radial-gradient(ellipse at 88% 77%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 64%),
-    linear-gradient(145deg,#301a32,#1b1229 78%);
+    linear-gradient(145deg,#301a32b8,#1b1229c7 78%);
+  backdrop-filter:blur(12px);
   box-shadow:0 -12px 32px #0a060e94;
 }
 .card:nth-child(2n) {background:
-  radial-gradient(ellipse at 35% 80%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 65%),#1b1223}
+  radial-gradient(ellipse at 35% 80%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 65%),#1b1223bb}
 .category {color:#f0bbdf;font-size:.85rem;font-weight:500}
 .copy h2 {
   margin:.55rem 0;
@@ -163,7 +164,7 @@
   inset:calc(var(--stack-gutter) * .49) 3% 12%;
   border:1px solid #ca85bd81;
   border-radius:14px;
-  background:linear-gradient(160deg,#342038,#181021);
+  background:linear-gradient(160deg,#342038b8,#181021ae);
 }
 .backing i:nth-child(2) {top:calc(var(--stack-gutter) * .66);inset-inline:2.2%}
 .backing i:nth-child(3) {top:calc(var(--stack-gutter) * .83);inset-inline:1.3%}

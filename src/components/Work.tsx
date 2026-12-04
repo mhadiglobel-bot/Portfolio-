@@ -32,7 +32,7 @@ function Gate({ project, open, onEnter, register }: {
 }) {
   const portalId = "gate-" + project.index;
   return (
-    <div className={styles.gate} data-no-cursor-glow data-open={open ? "" : undefined}
+    <div className={styles.gate} data-open={open ? "" : undefined}
       style={{ "--accent": project.accent } as CSSProperties}>
       <div className={styles.arch}>
         <div className={styles.portalInside} aria-hidden="true" />
@@ -64,6 +64,7 @@ export default function Work() {
   const backRef = useRef<HTMLButtonElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const selectedRef = useRef<number | null>(null);
+  const returnFocus = useRef<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [shift, setShift] = useState({ x: 0, y: 0, zoom: 3.4 });
@@ -84,6 +85,14 @@ export default function Work() {
     window.dispatchEvent(new Event("portfolio:room-lock"));
     return () => { html.style.overflow = oldOverflow; window.dispatchEvent(new Event("portfolio:room-unlock")); };
   }, [selected]);
+
+  useEffect(() => {
+    if (phase === "inside") backRef.current?.focus({ preventScroll: true });
+    if (phase === "idle" && returnFocus.current !== null) {
+      gateRefs.current[returnFocus.current]?.focus({ preventScroll: true });
+      returnFocus.current = null;
+    }
+  }, [phase]);
 
   const enterRoom = useCallback((index: number) => {
     if (selectedRef.current !== null) return;
@@ -106,7 +115,6 @@ export default function Work() {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       setPhase("inside");
-      requestAnimationFrame(() => backRef.current?.focus({ preventScroll: true }));
     }, reduceMotion ? 25 : OPEN_MS);
   }, [reduceMotion]);
 
@@ -115,11 +123,10 @@ export default function Work() {
     setPhase("closing");
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      const index = selectedRef.current;
+      returnFocus.current = selectedRef.current;
       selectedRef.current = null;
       setSelected(null);
       setPhase("idle");
-      if (index !== null) requestAnimationFrame(() => gateRefs.current[index]?.focus({ preventScroll: true }));
     }, reduceMotion ? 25 : CLOSE_MS);
   }, [reduceMotion, phase]);
 
@@ -177,7 +184,7 @@ export default function Work() {
       {project && createPortal(
         <div ref={roomRef} className={styles.projectLayer} data-phase={phase} data-lenis-prevent onKeyDown={trapRoomFocus}
           role="dialog" aria-modal={phase === "inside"} aria-label={project.name + " project details"}
-          inert={phase !== "inside"} data-no-cursor-glow>
+          inert={phase !== "inside"}>
           <ProjectDeck project={project} scroller={roomRef} onBack={returnToGallery} backRef={backRef} inside={phase === "inside"}/>
         </div>, document.body
       )}
