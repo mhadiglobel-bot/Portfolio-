@@ -161,33 +161,26 @@
   .gallery[data-phase=idle] .gates:has(.gate:hover) .gate:not(:hover),
   .gallery[data-phase=idle] .gates:not(:has(.gate:hover)):has(:focus-visible) .gate:not(:has(:focus-visible)) {opacity:0}
 }
-.gallery[data-phase=opening],.gallery[data-phase=closing] {
-  animation:gateTravel 1.32s cubic-bezier(.31,.7,.25,1) both;
-  pointer-events:none;
+.gallery {
+  transform-origin:var(--focus-x,50%) var(--focus-y,50%);
+  transition:opacity .48s ease,transform .62s cubic-bezier(.22,.67,.3,1);
 }
-.gallery[data-phase=closing] {animation-direction:reverse}
-.gallery[data-phase=inside] {opacity:0;transform:translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale));pointer-events:none}
-@keyframes gateTravel {
-  0%,18% {opacity:1;transform:none}
-  65% {opacity:1}
-  100% {opacity:0;transform:translate3d(var(--focus-x),var(--focus-y),0) scale(var(--focus-scale))}
+.gallery[data-phase=opening],.gallery[data-phase=inside] {
+  opacity:0;transform:scale(1.13);transition-delay:.12s;pointer-events:none;
 }
+.gallery[data-phase=closing] {pointer-events:none}
+.gate[data-open] .doorLeaf {transition-duration:.53s}
 .projectLayer {
-  position:fixed;
-  inset:0;
-  z-index:70;
-  overflow:auto;
-  overscroll-behavior:contain;
-  background:#120c1b79;
-  backdrop-filter:blur(10px);
+  position:fixed;inset:0;z-index:70;
+  overflow:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;
   color:#fcf0fa;
+  background:radial-gradient(ellipse at 25% 15%,#4e245a8a,transparent 58%),#110a18d6;
+  opacity:1;
+  transition:opacity .52s cubic-bezier(.25,.5,.28,1),transform .6s cubic-bezier(.2,.7,.3,1);
 }
-.projectLayer[data-phase=opening] {opacity:0;animation:projectReveal .73s .59s cubic-bezier(.2,.66,.23,1) both}
-.projectLayer[data-phase=closing] {animation:projectReveal .78s .13s ease reverse both}
-@keyframes projectReveal {
-  from {opacity:0;transform:scale(1.075);clip-path:inset(10% 16% 5% round 18% 18% 5px 5px)}
-  to {opacity:1;transform:none;clip-path:inset(0 round 0)}
-}
+.projectLayer[data-phase=opening] {animation:projectEnter .64s .05s cubic-bezier(.23,.61,.25,1) both}
+.projectLayer[data-phase=closing] {opacity:0;transform:translateY(8px) scale(.994);pointer-events:none}
+@keyframes projectEnter {from{opacity:0;transform:translateY(17px) scale(.985)}to{opacity:1;transform:none}}
 @media(max-width:760px) {
   .gates {
     width:100%;
@@ -204,7 +197,7 @@
   .gallery[data-phase=opening],.gallery[data-phase=closing],.projectLayer[data-phase=opening],.projectLayer[data-phase=closing] {animation:none}
   .gallery[data-phase=opening],.projectLayer[data-phase=closing] {opacity:0}
   .projectLayer[data-phase=opening] {opacity:1}
-  .doorLeaf,.gate,.handle::after,.arch {transition:none}
+  .doorLeaf,.gate,.handle::after,.arch,.gallery,.projectLayer {transition:none;transform:none}
 }
 .logoBox {grid-template-rows:minmax(0,1fr)}
 .logoBox img[data-light-inset] {padding:.2rem .28rem;border-radius:5px;background:#fff1f9de}

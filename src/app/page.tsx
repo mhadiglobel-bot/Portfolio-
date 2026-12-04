@@ -7,7 +7,6 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
-import Statement from "@/components/Statement";
 import Work from "@/components/Work";
 
 export default function Home() {
@@ -20,7 +19,6 @@ export default function Home() {
         <Marquee />
         <About />
         <Capabilities />
-        <Statement />
         <Approach />
         <FAQ />
         <Contact />

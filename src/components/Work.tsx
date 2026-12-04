@@ -10,8 +10,8 @@ import ProjectDeck from "./ProjectDeck";
 import styles from "./DoorExperience.module.css";
 
 type Phase = "idle" | "opening" | "inside" | "closing";
-const OPEN_MS = 1320;
-const CLOSE_MS = 1320;
+const OPEN_MS = 700;
+const CLOSE_MS = 660;
 
 function ProjectSummary({ project, id }: { project: Project; id?: string }) {
   const highlights = projectStories[project.wordmark]?.workflow ?? project.tags;
@@ -67,7 +67,7 @@ export default function Work() {
   const returnFocus = useRef<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [shift, setShift] = useState({ x: 0, y: 0, zoom: 3.4 });
+  const [shift, setShift] = useState({ x: 0, y: 0 });
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -101,13 +101,9 @@ export default function Work() {
     if (!gate || !section) return;
     const rect = gate.querySelector("."+styles.arch)?.getBoundingClientRect() ?? gate.getBoundingClientRect();
     const box = section.querySelector("."+styles.gallery)?.getBoundingClientRect() ?? section.getBoundingClientRect();
-    const zoom = Math.max(innerWidth / rect.width, innerHeight / rect.height) * 1.08;
-    const originX = box.left + box.width / 2;
-    const originY = box.top + box.height / 2;
     setShift({
-      zoom,
-      x: innerWidth / 2 - originX + (originX - rect.left - rect.width / 2) * zoom,
-      y: innerHeight / 2 - originY + (originY - rect.top - rect.height / 2) * zoom,
+      x: rect.left + rect.width / 2 - box.left,
+      y: rect.top + rect.height / 2 - box.top,
     });
     selectedRef.current = index;
     setSelected(index);
@@ -166,7 +162,7 @@ export default function Work() {
   const project = selected === null ? null : projects[selected];
   return (
     <><section id="work" ref={sectionRef} className={styles.work} data-phase={phase}
-      style={{ "--focus-scale": shift.zoom, "--focus-x": shift.x + "px", "--focus-y": shift.y + "px" } as CSSProperties}
+      style={{ "--focus-x": shift.x + "px", "--focus-y": shift.y + "px" } as CSSProperties}
       aria-label="Selected work. Enter a project through one of five doors.">
       
       <div className={styles.gallery} data-phase={phase} onPointerMove={moveGalleryLight}>
