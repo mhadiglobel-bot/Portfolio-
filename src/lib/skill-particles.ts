@@ -7,6 +7,13 @@ export function sampleSkillParticles(chapter: HTMLElement, bounds: DOMRect): Par
   const ctx = mask.getContext("2d", { willReadFrequently: true });
   if (!ctx || !mask.width || !mask.height) return [];
 
+  const card = chapter.getBoundingClientRect();
+  ctx.beginPath();
+  ctx.roundRect(card.left - bounds.left, card.top - bounds.top, card.width, card.height, 16);
+  ctx.strokeStyle = "#c174c4";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
   for (const line of chapter.querySelectorAll<HTMLElement>("[data-skill-copy]")) {
     const node = line.firstChild;
     if (!(node instanceof Text)) continue;
