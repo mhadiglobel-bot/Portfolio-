@@ -1,12 +1,12 @@
 .calendar {
   display:block;
   position:relative;
-  width:min(100%,28rem);
+  width:min(100%,35rem);
   margin-block:1rem 1.3rem;
   padding:.55rem .65rem .65rem 0;
   text-align:left;
   cursor:pointer;
-  perspective:900px;
+  perspective:1100px;
   border-radius:6px;
 }
 .calendar:focus-visible {outline:2px solid #fac3ed;outline-offset:5px}
@@ -15,7 +15,7 @@
   --binding-inset:5.8%;
   display:block;
   position:relative;
-  height:clamp(4.65rem,7.5vw,6.45rem);
+  height:clamp(5.1rem,8vw,7.5rem);
   transform:rotateY(-8deg) rotateX(8deg);
   transform-style:preserve-3d;
 }
@@ -36,7 +36,7 @@
   background:repeating-linear-gradient(0deg,#a06d93 0 1px,#593a57 1px 2.5px);
   transform:translateZ(-4px);
 }
-.book,.leaf,.strip,.middle,.tip {position:absolute;transform-style:preserve-3d}
+.book,.leaf,.segment {position:absolute;transform-style:preserve-3d}
 .book,.leaf {inset:0}
 .page,.ink {
   position:absolute;
@@ -51,7 +51,7 @@
 }
 .word {
   color:#fff1fc;
-  font:600 clamp(1.45rem,3.5vw,2.85rem)/1.05 var(--font-space),sans-serif;
+  font:600 clamp(1.45rem,3.7vw,3.35rem)/1.05 var(--font-space),sans-serif;
   letter-spacing:-.061em;
   text-shadow:0 2px 12px #fca7df26;
 }
@@ -85,26 +85,29 @@
 }
 .leaf {
   transform-origin:50% 0;
-  animation:rollPage .74s cubic-bezier(.36,.08,.23,1) both;
+  animation:rollPage 1.34s linear both;
 }
-.strip,.middle,.tip {
-  left:0;right:0;
+.segment {
+  top:100%;left:0;right:0;height:100%;
   transform-origin:50% 0;
+  animation:curlPage 1.34s ease-in-out both;
 }
-.strip {top:0;height:33.33333%;--slice:0}
-.middle,.tip {top:100%;height:100%}
-.middle {--slice:1;animation:curvePage .74s cubic-bezier(.29,.31,.37,1) both}
-.tip {--slice:2;animation:curveTip .74s cubic-bezier(.29,.31,.37,1) both}
+.segment[data-segment="0"] {top:0;height:calc(100% / 6);--slice:0;animation:none}
+.segment[data-segment="1"] {--slice:1;--bend:.78}
+.segment[data-segment="2"] {--slice:2;--bend:1}
+.segment[data-segment="3"] {--slice:3;--bend:1.25}
+.segment[data-segment="4"] {--slice:4;--bend:1.45}
+.segment[data-segment="5"] {--slice:5;--bend:1.65}
 .front,.reverse {
   position:absolute;
-  inset:0 0 -1px;
+  inset:0 0 -.65px;
   overflow:hidden;
   backface-visibility:hidden;
 }
 .front .ink,.reverse .ink {
   top:calc(var(--slice) * -100%);
   bottom:auto;
-  height:300%;
+  height:600%;
 }
 .reverse {transform:rotateY(180deg)}
 .reverse .ink {
@@ -113,25 +116,23 @@
 }
 @keyframes rollPage {
   0% {transform:translateZ(2px) rotateX(0)}
-  32% {transform:translateZ(2px) rotateX(45deg)}
-  57% {transform:translateZ(2px) rotateX(103deg)}
-  77% {transform:translateZ(2px) rotateX(180deg)}
-  100% {transform:translateZ(2px) rotateX(266deg);visibility:hidden}
+  16% {transform:translateZ(2px) rotateX(7deg);animation-timing-function:cubic-bezier(.55,.11,.42,.99)}
+  47% {transform:translateZ(3px) rotateX(112deg);animation-timing-function:cubic-bezier(.19,.63,.48,.98)}
+  77% {transform:translateZ(0) rotateX(243deg);animation-timing-function:ease-out}
+  92% {transform:translateZ(-2px) rotateX(267deg)}
+  100% {transform:translateZ(-5px) rotateX(272deg);visibility:hidden}
 }
-@keyframes curvePage {
+@keyframes curlPage {
   0%,100% {transform:rotateX(0)}
-  34% {transform:rotateX(20deg)}
-  70% {transform:rotateX(12deg)}
-}
-@keyframes curveTip {
-  0%,100% {transform:rotateX(0)}
-  38% {transform:rotateX(17deg)}
-  72% {transform:rotateX(10deg)}
+  18% {transform:rotateX(calc(11deg * var(--bend)))}
+  43% {transform:rotateX(calc(8deg * var(--bend)))}
+  65% {transform:rotateX(calc(-8deg * var(--bend)))}
+  84% {transform:rotateX(calc(3deg * var(--bend)))}
 }
 @media(max-width:700px) {
-  .calendar {width:min(100%,20rem);margin-block:.55rem .8rem}
-  .calendarBody {height:4.35rem}
-  .word {font-size:clamp(1.42rem,6vw,1.85rem)}
+  .calendar {width:min(100%,25rem);margin-block:.55rem .8rem}
+  .calendarBody {height:4.9rem}
+  .word {font-size:clamp(1.38rem,5.55vw,2.1rem)}
   .rings i {width:6px;height:.87rem}
   .holes i {width:6px}
   .pageNumber {bottom:.3rem}

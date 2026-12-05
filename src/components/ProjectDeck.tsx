@@ -8,6 +8,7 @@ import ProjectLogo from "./ProjectLogo";
 import styles from "./ProjectDeck.module.css";
 
 type Media = { src: string; label: string; thumbnail?: string };
+const publicFeatureClips = new Set(["genzio-email-automation", "genzio-campaigns", "genzio-analytics", "genzio-ai-chat"]);
 const overviewFilms: Record<string, string> = { AU: "audixo", RB: "urbusiness", AR: "alden", MI: "mirfaq", GZ: "genzio" };
 const sectionNumber = (index: number) => String(index + 1).padStart(2, "0");
 
@@ -39,19 +40,25 @@ function DemoPlayer({ media, title, running }: { media: Media; title: string; ru
 
   return (
     <figure className={styles.player}>
-      <figcaption><i aria-hidden="true"/>{media.label}</figcaption>
-      {unavailable ? (
-        media.thumbnail ? <img src={media.thumbnail} alt={title}/> : <p className={styles.notice}>Video unavailable. The steps are listed alongside it.</p>
-      ) : (
-        <>
-          <video ref={video} src={media.src} poster={media.thumbnail} aria-label={title + " walkthrough"}
-            playsInline muted loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-            onError={() => setUnavailable(true)}/>
-          <button type="button" className={styles.play} onClick={toggle} aria-label={playing ? "Pause walkthrough" : "Play walkthrough"}>
-            <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>
-          </button>
-        </>
-      )}
+      <div className={styles.monitor}>
+        <div className={styles.display}>
+          {unavailable ? (
+            media.thumbnail ? <img src={media.thumbnail} alt={title}/> : <p className={styles.notice}>Video unavailable. The steps are listed alongside it.</p>
+          ) : (
+            <>
+              <video ref={video} src={media.src} poster={media.thumbnail} aria-label={title + " walkthrough"}
+                playsInline muted loop preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+                onError={() => setUnavailable(true)}/>
+              <button type="button" className={styles.play} onClick={toggle} aria-label={playing ? "Pause walkthrough" : "Play walkthrough"}>
+                <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>
+              </button>
+            </>
+          )}
+        </div>
+        <span className={styles.power} aria-hidden="true"/>
+      </div>
+      <div className={styles.stand} aria-hidden="true"/>
+      <figcaption>{media.label}</figcaption>
     </figure>
   );
 }
@@ -152,7 +159,8 @@ export default function ProjectDeck({ project, scroller, backRef, onBack, inside
                 </div>
                 {shown && <DemoPlayer key={item.id} media={{
                   src: "/projects/demos/chapters/" + item.id + ".mp4",
-                  label: recordedWalkthroughs.has(item.id) ? "Website walkthrough" : "Illustrated walkthrough",
+                  label: publicFeatureClips.has(item.id) ? "Public feature preview" :
+                    recordedWalkthroughs.has(item.id) ? "Website walkthrough" : "Illustrated walkthrough",
                 }} title={item.title} running={inside}/>}
               </article>
             );

@@ -1,7 +1,7 @@
 "use client";
 
 import SkillsStage from "./SkillsStage";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { installSkillsTimeline } from "@/lib/skills-timeline";
 import styles from "./SkillsExhibit.module.css";
 
@@ -9,7 +9,7 @@ import styles from "./SkillsExhibit.module.css";
 
 const disciplines = [
   {
-    title: "Web Development",
+    title: "Full-Stack Development",
     short: "Responsive websites, full-stack applications and production-ready interfaces.",
     detail: "I turn designs into responsive React and Next.js interfaces, including forms, navigation and keyboard interactions.",
     accent: "#ff58c8",
@@ -27,15 +27,15 @@ const disciplines = [
     accent: "#f05acb",
   },
   {
-    title: "Backend & SQL",
+    title: "Database Management",
     short: "APIs, authentication, data models and reliable application logic.",
     detail: "I design SQL schemas, write queries and build authenticated APIs for web applications.",
     accent: "#ad7bff",
   },
   {
-    title: "SEO Agent & Performance",
-    short: "Discoverability, indexing, Core Web Vitals and speed.",
-    detail: "I improve crawlability, metadata, structured data and loading performance so pages are easier to discover and use.",
+    title: "SEO & Analytics",
+    short: "Search visibility, indexing and site performance.",
+    detail: "I work on crawlability, metadata and loading performance, then use search and performance data to see what needs attention.",
     accent: "#ff80cf",
   },
   {title:"GitHub & Deployment",short:"Version control and releases.",detail:"I manage branches, review changes and deploy tested builds from GitHub.",accent:"#dc87fb"},
@@ -56,19 +56,10 @@ export default function Capabilities() {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const chapters = useRef<HTMLOListElement>(null);
-  const [active, setActive] = useState(0);
-  const controller = useRef<ReturnType<typeof installSkillsTimeline> | null>(null);
-
   useEffect(() => {
     if (!section.current || !stage.current || !canvas.current || !chapters.current) return;
-    const timeline = installSkillsTimeline(
-      section.current, stage.current, canvas.current, chapters.current, hold, setActive,
-    );
-    controller.current = timeline;
-    return () => {
-      timeline.destroy();
-      controller.current = null;
-    };
+    const timeline = installSkillsTimeline(section.current, stage.current, canvas.current, chapters.current, hold);
+    return () => timeline.destroy();
   }, []);
 
   return (
@@ -78,7 +69,6 @@ export default function Capabilities() {
         <div className={`container-x ${styles.content}`}>
           <header className={styles.heading}>
             <h2 id="skills-title">Skills &amp; <em>expertise.</em></h2>
-            <span className={styles.counter} aria-hidden="true">{String(active + 1).padStart(2, "0")} <i/> {String(disciplines.length).padStart(2, "0")}</span>
           </header>
           <div className={styles.scene}>
             <div className={styles.spine} aria-hidden="true" />
@@ -101,14 +91,6 @@ export default function Capabilities() {
             </ol>
             <canvas ref={canvas} className={styles.dust} aria-hidden="true"/>
           </div>
-          <nav className={styles.index} aria-label="Jump to a skill">
-            {disciplines.map((skill, index) => (
-              <button key={skill.title} type="button" aria-label={skill.title} title={skill.title}
-                aria-current={active === index ? "step" : undefined} onClick={() => controller.current?.goTo(index)}>
-                <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-              </button>
-            ))}
-          </nav>
         </div>
       </div>
     </section>

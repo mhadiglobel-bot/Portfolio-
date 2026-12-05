@@ -174,7 +174,7 @@
   position:fixed;inset:0;z-index:70;
   overflow:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;
   color:#fcf0fa;
-  background:radial-gradient(ellipse at 25% 15%,#4e245a8a,transparent 58%),#110a18d6;
+  background:radial-gradient(ellipse at 25% 15%,#4e245a8a,transparent 58%),#110a18;
   opacity:1;
   transition:opacity .52s cubic-bezier(.25,.5,.28,1),transform .6s cubic-bezier(.2,.7,.3,1);
 }

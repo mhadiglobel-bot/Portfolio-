@@ -6,7 +6,7 @@ import clsx from "clsx";
 const links = [
   { href: "#work", label: "Work" },
   { href: "#expertise", label: "Skills" },
-  { href: "#approach", label: "Approach" },
+  { href: "#approach", label: "Build" },
   { href: "#about", label: "About" },
 ];
 
