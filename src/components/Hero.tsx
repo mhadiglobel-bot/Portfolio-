@@ -4,13 +4,24 @@ import { useEffect, useRef } from "react";
 import { RoleFlip } from "./PortfolioTime";
 import RollingText from "./RollingText";
 import Image from "next/image";
-import { projects } from "@/lib/projects";
-import ProjectLogo from "./ProjectLogo";
 import styles from "./HeroPreview.module.css";
 
 export default function Hero() {
   const scene = useRef<HTMLElement>(null);
   const preview = useRef<HTMLDialogElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+
+  function playReel() {
+    preview.current?.showModal();
+    void video.current?.play().catch(() => {});
+  }
+
+  function resetReel() {
+    const player = video.current;
+    if (!player) return;
+    player.pause();
+    player.currentTime = 0;
+  }
 
   useEffect(() => {
     const root = scene.current;
@@ -32,7 +43,6 @@ export default function Hero() {
       plate.style.transform = "translate(" + centerX * progress + "px," + centerY * progress + "px) scale(" + (1 + zoom * progress * progress) + ") rotateY(" + scrollTilt + "deg)";
       plate.style.opacity = String(Math.min(1, (1 - progress) / 0.25));
       root.style.setProperty("--type-opacity", String(Math.min(1,(1-progress)/.48)));
-      root.style.setProperty("--bio-light",String(.70+.30*Math.min(1,progress*4)));
     };
 
     const queue = () => {
@@ -79,9 +89,18 @@ export default function Hero() {
             <em><RollingText>Hadi.</RollingText></em>
           </h1>
           <RoleFlip />
-          <p className="signature-bio">I’m a full-stack developer and UI/UX designer. I build thoughtful interfaces and the systems that make them work.</p>
-          <button type="button" className={styles.trigger} aria-haspopup="dialog" onClick={() => preview.current?.showModal()}>
-            Explore my projects <span aria-hidden="true">↗</span>
+          <p className={styles.bio}>
+            <code><span>const</span> role = <strong>&quot;Full-stack dev · UI/UX&quot;</strong>;<br/>
+              <span>return</span> build(design, data, motion);</code>
+          </p>
+          <button type="button" className={styles.trigger} aria-haspopup="dialog" onClick={playReel}>
+            <span className={styles.thumb} aria-hidden="true">
+              <Image src="/hadi-cutout.webp" width={52} height={52} alt="" />
+            </span>
+            <span className={styles.label}><strong>Aura Reel</strong><small>Portfolio edit · 0:14</small></span>
+            <span className={styles.play} aria-hidden="true">
+              <svg viewBox="0 0 20 20" width="19" height="19"><path d="M7 4.5 15 10l-8 5.5Z" fill="currentColor"/></svg>
+            </span>
           </button>
         </div>
         <div className="emblem-plate" aria-hidden="true">
@@ -92,18 +111,15 @@ export default function Hero() {
           </div>
         </div>
       </div>
-      <dialog ref={preview} className={styles.dialog} aria-labelledby="project-preview-title">
-        <button autoFocus type="button" className={styles.close} aria-label="Close project preview" onClick={() => preview.current?.close()}>×</button>
-        <div className={styles.art} aria-hidden="true">
-          <div className={styles.fan}>
-            {projects.map(project => <span key={project.wordmark}><ProjectLogo project={project}/></span>)}
-          </div>
-        </div>
-        <div className={styles.copy}>
-          <h2 id="project-preview-title"><RollingText>Selected work</RollingText></h2>
-          <p>Explore the interfaces, storefronts and tools I’ve built.</p>
-          <a href="#work" className={styles.trigger} onClick={() => preview.current?.close()}>Open project gallery <span aria-hidden="true">↓</span></a>
-        </div>
+      <dialog ref={preview} className={styles.dialog} aria-labelledby="aura-reel-title" onClose={resetReel}>
+        <header className={styles.playerHeader}>
+          <h2 id="aura-reel-title"><RollingText>Aura Reel</RollingText></h2>
+          <button autoFocus type="button" className={styles.close} aria-label="Close Aura Reel"
+            onClick={() => preview.current?.close()}>×</button>
+        </header>
+        <video ref={video} className={styles.video} controls playsInline preload="none"
+          aria-label="Portfolio montage set to MONTAGEM CASTELO (Slowed)" poster="/aura-reel.webp"
+          src="/aura-reel.mp4"/>
       </dialog>
     </section>
   );

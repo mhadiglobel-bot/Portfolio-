@@ -70,7 +70,7 @@ export function RoleFlip() {
 
   function turnPage() {
     const now = performance.now();
-    if (now - lastTurn.current < 1380) return;
+    if (now - lastTurn.current < 1120 && !matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     lastTurn.current = now;
     setTurn(previousTurn => previousTurn + 1);
   }
