@@ -3,7 +3,7 @@
 import RollingText from "./RollingText";
 
 import SkillsStage from "./SkillsStage";
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { installSkillsTimeline } from "@/lib/skills-timeline";
 import styles from "./SkillsExhibit.module.css";
 
@@ -58,15 +58,21 @@ export default function Capabilities() {
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const chapters = useRef<HTMLOListElement>(null);
+  const controller = useRef<ReturnType<typeof installSkillsTimeline> | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
   useEffect(() => {
     if (!section.current || !stage.current || !canvas.current || !chapters.current) return;
-    const timeline = installSkillsTimeline(section.current, stage.current, canvas.current, chapters.current, hold);
-    return () => timeline.destroy();
+    const timeline = installSkillsTimeline(section.current, stage.current, canvas.current, chapters.current, hold, setSelected);
+    controller.current = timeline;
+    return () => {
+      controller.current = null;
+      timeline.destroy();
+    };
   }, []);
 
   return (
     <section ref={section} id="expertise" className={styles.exhibit} aria-labelledby="skills-title"
-      style={{ "--beats": lastIndex + hold } as CSSProperties}>
+      style={{ "--beats": lastIndex + hold, "--last-skill": lastIndex } as CSSProperties}>
       <div ref={stage} className={styles.stage}>
         <div className={`container-x ${styles.content}`}>
           <header className={styles.heading}>
@@ -74,9 +80,19 @@ export default function Capabilities() {
           </header>
           <div className={styles.scene}>
             <div className={styles.spine} aria-hidden="true" />
+            <nav className={styles.markers} aria-label="Jump to a skill">
+              {disciplines.map((skill, index) => (
+                <button key={skill.title} type="button" aria-label={skill.title} title={skill.title}
+                  aria-controls={`skill-${index + 1}`} aria-current={selected === index ? "step" : undefined}
+                  style={{ "--skill-index": index, "--skill-light": skill.accent } as CSSProperties}
+                  onClick={() => controller.current?.jump(index)}>
+                  <span aria-hidden="true"/>
+                </button>
+              ))}
+            </nav>
             <ol ref={chapters} className={styles.chapters} aria-label="Skill chapters">
               {disciplines.map((skill, index) => (
-                <li key={skill.title} className={styles.chapter} data-show={index === 0}
+                <li key={skill.title} id={`skill-${index + 1}`} className={styles.chapter} data-show={index === 0}
                   style={{ "--skill-light": skill.accent } as CSSProperties}>
                   <div className={styles.description}>
                     <h3 data-skill-copy><RollingText>{skill.title}</RollingText></h3>

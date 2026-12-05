@@ -13,17 +13,17 @@
 .visualPane {position:relative;min-width:0;align-self:stretch}
 .output,.art {position:absolute;inset:0;width:100%;height:100%}
 .art {filter:drop-shadow(0 0 9px #ec71c86c)}
-.controls {display:flex;justify-content:space-between;align-items:center;gap:.65rem}
-.controls p {color:#eec7e8;font-size:.87rem}
-.navigation {display:flex;gap:.15rem}
-.navigation button {
-  display:grid;place-items:center;width:44px;height:44px;
-  color:#e9b7e3;background:none;cursor:pointer;
+.caption {color:#eec7e8;font-size:.87rem}
+.art {
+  mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent),
+    linear-gradient(0deg,transparent,#000 8% 92%,transparent);
+  mask-composite:intersect;
 }
-.navigation button:is(:hover,:focus-visible) {color:white}
+.showcase {transition:opacity .5s ease}
+.showcase[data-leaving=true] {opacity:0}
 @keyframes reveal {from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference) {
-  .output {animation:reveal .65s cubic-bezier(.2,.65,.28,1) both}
+  .output,.sourcePane {animation:reveal .65s cubic-bezier(.2,.65,.28,1) both}
 }
 @media(max-width:740px) {
   .showcase {grid-template-columns:1fr;gap:0;padding-top:1.1rem}

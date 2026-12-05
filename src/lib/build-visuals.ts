@@ -3,11 +3,13 @@ const tau = Math.PI * 2;
 type Draw = (ctx: CanvasRenderingContext2D, time: number) => void;
 
 function ink(ctx: CanvasRenderingContext2D, alpha = .8) {
-  const gradient = ctx.createLinearGradient(-.94, -.55, .94, .55);
-  gradient.addColorStop(0, `rgba(245,96,165,${alpha * .38})`);
+  const gradient = ctx.createLinearGradient(-1.04, 0, 1.04, 0);
+  gradient.addColorStop(0, `rgba(245,96,165,${0})`);
+  gradient.addColorStop(.18, `rgba(245,96,165,${alpha * .72})`);
   gradient.addColorStop(.35, `rgba(255,175,222,${alpha})`);
   gradient.addColorStop(.7, `rgba(197,137,255,${alpha})`);
-  gradient.addColorStop(1, `rgba(150,83,230,${alpha * .34})`);
+  gradient.addColorStop(.84, `rgba(168,105,234,${alpha * .63})`);
+  gradient.addColorStop(1, `rgba(150,83,230,${0})`);
   return gradient;
 }
 
@@ -108,6 +110,52 @@ const knot: Draw = (ctx, time) => {
   }
 };
 
+const branching: Draw = (ctx, time) => {
+  ctx.lineCap = "round";
+  ctx.strokeStyle = ink(ctx, .96);
+  function branch(x: number, y: number, angle: number, length: number, depth: number) {
+    const tipX = x + Math.cos(angle) * length;
+    const tipY = y + Math.sin(angle) * length;
+    ctx.lineWidth = .003 + depth * .001;
+    ctx.globalAlpha = .47 + depth * .075;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+    if (depth === 0) return;
+    const fork = .36 + Math.sin(time * .9 + depth * .67 + x * 2) * .12;
+    branch(tipX, tipY, angle - fork, length * .71, depth - 1);
+    branch(tipX, tipY, angle + fork * 1.29, length * .68, depth - 1);
+  }
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 3; i++) branch(0, .014 * i, side === 1 ? -.12 - i * .31 : Math.PI + i * .31, .43, 5);
+  }
+  ctx.globalAlpha = 1;
+};
+
+const lattice: Draw = (ctx, time) => {
+  ctx.fillStyle = ink(ctx);
+  const angle = time * .34;
+  const sine = Math.sin(angle);
+  const cosine = Math.cos(angle);
+  for (let row = -13; row <= 13; row++) {
+    for (let column = -13; column <= 13; column++) {
+      const x = column / 13;
+      const z = row / 13;
+      const radius = Math.hypot(x, z);
+      if (radius > 1.08) continue;
+      const wave = Math.sin(radius * 9 - time * 1.95) * .28 * (1 - radius * .44);
+      const px = (x * cosine - z * sine) * .95;
+      const py = (x * sine + z * cosine) * .45 + wave;
+      ctx.globalAlpha = Math.max(.12, 1 - radius ** 2) * .58 + Math.max(0, wave) * 1.4;
+      ctx.beginPath();
+      ctx.arc(px, py, .005 + Math.max(0, wave) * .028, 0, tau);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+};
+
 export const buildVisuals = [
   { title: "Ribbon field", file: "ribbons.ts", draw: ribbons, lines: [
     "for (let row = 0; row < 21; row++) {",
@@ -151,6 +199,24 @@ export const buildVisuals = [
     "    sin(angle * 3 + phase) * .96,",
     "    sin(angle * 2 - phase * .57) * .63,",
     "  ]);",
+    "}",
+  ] },
+  { title: "Branching light", file: "branches.ts", draw: branching, lines: [
+    "function branch(tip, angle, size, depth) {",
+    "  const next = drawLine(tip, angle, size);",
+    "  if (depth === 0) return;",
+    "",
+    "  const fork = .36 + Math.sin(t + depth) * .12;",
+    "  branch(next, angle - fork, size * .71, depth - 1);",
+    "  branch(next, angle + fork, size * .68, depth - 1);",
+    "}",
+  ] },
+  { title: "Wave lattice", file: "lattice.ts", draw: lattice, lines: [
+    "for (const point of grid) {",
+    "  const distance = Math.hypot(point.x, point.z);",
+    "  const wave = Math.sin(distance * 9 - t * 1.95);",
+    "  const height = wave * .28 * (1 - distance * .44);",
+    "  drawDot(project(point, height));",
     "}",
   ] },
 ] as const;

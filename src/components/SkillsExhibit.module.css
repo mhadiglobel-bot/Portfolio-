@@ -33,7 +33,7 @@
   letter-spacing:-.065em;
 }
 .heading h2 em {font-family:var(--font-instrument),serif;color:#f0a1d1}
-.scene {position:relative;isolation:isolate;overflow:clip}
+.scene {--rail-x:50%;--rail-top:9%;--rail-bottom:9%;position:relative;isolation:isolate;overflow:clip}
 .chapters {list-style:none;margin:0;padding:0}
 [data-presentation] .chapters {position:absolute;inset:0}
 .chapter {
@@ -101,11 +101,11 @@
 
 .spine {display:none}
 [data-presentation] .spine {
-  --endpoint:calc(9% + var(--timeline-progress,0) * 82%);
+  --endpoint:calc(var(--timeline-progress,0) * 100%);
   display:block;
   position:absolute;
   z-index:-1;
-  inset:6% auto 6% 50%;
+  inset:var(--rail-top) auto var(--rail-bottom) var(--rail-x);
   width:1px;
   background:#bd8bcb4d;
   box-shadow:0 0 14px #bf7aff50;
@@ -116,9 +116,9 @@
 }
 .spine::after {
   content:"";position:absolute;left:50%;
-  top:var(--endpoint);width:9px;height:9px;
+  top:var(--endpoint);width:6px;height:6px;
   transform:translate(-50%,-50%);border-radius:50%;
-  background:#fff3fc;box-shadow:0 0 0 5px #dc84ee38,0 0 22px 4px #e77fddaf;
+  background:#fff3fc;box-shadow:0 0 0 3px #dc84ee38,0 0 15px 3px #e77fddaf;
 }
 [data-presentation] .chapter {
   --lane:calc(50% - clamp(1.25rem,4vw,4rem));
@@ -153,8 +153,8 @@
 [data-presentation] .chapter:nth-child(3n) .model>div>div:last-child {border-radius:36%}
 [data-presentation] .chapter:nth-child(3n + 2) .platform {border-style:dashed}
 @media(max-width:700px) {
-  [data-presentation] .spine {left:50%;inset-block:3%;opacity:.8}
-  [data-presentation] .chapter {--lane:calc(100% - 1.25rem);padding:.85rem}
+  [data-presentation] .scene {--rail-x:22px}
+  [data-presentation] .chapter {--lane:calc(100% - 45px);left:auto;right:0;padding:.85rem}
   [data-presentation] .chapter::after {display:none}
   [data-presentation] .chapter:nth-child(even) {text-align:right}
   [data-presentation] .visual {height:clamp(78px,18svh,124px)}
@@ -162,3 +162,28 @@
   [data-presentation] .model>div>div:last-child {width:clamp(48px,22%,69px)}
   [data-presentation] .description h3 {font-size:clamp(1.55rem,6vw,2.3rem)}
 }
+
+.markers {display:flex;flex-wrap:wrap;align-items:center;margin-block:.15rem .8rem;position:relative;z-index:3}
+.markers button {
+  width:44px;height:44px;display:grid;place-items:center;cursor:pointer;
+  border-radius:50%;background:none;
+}
+.markers button span {
+  width:11px;height:11px;border-radius:50%;border:1px solid #e0a6d48c;
+  background:radial-gradient(circle at 30% 25%,#e7c9eeb0,#583a67d4 58%,#281635);
+  box-shadow:inset 0 0 4px #f7d5f767,0 0 7px #b37ac24a;
+  transition:background .22s,border-color .22s,box-shadow .22s,scale .22s;
+}
+.markers button:is(:hover,:focus-visible,[aria-current]) span {
+  scale:1.25;border-color:#ffe8fc;background:radial-gradient(circle at 30% 25%,#ffeffa,var(--skill-light));
+  box-shadow:0 0 12px var(--skill-light);
+}
+[data-presentation] .markers {
+  display:block;position:absolute;inset:var(--rail-top) auto var(--rail-bottom) var(--rail-x);
+  width:0;margin:0;
+}
+[data-presentation] .markers button {
+  position:absolute;left:0;top:calc(var(--skill-index) * 100% / var(--last-skill));
+  translate:-50% -50%;
+}
+@media(max-width:430px){.markers:not([data-presentation] .markers) button{width:36px}}

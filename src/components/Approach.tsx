@@ -63,7 +63,8 @@ export default function Approach() {
   const [entered, setEntered] = useState(false);
   const [visible, setVisible] = useState(false);
   const [motion, setMotion] = useState(false);
-  const [playing, setPlaying] = useState(true);
+  const [reading, setReading] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [typed, setTyped] = useState(false);
   const scene = buildVisuals[active];
 
@@ -93,18 +94,20 @@ export default function Approach() {
   }, [active, entered, motion, scene.lines]);
 
   useEffect(() => {
-    if (!playing || !motion || !visible || !typed) return;
+    if (reading || !motion || !visible || !typed) return;
+    const timer = window.setTimeout(() => setLeaving(true), hold);
+    return () => clearTimeout(timer);
+  }, [reading, motion, visible, typed]);
+
+  useEffect(() => {
+    if (!leaving) return;
     const timer = window.setTimeout(() => {
+      setLeaving(false);
       setTyped(false);
       setActive(index => (index + 1) % buildVisuals.length);
-    }, hold);
+    }, 520);
     return () => clearTimeout(timer);
-  }, [playing, motion, visible, typed]);
-
-  function navigate(direction: number) {
-    setTyped(false);
-    setActive(index => (index + direction + buildVisuals.length) % buildVisuals.length);
-  }
+  }, [leaving]);
 
   const phase = !entered ? "idle" : !motion || typed ? "ready" : "typing";
 
@@ -115,26 +118,20 @@ export default function Approach() {
           <h2 id="approach-title"><RollingText>Inside the</RollingText> <em><RollingText>build.</RollingText></em></h2>
           <p>Watch the code draw each animation.</p>
         </header>
-        <div className={styles.showcase} data-phase={phase}>
-          <div className={styles.sourcePane}>
+        <div className={styles.showcase} data-phase={phase} data-leaving={leaving}>
+          <div className={styles.sourcePane} key={scene.file}
+            onPointerEnter={event => { if (event.pointerType === "mouse") setReading(true); }}
+            onPointerLeave={() => setReading(false)}>
             <div className={styles.file}><i aria-hidden="true"/>{scene.file}</div>
             <TypedSource key={scene.file} lines={scene.lines} phase={phase} pace={pace}/>
           </div>
           <div className={styles.visualPane}>
             {phase === "ready" && <div key={scene.title} className={styles.output} data-output={scene.title}>
-              <BuildOutput scene={scene} moving={visible && motion && playing}/>
+              <BuildOutput scene={scene} moving={visible && motion && !reading}/>
             </div>}
           </div>
         </div>
-        <div className={styles.controls}>
-          <p>{scene.title}</p>
-          <div className={styles.navigation} role="group" aria-label="Example playback">
-            <button type="button" aria-label="Previous example" onClick={() => navigate(-1)}>←</button>
-            {motion && <button type="button" aria-label={playing ? "Pause examples" : "Play examples"}
-              onClick={() => setPlaying(value => !value)}>{playing ? "Ⅱ" : "▷"}</button>}
-            <button type="button" aria-label="Next example" onClick={() => navigate(1)}>→</button>
-          </div>
-        </div>
+        <p className={styles.caption}>{scene.title}</p>
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 .footer {
   position:relative;isolation:isolate;overflow:clip;display:grid;align-items:center;
-  width:100%;min-height:max(34rem,94svh);
+  width:100%;min-height:max(33rem,94svh);
 }
 .footer::before {
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
@@ -9,42 +9,47 @@
   mask-image:linear-gradient(transparent,#000 29%);
 }
 .terminal {
-  position:relative;z-index:1;width:min(88%,52rem);margin-inline:auto;
+  position:relative;z-index:1;width:min(88%,75rem);margin-inline:auto;
   padding-block:clamp(2.75rem,8vh,6rem);
-  opacity:0;visibility:hidden;transition:opacity .32s,visibility .32s;
+  opacity:0;visibility:hidden;transition:opacity .27s,visibility .27s;
 }
-.terminal[data-visible=true] {visibility:visible;opacity:1;transition:opacity .75s ease,visibility 0s}
+.terminal[data-visible=true] {visibility:visible;opacity:1;transition:opacity .65s ease,visibility 0s}
 .file {
-  color:#eeabd8;display:flex;align-items:center;gap:.58rem;
-  font:500 clamp(.81rem,1.5vw,1.05rem) ui-monospace,monospace;margin-bottom:1rem;
+  color:#eeabd8;display:flex;align-items:center;gap:.55rem;
+  font:500 clamp(.8rem,1.34vw,1.05rem) ui-monospace,monospace;margin:0 0 1.35rem;
 }
 .file i {width:7px;aspect-ratio:1;border-radius:50%;background:#f798dc;box-shadow:0 0 12px #f899dc}
-.terminal pre {--type-size:clamp(.67rem,1.63vw,1.35rem);padding-bottom:.9rem}
-.command {
-  position:relative;display:inline-block;margin:.85rem 0 0 3.2ch;
-  color:#ffd3f0;font:600 clamp(.88rem,1.7vw,1.19rem) ui-monospace,monospace;
-  opacity:0;
+.prompt {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:clamp(.6rem,4vw,5rem)}
+.terminal pre {--type-size:clamp(.69rem,1.55vw,1.24rem);padding:.28rem 0;line-height:1.62}
+.terminal pre :global([aria-hidden="true"]) {display:none}
+.actions {position:relative}
+.run {
+  min-height:44px;min-width:76px;padding:.45rem .85rem;border:1px solid #eab0dc8c;border-radius:.55rem;
+  color:#ffe4f5;background:linear-gradient(145deg,#6f315d,#321c49);
+  box-shadow:inset 0 1px #ffd8f325;font:600 .88rem ui-monospace,monospace;
+  cursor:pointer;
 }
-.command>span {color:#c490f6}
-.footer[data-phase=execute] .command {opacity:1;animation:command .86s both}
+.run:disabled {opacity:.51;cursor:default}
+.run:is(:focus-visible,:hover):not(:disabled) {border-color:#fbe0f4;box-shadow:0 0 18px #e476c662}
+.footer[data-phase=execute] .run {animation:press 1.19s both}
 .pointer {
-  position:absolute;width:clamp(18px,3vw,26px);left:72%;top:48%;
-  filter:drop-shadow(0 0 8px #e779c8);
+  position:absolute;width:clamp(18px,2.5vw,25px);left:63%;top:51%;
+  opacity:0;filter:drop-shadow(0 0 7px #f68bd0);pointer-events:none;
 }
-.footer[data-phase=execute] .pointer {animation:cursor .86s cubic-bezier(.2,.6,.35,1) both}
+.footer[data-phase=execute] .pointer {animation:cursor 1.19s cubic-bezier(.23,.62,.33,1) both}
 .loading {
   position:absolute;inset:0;display:grid;place-content:center;gap:.8rem;
   color:#f6cfeb;font:500 .85rem ui-monospace,monospace;opacity:0;
-  transition:opacity .26s ease;text-align:center;
+  transition:opacity .22s ease;text-align:center;
 }
 .footer[data-phase=loading] .loading {opacity:1}
 .loading i {display:block;width:100%;height:2px;background:#975d8a49;overflow:hidden}
 .loading i::before {content:"";display:block;width:100%;height:100%;background:linear-gradient(90deg,#f47bbf,#ad77ee);transform-origin:left}
-.footer[data-phase=loading] .loading i::before {animation:load .85s ease both}
-.profile {position:absolute;inset:0;isolation:isolate;pointer-events:none;opacity:0;visibility:hidden}
-.footer:is([data-phase=reveal],[data-phase=depart],[data-phase=fall],[data-phase=still]) .profile {visibility:visible;opacity:1}
+.footer[data-phase=loading] .loading i::before {animation:load .73s ease both}
+.profile {position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden}
+.footer:is([data-phase=reveal],[data-phase=fall],[data-phase=still]) .profile {visibility:visible;opacity:1}
 .name {
-  position:absolute;left:2.7%;right:26%;top:22%;height:49%;
+  position:absolute;left:2.4%;right:2.4%;top:21%;height:53%;
   margin:0;white-space:nowrap;color:#f1a9e4;
 }
 .wordmark {
@@ -57,21 +62,7 @@
   color:transparent;background:linear-gradient(167deg,#ffd9f0 -35%,color-mix(in srgb,#fa6dbb,#a572f5 calc(var(--index) * 8%)) 82%);
   background-clip:text;-webkit-background-clip:text;
 }
-.footer[data-phase=reveal] .wordmark span {animation:glyph .34s calc(.10s + var(--index) * .112s) cubic-bezier(.23,.66,.25,1) both}
-.role {
-  position:absolute;left:3%;top:74%;margin:0;color:#f4d6f0;font-weight:500;
-  font-size:clamp(.8rem,1.45vw,1.3rem);
-}
-.footer[data-phase=reveal] .role {animation:role 1.02s steps(var(--length),end) 1.35s both}
-.profile img {
-  position:absolute;right:0;bottom:0;width:36%;height:85%;
-  object-fit:contain;object-position:right bottom;
-  filter:drop-shadow(-7px 0 22px #f655b665) drop-shadow(7px 0 24px #9d67ef72);
-  mask-image:linear-gradient(0deg,transparent,#000 16%);
-}
-.footer[data-phase=reveal] .profile img {animation:portrait 1.55s 1.3s cubic-bezier(.19,.61,.26,1) both}
-.footer[data-phase=depart] :is(.profile img,.role) {animation:leave .75s both}
-.footer[data-phase=fall] :is(.profile img,.role) {opacity:0}
+.footer[data-phase=reveal] .wordmark span {animation:glyph .44s calc(.10s + var(--index) * .124s) cubic-bezier(.23,.66,.25,1) both}
 .footer[data-phase=fall] .name {animation:leave .24s both}
 .dust {display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 .footer[data-phase=fall] .dust {display:block}
@@ -83,23 +74,22 @@
 .control:is(:hover,:focus-visible) {color:#fff3fb}
 .footer[data-running=false] *,.footer[data-running=false] .loading i::before {animation-play-state:paused!important}
 @keyframes cursor {
-  0%{opacity:0;transform:translate(5rem,-6rem) scale(1.13)}
-  30%{opacity:1}
-  64%{transform:none}
-  76%{transform:scale(.73)}
-  87%{transform:scale(1)}
-  100%{opacity:0}
+  0%{opacity:0;transform:translate(-24vw,-4rem)}
+  15%{opacity:1}
+  76%{transform:none}
+  87%{transform:scale(.76)}
+  100%{opacity:1;transform:scale(1)}
 }
-@keyframes command {0%{opacity:0}20%,63%{opacity:1}78%{color:#fff}100%{opacity:1}}
+@keyframes press {0%,78%,100%{scale:1}88%{scale:.94;box-shadow:0 0 26px #f49ddd8a}}
 @keyframes load {from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes glyph {from{opacity:0;translate:0 .035em}to{opacity:1;translate:0}}
-@keyframes role {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-@keyframes portrait {from{opacity:0;translate:0 1.3rem}to{opacity:1;translate:0}}
 @keyframes leave {from{opacity:1}to{opacity:0}}
 @media(max-width:700px){
-  .footer {min-height:max(31rem,89svh)}
-  .name {left:4%;right:4%;top:17%;height:25%}
-  .role {left:4%;top:45%}
-  .profile img {width:76%;height:55%;right:2%}
+  .footer {min-height:max(28rem,83svh)}
+  .terminal {width:88%}
+  .terminal .prompt {grid-template-columns:minmax(0,1fr);gap:.7rem}
+  .actions {justify-self:end}
+  .name {left:3%;right:3%;top:50%;height:clamp(7rem,35vw,10.5rem);translate:0 -50%}
+  .control {top:.3rem;right:.3rem}
 }
 @media(prefers-reduced-motion:reduce){.footer * {animation:none!important;transition:none!important}}
