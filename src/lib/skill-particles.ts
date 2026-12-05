@@ -7,20 +7,21 @@ export function sampleSkillParticles(chapter: HTMLElement, bounds: DOMRect): Par
   const ctx = mask.getContext("2d", { willReadFrequently: true });
   if (!ctx || !mask.width || !mask.height) return [];
 
-  const card = chapter.getBoundingClientRect();
-  ctx.beginPath();
-  ctx.roundRect(card.left - bounds.left, card.top - bounds.top, card.width, card.height, 16);
-  ctx.strokeStyle = "#c174c4";
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
   for (const line of chapter.querySelectorAll<HTMLElement>("[data-skill-copy]")) {
-    const node = line.firstChild;
-    if (!(node instanceof Text)) continue;
     const css = getComputedStyle(line);
     ctx.font = [css.fontWeight, css.fontSize, css.fontFamily].join(" ");
     ctx.textBaseline = "middle";
     ctx.fillStyle = line.tagName === "H3" ? "#ffe2f8" : "#bb64b8";
+    const words = line.querySelectorAll<HTMLElement>(".roll-word");
+    if (words.length) {
+      for (const word of words) {
+        const box = word.getBoundingClientRect();
+        ctx.fillText(word.textContent ?? "", box.left - bounds.left, box.top - bounds.top + box.height * .53, box.width);
+      }
+      continue;
+    }
+    const node = line.firstChild;
+    if (!(node instanceof Text)) continue;
     const range = document.createRange();
     for (const word of node.data.matchAll(/\S+/g)) {
       range.setStart(node, word.index);

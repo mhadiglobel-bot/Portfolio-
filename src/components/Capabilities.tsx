@@ -1,5 +1,7 @@
 "use client";
 
+import RollingText from "./RollingText";
+
 import SkillsStage from "./SkillsStage";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { installSkillsTimeline } from "@/lib/skills-timeline";
@@ -68,7 +70,7 @@ export default function Capabilities() {
       <div ref={stage} className={styles.stage}>
         <div className={`container-x ${styles.content}`}>
           <header className={styles.heading}>
-            <h2 id="skills-title">Skills &amp; <em>expertise.</em></h2>
+            <h2 id="skills-title"><RollingText>Skills &amp;</RollingText> <em><RollingText>expertise.</RollingText></em></h2>
           </header>
           <div className={styles.scene}>
             <div className={styles.spine} aria-hidden="true" />
@@ -77,7 +79,7 @@ export default function Capabilities() {
                 <li key={skill.title} className={styles.chapter} data-show={index === 0}
                   style={{ "--skill-light": skill.accent } as CSSProperties}>
                   <div className={styles.description}>
-                    <h3 data-skill-copy>{skill.title}</h3>
+                    <h3 data-skill-copy><RollingText>{skill.title}</RollingText></h3>
                     <p data-skill-copy>{skill.short}</p>
                     <p data-skill-copy>{skill.detail}</p>
                   </div>

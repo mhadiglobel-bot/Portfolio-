@@ -100,7 +100,7 @@ export default function Hero() {
           </div>
         </div>
         <div className={styles.copy}>
-          <h2 id="project-preview-title">Selected work</h2>
+          <h2 id="project-preview-title"><RollingText>Selected work</RollingText></h2>
           <p>Explore the interfaces, storefronts and tools I’ve built.</p>
           <a href="#work" className={styles.trigger} onClick={() => preview.current?.close()}>Open project gallery <span aria-hidden="true">↓</span></a>
         </div>

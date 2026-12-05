@@ -26,14 +26,14 @@
   justify-content:space-between;
   gap:.85rem;
   padding-bottom:clamp(.75rem,2vh,1.6rem);
-  border-bottom:1px solid #e398cc36;
+
 }
 .heading h2 {
   font:500 clamp(2rem,5.4vw,5rem)/1 var(--font-space),sans-serif;
   letter-spacing:-.065em;
 }
 .heading h2 em {font-family:var(--font-instrument),serif;color:#f0a1d1}
-.scene {position:relative;isolation:isolate;perspective:1400px}
+.scene {position:relative;isolation:isolate;overflow:clip}
 .chapters {list-style:none;margin:0;padding:0}
 [data-presentation] .chapters {position:absolute;inset:0}
 .chapter {
@@ -49,9 +49,9 @@
 [data-presentation] .chapter {
   position:absolute;inset:0;border:0;
   opacity:var(--presence);
-  transform:translateX(var(--slide)) rotateY(var(--turn));
+  transform:translateX(var(--slide));
 }
-[data-presentation] .chapter[data-show=false] {opacity:0;pointer-events:none}
+[data-presentation] .chapter[data-show=false] {opacity:0;visibility:hidden;pointer-events:none}
 .description {min-width:0}
 .description h3 {
   font:500 clamp(1.9rem,5.8vw,5.35rem)/.98 var(--font-space),sans-serif;
@@ -81,7 +81,12 @@
   transform:rotateY(-23deg) rotateX(8deg);
 }
 .chapter:nth-child(even) .model>div>div:last-child {transform:rotateY(23deg) rotateX(8deg)}
-.dust {display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.dust {
+  display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent),
+    linear-gradient(0deg,transparent,#000 7% 93%,transparent);
+  mask-composite:intersect;
+}
 [data-presentation] .dust {display:block}
 @media(max-width:700px) {
   .chapter,.chapter:nth-child(even) {
@@ -94,7 +99,6 @@
   .model>div>div:last-child {width:clamp(72px,30%,120px)}
 }
 
-.scene {perspective:none}
 .spine {display:none}
 [data-presentation] .spine {
   --endpoint:calc(9% + var(--timeline-progress,0) * 82%);
@@ -130,9 +134,9 @@
   background:
     radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--skill-light) 16%,transparent),transparent 64%),
     linear-gradient(155deg,#251931b3,#150e1c9e 82%);
-  backdrop-filter:blur(13px) saturate(1.2);
+  background-clip:padding-box;
   box-shadow:inset 0 1px #f6c8fa1c,0 20px 55px #0a050e82;
-  transform:translate(var(--slide),-50%) perspective(1100px) rotateY(var(--turn));
+  transform:translate(var(--slide),-50%);
 }
 [data-presentation] .chapter:nth-child(even) {left:auto;right:0;background-position:right top}
 [data-presentation] .chapter::after {

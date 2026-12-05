@@ -1,5 +1,7 @@
 "use client";
 
+import RollingText from "./RollingText";
+
 import { useEffect, useRef, useState, type CSSProperties, type Ref, type RefObject } from "react";
 import type { Project } from "@/lib/projects";
 import { projectWalkthroughs, type Walkthrough } from "@/lib/project-walkthroughs";
@@ -125,7 +127,7 @@ export default function ProjectDeck({ project, scroller, backRef, onBack, inside
             style={{ "--index": 0 } as CSSProperties}>
             <div className={styles.copy}>
               <span className={styles.category}>{project.category}</span>
-              <h2>{project.name}</h2>
+              <h2><RollingText>{project.name}</RollingText></h2>
               <p>{project.description}</p>
               <a className={styles.visit} href={project.href} target="_blank" rel="noreferrer">Visit live site <span aria-hidden="true">↗</span></a>
             </div>
@@ -151,7 +153,7 @@ export default function ProjectDeck({ project, scroller, backRef, onBack, inside
                     ))}
                   </div>}
                   <div key={item.id} className={styles.lesson}>
-                    <h2>{item.title}</h2>
+                    <h2><RollingText>{item.title}</RollingText></h2>
                     <p>{item.purpose}</p>
                     <ol className={styles.steps}>{item.steps.map(step => <li key={step}>{step}</li>)}</ol>
                   </div>

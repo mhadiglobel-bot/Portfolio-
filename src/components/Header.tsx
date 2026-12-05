@@ -58,7 +58,7 @@ export default function Header() {
 
           <div className="flex items-center gap-2">
             <a
-              href="mailto:mhadi.globel@gmail.com"
+              href="#contact"
               className="btn btn-primary hidden px-5 py-2.5 text-[13px] sm:inline-flex"
             >
               Let&apos;s talk <span aria-hidden="true">↗</span>
@@ -122,7 +122,7 @@ export default function Header() {
             </a>
           ))}
           <a
-            href="mailto:mhadi.globel@gmail.com"
+            href="#contact"
             onClick={() => setOpen(false)}
             className="btn btn-primary mt-8 self-start"
           >

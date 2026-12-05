@@ -8,7 +8,6 @@ const duration = 1260;
 function positionPanel(panel: HTMLElement, index: number, arrival: number, opacity: number) {
   const direction = index % 2 === 0 ? -1 : 1;
   panel.style.setProperty("--slide", direction * (1 - arrival) ** 3 * 68 + "%");
-  panel.style.setProperty("--turn", -direction * (1 - arrival) * 12 + "deg");
   panel.style.setProperty("--presence", String(opacity));
 }
 
@@ -58,6 +57,7 @@ export function installSkillsTimeline(
     stage.style.setProperty("--timeline-progress", String(index / last));
     for (const [step, panel] of panels.entries()) {
       panel.dataset.show = String(step === index);
+      panel.dataset.skillCurrent = String(step === index);
       if (step === index) positionPanel(panel, step, 1, 1);
     }
   }

@@ -1,0 +1,64 @@
+.footer {padding-block:clamp(1.3rem,4.5vw,3.2rem) clamp(3rem,7vw,6.5rem)}
+.inner {width:100%}
+.term {
+  overflow:hidden;
+  border:1px solid #d69cce66;border-radius:clamp(.9rem,2vw,1.5rem);
+  background:radial-gradient(ellipse at 69% 130%,#5c2160a0,transparent 65%),linear-gradient(120deg,#2b1732d9,#171122e6);
+  box-shadow:inset 0 1px #ffd5f625,0 20px 55px #08050c7d;
+}
+.editor {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(.55rem,2.6vw,2rem);
+  padding:clamp(.75rem,2.5vw,1.45rem);background:#110b19a6;border-bottom:1px solid #c58eb73d;
+}
+.file,.prompt {font:500 clamp(.71rem,1.5vw,.94rem)/1.42 ui-monospace,monospace;color:#e6badf}
+.file {display:flex;align-items:center;gap:.44rem}
+.file i {width:7px;height:7px;border-radius:50%;background:#ed8ed2;box-shadow:0 0 12px #ee72d1ad}
+.prompt {display:flex;align-items:center;gap:.35rem;color:#f8cbef;min-width:0}
+.prompt>span {color:#c999fe}
+.prompt code {display:block;white-space:nowrap}
+.caret {width:6px;height:1em;background:#ed83ca;flex:none}
+.action {position:relative;z-index:1}
+.action button {
+  min-height:42px;min-width:64px;border-radius:.5rem;border:1px solid #f1b8df77;padding:.45rem .72rem;
+  color:#f9e3f7;background:linear-gradient(120deg,#69405d,#38254b);font-size:.83rem;cursor:pointer;
+}
+.action button:hover,.action button:focus-visible {border-color:#fce3f6}
+.action button span {color:#fbb2e5}
+.pointer {display:none;position:absolute;left:30%;top:35%;width:23px;filter:drop-shadow(0 0 5px #e056c8);pointer-events:none}
+.profile {
+  min-height:clamp(9rem,26vw,19rem);display:grid;grid-template-columns:minmax(0,1fr) minmax(5rem,30%);align-items:center;gap:.4rem;
+  padding:clamp(1rem,4vw,3.6rem) clamp(.9rem,5vw,4rem) 0;
+}
+.profile>div {padding-block:.35rem 1rem}
+.label {color:#efc3e9;font-size:clamp(.65rem,1.65vw,.94rem);font-weight:500}
+.profile h2 {
+  color:#fff2fc;font:500 clamp(1.85rem,6.8vw,6rem)/.97 var(--font-space),sans-serif;letter-spacing:-.069em;
+  margin-top:.32em;
+}
+.profile img {
+  width:100%;height:clamp(8rem,25vw,18rem);align-self:end;object-fit:contain;object-position:center bottom;
+  filter:drop-shadow(-3px 0 10px #ed5ab27d) drop-shadow(5px 0 14px #9e65e997);
+  mask-image:linear-gradient(#000 91%,transparent);
+}
+@media(max-width:580px) {
+  .editor {grid-template-columns:minmax(0,1fr) auto}
+  .file {grid-area:1/1/-1/-1}
+  .prompt {grid-area:2/1}
+  .action {grid-area:2/2}
+}
+@media(prefers-reduced-motion:no-preference) {
+  :global(html[data-intro]) .footer:not([data-phase=shown]) .profile {visibility:hidden}
+  :global(html[data-intro]) .footer[data-phase=idle] .prompt code {display:none}
+  .footer[data-phase=typing] .prompt code {overflow:hidden;animation:type var(--type) steps(var(--chars),end) both}
+  .footer[data-phase=typing] .caret,.footer[data-phase=idle] .caret {animation:blink .8s steps(1) infinite}
+  .footer[data-phase=aiming] .pointer {display:block;animation:aim .52s ease-in-out both}
+  .footer[data-phase=aiming] button {animation:press .19s .30s both}
+  .footer[data-phase=shown] .profile>div {animation:identify .52s ease-out both}
+  .footer[data-phase=shown] .profile img {animation:identify .65s .07s ease-out both}
+}
+@keyframes type {from{width:0}to{width:calc(var(--chars)*1ch)}}
+@keyframes blink {50%{opacity:.12}}
+@keyframes aim {0%{opacity:0;translate:-5rem 1.3rem}55%{opacity:1;translate:0 0}72%{scale:.8}100%{opacity:0;scale:1}}
+@keyframes press {50%{transform:scale(.95);box-shadow:0 0 18px #d985c9}}
+@keyframes identify {from{opacity:0;transform:translateY(15px)}}
+@media(max-width:360px){.prompt{font-size:.64rem}}
