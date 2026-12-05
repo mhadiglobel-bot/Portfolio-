@@ -1,13 +1,21 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { installSectionNavigation } from "@/lib/section-navigation";
+import { installHeadingMotion } from "@/lib/heading-motion";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export default function SmoothScroll() {
+  const curtain = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const overlay = curtain.current;
+    if (!overlay) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return installSectionNavigation(overlay, top => window.scrollTo({ top, behavior: "instant" }));
+    }
 
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
@@ -37,34 +45,22 @@ export default function SmoothScroll() {
       lenis.stop();
     }
 
-    function roll(group: Element | null) {
-      if (!group || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-      const letters = Array.from(group.querySelectorAll<HTMLElement>(".roll-letter"));
-      const beat = 110;
-      letters.forEach((letter,index) => {
-        letter.getAnimations().forEach(a=>a.cancel());
-        letter.animate([{transform:"rotate(0deg)"},{transform:"rotate(360deg)"}],{
-          duration:beat,delay:index*beat,easing:"ease-in-out"
-        });
-      });
-    }
-    const onHeading = (e: PointerEvent | FocusEvent) => {
-      const group = e.target instanceof Element ? e.target.closest("h1,h2,h3,.mail-line") : null;
-      if (group && !(e.relatedTarget instanceof Node && group.contains(e.relatedTarget))) roll(group);
-    };
-    document.addEventListener("pointerover",onHeading);
-    document.addEventListener("focusin",onHeading);
+    const headingMotion = installHeadingMotion();
     const handleIntroDone = () => {
-      roll(document.querySelector(".signature h1"));
+      headingMotion.refresh();
       lenis.start();
       requestAnimationFrame(() => ScrollTrigger.refresh());
     };
     window.addEventListener("portfolio:intro-done", handleIntroDone);
 
-    const lockRoom=()=>lenis.stop();
-    const unlockRoom=()=>lenis.start();
-    const goAbout=()=>{lenis.start();const target=document.getElementById("about");if(target)lenis.scrollTo(target,{offset:-72,duration:1.65,easing:t=>t*t*(3-2*t),lerp:0});};
-    window.addEventListener("portfolio:room-lock",lockRoom);window.addEventListener("portfolio:room-unlock",unlockRoom);window.addEventListener("portfolio:go-about",goAbout);
+    const lockRoom = () => lenis.stop();
+    const unlockRoom = () => lenis.start();
+    const removeNavigation = installSectionNavigation(overlay, top => {
+      lenis.resize();
+      lenis.scrollTo(top, { immediate: true, force: true });
+    });
+    window.addEventListener("portfolio:room-lock", lockRoom);
+    window.addEventListener("portfolio:room-unlock", unlockRoom);
     const onScroll = () => ScrollTrigger.update();
     lenis.on("scroll", onScroll);
 
@@ -134,25 +130,6 @@ export default function SmoothScroll() {
         );
       });
 
-      gsap.utils.toArray<HTMLElement>("section[id]").forEach((section) => {
-        if (section.id === "top" || section.id === "work" || section.id === "expertise") return;
-        gsap.fromTo(
-          section,
-          { y: 24, autoAlpha: 0.92 },
-          {
-            y: 0,
-            autoAlpha: 1,
-            duration: 0.78,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: section,
-              start: "top 90%",
-              once: true,
-            },
-          }
-        );
-      });
-
       gsap.utils.toArray<HTMLElement>(".tilt-card").forEach((card) => {
         const onMove = (event: PointerEvent) => {
           if (event.pointerType !== "mouse") return;
@@ -171,47 +148,20 @@ export default function SmoothScroll() {
       });
     });
 
-    const onClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      const anchor = target?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
-      if (!anchor || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      const id = anchor.getAttribute("href");
-      if (!id || id === "#") return;
-      const el = document.querySelector(id);
-      if (!el) return;
-      event.preventDefault();
-      const distance = Math.abs(el.getBoundingClientRect().top);
-      lenis.scrollTo(id === "#top" ? 0 : el as HTMLElement, {
-        offset: id === "#top" || id === "#work" ? 0 : -72,
-        duration: Math.min(2.1, .75 + distance / Math.max(innerHeight, 1) * .16),
-        easing: t => t*t*(3-2*t),
-        lerp: 0,
-      });
-    };
-    document.addEventListener("click", onClick);
-
-    const initialHash = location.hash;
-    const initialSection = initialHash === "#approach" || initialHash === "#faq"
-      ? document.getElementById(initialHash.slice(1)) : null;
-    const anchorFrame = initialSection ? requestAnimationFrame(() => {
-      if (location.hash === initialHash) lenis.scrollTo(initialSection, { immediate: true, offset: -72 });
-    }) : 0;
-
     document.fonts?.ready.then(() => ScrollTrigger.refresh()).catch(() => {});
 
     return () => {
-      cancelAnimationFrame(anchorFrame);
-      document.removeEventListener("click", onClick);
+      removeNavigation();
+      headingMotion.destroy();
       window.removeEventListener("portfolio:intro-done", handleIntroDone);
       ctx.revert();
       lenis.off("scroll", onScroll);
-      document.removeEventListener("pointerover",onHeading);
-      document.removeEventListener("focusin",onHeading);
-      window.removeEventListener("portfolio:room-lock",lockRoom);window.removeEventListener("portfolio:room-unlock",unlockRoom);window.removeEventListener("portfolio:go-about",goAbout);
+      window.removeEventListener("portfolio:room-lock", lockRoom);
+      window.removeEventListener("portfolio:room-unlock", unlockRoom);
       lenis.destroy();
       gsap.ticker.remove(raf);
     };
   }, []);
 
-  return null;
+  return <div ref={curtain} className="section-curtain" aria-hidden="true"/>;
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import RollingText from "./RollingText";
+
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { projects, type Project } from "@/lib/projects";
@@ -17,7 +19,7 @@ function ProjectSummary({ project, id }: { project: Project; id?: string }) {
   const highlights = projectStories[project.wordmark]?.workflow ?? project.tags;
   return (
     <div className={styles.summary} style={{ "--accent": project.accent } as CSSProperties}>
-      <h3>{project.name}</h3>
+      <h3><RollingText>{project.name}</RollingText></h3>
       <p id={id}>{project.description}</p>
       <ul>{highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul>
     </div>
@@ -167,7 +169,7 @@ export default function Work() {
       
       <div className={styles.gallery} data-phase={phase} onPointerMove={moveGalleryLight}>
         <header className={styles.galleryHeader}>
-          <h2>Five gates. <em>Five worlds.</em></h2>
+          <h2><RollingText>Five gates.</RollingText> <em><RollingText>Five worlds.</RollingText></em></h2>
         </header>
         <div className={styles.gates} aria-label="Choose a project" inert={phase !== "idle"}>
           {projects.map((item, index) => (
