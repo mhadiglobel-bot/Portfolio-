@@ -9,7 +9,7 @@
   mask-image:linear-gradient(transparent,#000 29%);
 }
 .terminal {
-  position:relative;z-index:1;width:min(88%,75rem);margin-inline:auto;
+  position:relative;z-index:1;width:min(88%,76rem);margin-inline:6% auto;
   padding-block:clamp(2.75rem,8vh,6rem);
   opacity:0;visibility:hidden;transition:opacity .27s,visibility .27s;
 }
