@@ -8,16 +8,16 @@ import styles from "./Footer.module.css";
 const name = "MUHAMMAD HADI";
 const lines = [
   String.raw`C:\portfolio> type credits.mjs`,
-  "",
-  'import { reveal, disperse } from "./motion.mjs";',
-  "",
-  'const name = "Muhammad Hadi";',
-  'await reveal(name, { mode: "type" });',
-  'await disperse(name, { direction: "down" });',
-  "",
+  'import { stage } from "./motion.mjs";',
+  'const credits = stage("#finale");',
+  'credits.title("Muhammad Hadi");',
+  'await credits.type({ delay: 124 });',
+  'await credits.hold(2450);',
+  'await credits.fall({ gravity: 0.8 });',
+  'await credits.reset();',
   String.raw`C:\portfolio> node credits.mjs`,
 ];
-const pace = 11;
+const pace = 13;
 const duration = { idle: 0, typing: sourceDuration(lines, pace) + 200, execute: 1190, loading: 780, reveal: 4160, fall: 1770 };
 type Phase = keyof typeof duration;
 const next: Record<Phase, Phase> = { idle: "typing", typing: "execute", execute: "loading", loading: "reveal", reveal: "fall", fall: "typing" };

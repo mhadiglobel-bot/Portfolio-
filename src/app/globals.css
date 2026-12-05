@@ -1206,7 +1206,7 @@ html[data-intro="active"] .liquid-field {
 .portrait-copy h2 em,.letterpress em {font-family:var(--font-instrument),serif;font-weight:400;color:#fac8eb;}
 .portrait-copy>p:not(.folio-label),.letterpress p:not(.folio-label) { color:#e0cddd;max-width:38ch;line-height:1.65;margin:.9em 0;transition:color .25s; }
 .portrait-copy:hover>p,.portrait-copy:focus-within>p {color:white;}
-.letterpress { min-height:70svh;padding-bottom:clamp(3rem,7vw,6rem); }
+.letterpress { min-height:65svh;padding-bottom:clamp(1.6rem,4vw,3.5rem); }
 .mail-line { display:flex;align-items:center;justify-content:space-between;gap:.4em;margin-top:1.1em;padding:.48em 0;font:500 clamp(1.12rem,4.7vw,5rem)/1.2 var(--font-space),sans-serif;letter-spacing:-.055em; }
 .mail-line>span:last-child {color:#ffa2d4;transition:transform .4s;}
 .mail-line:hover>span:last-child {transform:perspective(250px) translateZ(18px) translate(2px,-2px);}
