@@ -1169,7 +1169,6 @@ html[data-intro="active"] .liquid-field {
   .emblem-plate:hover .emblem-halo { animation: rim-turn 4s ease-in-out infinite alternate; }
   @keyframes rim-turn { to { transform:rotate(360deg); } }
   .roll-letter { display:inline-block; transform-origin:center; }
-  @keyframes glyph-roll { 0% { transform:perspective(230px) rotateX(0); } 48% { opacity:.52; } 100% { transform:perspective(230px) rotateX(360deg); } }
 }
 .roll-word { white-space:nowrap; display:inline-block; }
 .profile-photo { aspect-ratio:1199/1312; border-radius:clamp(16px,2.1vw,32px); border:1px solid #f3bde34f; box-shadow:0 20px 65px -30px #000c; }
@@ -1211,9 +1210,6 @@ html[data-intro="active"] .liquid-field {
 .mail-line { display:flex;align-items:center;justify-content:space-between;gap:.4em;margin-top:1.1em;padding:.48em 0;font:500 clamp(1.12rem,4.7vw,5rem)/1.2 var(--font-space),sans-serif;letter-spacing:-.055em; }
 .mail-line>span:last-child {color:#ffa2d4;transition:transform .4s;}
 .mail-line:hover>span:last-child {transform:perspective(250px) translateZ(18px) translate(2px,-2px);}
-@media(prefers-reduced-motion:no-preference){
-  @keyframes glyph-roll { from {transform:rotate(0deg)} to {transform:rotate(360deg)} }
-}
 @media(max-width:700px){
   .signature-stage {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(.65rem,3svh,2rem);padding-block:4.8rem 1.6rem;}
   .emblem-plate {order:-1;align-self:flex-start;margin:0;width:min(33vw,18svh);}

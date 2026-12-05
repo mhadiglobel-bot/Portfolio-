@@ -1,0 +1,17 @@
+.source {
+  --type-size:clamp(.7rem,1.13vw,1rem);
+  margin:0;overflow-x:auto;min-width:0;
+  color:#f4d9ee;font:500 var(--type-size)/1.75 ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-variant-ligatures:none;
+  tab-size:2;
+  scrollbar-color:#905f91 #160e1d;
+}
+.line {display:flex;align-items:center;min-height:1.75em;min-width:max-content}
+.number {flex:0 0 2.4ch;margin-inline-end:.9ch;color:#a98aa9;text-align:right;user-select:none}
+.ink {display:block;min-height:1em;white-space:pre}
+.ink b {font-weight:600;color:#d5adff}
+@media(prefers-reduced-motion:no-preference) {
+  :global(html[data-intro]) .source[data-phase=idle] .ink {visibility:hidden}
+  .source[data-phase=typing] .ink {overflow:hidden;animation:type var(--line-time) steps(var(--letters),end) var(--start) both}
+}
+@keyframes type {from{width:0}to{width:calc(var(--letters) * 1ch)}}
