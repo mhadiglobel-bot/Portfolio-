@@ -3,7 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./PortfolioTime.module.css";
 
-const roles = ["Web Development", "UI/UX Design", "SEO", "AI Call Agents"];
+const roles = [
+  "Full-Stack Developer",
+  "UI/UX Designer",
+  "SEO & Analytics",
+  "Database Management",
+  "AI Integrations",
+  "Sales & Call Agent",
+  "GitHub & Deployment",
+  "Hosting & Maintenance",
+];
+
+const sheetSegments = 6;
 
 const bindingSlots = Array.from({ length: 12 }, (_, index) => index);
 
@@ -23,18 +34,17 @@ function CalendarPage({ index }: { index: number }) {
   );
 }
 
-function TurningSheet({ index }: { index: number }) {
+function SheetSegment({ index, segment }: { index: number; segment: number }) {
   return (
-    <span className={styles.leaf}>
-      <span className={styles.strip}>
-        <SheetSurface index={index} />
-        <span className={styles.middle}>
-          <SheetSurface index={index} />
-          <span className={styles.tip}><SheetSurface index={index} /></span>
-        </span>
-      </span>
+    <span className={styles.segment} data-segment={segment}>
+      <SheetSurface index={index} />
+      {segment + 1 < sheetSegments && <SheetSegment index={index} segment={segment + 1} />}
     </span>
   );
+}
+
+function TurningSheet({ index }: { index: number }) {
+  return <span className={styles.leaf}><SheetSegment index={index} segment={0} /></span>;
 }
 
 function SheetSurface({ index }: { index: number }) {
@@ -54,13 +64,13 @@ export function RoleFlip() {
   const [turn, setTurn] = useState(0);
   const calendar = useRef<HTMLButtonElement>(null);
   const inView = useRef(false);
-  const lastTurn = useRef(-1000);
+  const lastTurn = useRef(-Infinity);
   const current = turn % roles.length;
   const previous = (current + roles.length - 1) % roles.length;
 
   function turnPage() {
     const now = performance.now();
-    if (now - lastTurn.current < 780) return;
+    if (now - lastTurn.current < 1380) return;
     lastTurn.current = now;
     setTurn(previousTurn => previousTurn + 1);
   }
@@ -78,7 +88,7 @@ export function RoleFlip() {
       if (!motion.matches && inView.current && !document.hidden && !button.matches(":hover, :focus-within")) {
         turnPage();
       }
-    }, 3100);
+    }, 4100);
 
     return () => {
       observer.disconnect();

@@ -29,7 +29,7 @@ function drawIncoming(ctx: CanvasRenderingContext2D, points: Particle[], progres
 
 export function installSkillsTimeline(
   root: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement, list: HTMLOListElement,
-  hold: number, onActive: (index: number) => void,
+  hold: number,
 ) {
   const panels = [...list.children] as HTMLElement[];
   const last = panels.length - 1;
@@ -55,7 +55,6 @@ export function installSkillsTimeline(
 
   function settled(index: number) {
     active = index;
-    onActive(index);
     stage.style.setProperty("--timeline-progress", String(index / last));
     for (const [step, panel] of panels.entries()) {
       panel.dataset.show = String(step === index);
@@ -219,7 +218,6 @@ export function installSkillsTimeline(
   window.addEventListener("touchmove", touchMove, { passive: false, capture: true });
 
   return {
-    goTo,
     destroy() {
       destroyed = true;
       clear();

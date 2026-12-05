@@ -4,9 +4,13 @@ import { useEffect, useRef } from "react";
 import { RoleFlip } from "./PortfolioTime";
 import RollingText from "./RollingText";
 import Image from "next/image";
+import { projects } from "@/lib/projects";
+import ProjectLogo from "./ProjectLogo";
+import styles from "./HeroPreview.module.css";
 
 export default function Hero() {
   const scene = useRef<HTMLElement>(null);
+  const preview = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const root = scene.current;
@@ -75,8 +79,10 @@ export default function Hero() {
             <em><RollingText animateOnLoad delayOffset={8} staggerMs={48}>Hadi.</RollingText></em>
           </h1>
           <RoleFlip />
-          <p className="signature-bio">I’m an independent developer and product engineer. I write the interface, tune the motion and take the build from a GitHub commit to production.</p>
-          <a className="folio-link" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
+          <p className="signature-bio">I’m a full-stack developer and UI/UX designer. I build thoughtful interfaces and the systems that make them work.</p>
+          <button type="button" className={styles.trigger} aria-haspopup="dialog" onClick={() => preview.current?.showModal()}>
+            Explore my projects <span aria-hidden="true">↗</span>
+          </button>
         </div>
         <div className="emblem-plate" aria-hidden="true">
           <div className="emblem-plate-core">
@@ -86,6 +92,19 @@ export default function Hero() {
           </div>
         </div>
       </div>
+      <dialog ref={preview} className={styles.dialog} aria-labelledby="project-preview-title">
+        <button autoFocus type="button" className={styles.close} aria-label="Close project preview" onClick={() => preview.current?.close()}>×</button>
+        <div className={styles.art} aria-hidden="true">
+          <div className={styles.fan}>
+            {projects.map(project => <span key={project.wordmark}><ProjectLogo project={project}/></span>)}
+          </div>
+        </div>
+        <div className={styles.copy}>
+          <h2 id="project-preview-title">Selected work</h2>
+          <p>Explore the interfaces, storefronts and tools I’ve built.</p>
+          <a href="#work" className={styles.trigger} onClick={() => preview.current?.close()}>Open project gallery <span aria-hidden="true">↓</span></a>
+        </div>
+      </dialog>
     </section>
   );
 }

@@ -21,24 +21,32 @@
 .bar button {white-space:nowrap}
 .bar button:hover,.direction button:hover {border-color:#ffd5ef}
 .direction button:disabled {opacity:.35;cursor:default}
-.stack {position:relative;isolation:isolate;overflow:clip;perspective:1350px;border-radius:14px}
+.stack {
+  --layer-gap:clamp(8px,1.65vh,17px);
+  position:relative;isolation:isolate;overflow:clip;perspective:1350px;border-radius:16px;
+}
 .card {
   --offset:calc(var(--index) - var(--position));
   --incoming:clamp(0,var(--offset),1);
-  --earlier:clamp(0,calc(-1 * var(--offset)),1);
-  position:absolute;inset:0;display:grid;
-  grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
+  --depth:clamp(0,calc(-1 * var(--offset)),3);
+  --steps:clamp(0,var(--position),3);
+  --slide-y:calc((var(--steps) - var(--depth)) * var(--layer-gap));
+  position:absolute;
+  inset:0 0 calc(min(var(--index),3) * var(--layer-gap));
+  display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);
   align-items:center;gap:clamp(1.1rem,3.8vw,3.7rem);padding:clamp(1rem,3.1vw,3rem);
-  border:1px solid #c480b67a;border-radius:14px;
-  background:radial-gradient(ellipse at 90% 84%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 64%),#1c1228ef;
-  box-shadow:0 -16px 32px #09060eb0;
-  opacity:calc(1 - var(--earlier) * .84);
+  border:1px solid color-mix(in srgb,var(--accent) 35%,#7b526e);
+  border-top-color:#e7b6da92;
+  border-radius:16px;
+  background:radial-gradient(ellipse at 90% 84%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 64%),#1c1326;
+  box-shadow:inset 0 1px #f9d0ee22,0 -9px 24px #09060e52;
+  opacity:clamp(0,calc(4 + var(--offset)),1);
   transform-origin:50% 0;
-  transform:translateY(calc(var(--incoming) * 104% - var(--earlier) * 2%))
-    rotateX(calc(-10deg * var(--incoming))) scale(calc(1 - var(--earlier) * .03));
+  transform:translateY(calc(var(--incoming) * 110% + var(--slide-y)))
+    rotateX(calc(-8deg * var(--incoming))) scaleX(calc(1 - var(--depth) * .018));
 }
 .card:nth-of-type(even) {
-  background:radial-gradient(ellipse at 8% 93%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 54%),#20142aef;
+  background:radial-gradient(ellipse at 8% 93%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 54%),#21152a;
 }
 .card[inert] {pointer-events:none}
 .copy {min-width:0}
@@ -58,18 +66,49 @@
 .variants button[aria-pressed=true] {background:#6e335e9e;color:#fff0f9;border-color:#f0a3d4}
 .card[data-current] :is(.lesson,.copy:not(:has(.lesson))){animation:reveal .48s ease-out both}
 @keyframes reveal {from{opacity:.1;transform:translateY(14px)}to{opacity:1;transform:none}}
-.player {
-  position:relative;min-width:0;margin:0;overflow:hidden;border-radius:11px;
-  border:1px solid #e9aed785;background:#130c1c;
-  box-shadow:0 16px 38px #08040dbf,0 0 30px color-mix(in srgb,var(--accent) 13%,transparent);
+.player {position:relative;min-width:0;width:100%;margin:0 auto;align-self:center}
+.monitor {
+  position:relative;
+  padding:clamp(5px,.68vw,10px);
+  padding-bottom:clamp(12px,1.45vw,22px);
+  border:1px solid #9f879d;
+  border-bottom-color:#332639;
+  border-radius:clamp(9px,1.2vw,15px);
+  background:linear-gradient(150deg,#3e3343,#141019 24%,#120e18 78%,#332637);
+  box-shadow:inset 0 1px #f5d8f756,0 3px 0 #09070d,0 14px 34px #0d0816a8;
 }
-.player figcaption {display:flex;align-items:center;gap:.52rem;padding:.45rem .65rem;color:#ead0e6;font-size:.75rem}
-.player figcaption i {width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 7px var(--accent)}
-.player img,.player video {display:block;width:100%;aspect-ratio:16 / 9;max-height:51dvh;object-fit:contain;background:#100917}
-.play {position:absolute;right:.55rem;bottom:.55rem;display:grid;place-items:center;width:44px;height:44px;
-  background:#1c0f29e8;color:#fff4fb;border:1px solid #f4bedf8c;border-radius:50%;cursor:pointer}
+.display {
+  position:relative;display:grid;place-items:center;overflow:hidden;
+  min-height:0;aspect-ratio:16 / 9;max-height:46dvh;
+  border:1px solid #09070f;border-radius:clamp(3px,.55vw,7px);
+  background:#100917;
+}
+.display img,.display video {display:block;width:100%;height:100%;object-fit:contain}
+.power {
+  position:absolute;right:clamp(12px,1.85vw,25px);bottom:4px;
+  width:4px;height:4px;border-radius:50%;background:#ffc4f1;
+  box-shadow:0 0 7px 1px var(--accent);
+}
+.stand {position:relative;height:clamp(22px,5.1vh,55px);display:grid;justify-items:center}
+.stand::before {
+  content:"";width:17%;height:100%;
+  background:linear-gradient(90deg,#160f1b,#3a2b40 20%,#251c2d 61%,#130f17);
+  clip-path:polygon(16% 0,84% 0,100% 100%,0 100%);
+}
+.stand::after {
+  content:"";position:absolute;bottom:0;width:39%;height:clamp(4px,.8vh,8px);
+  border-radius:50% 50% 22% 22%/90% 90% 20% 20%;
+  border-top:1px solid #9d7d9c;
+  background:linear-gradient(#48364e,#1f1425);
+  box-shadow:0 5px 12px #0b0614a8;
+}
+.player figcaption {margin-top:.52rem;color:#ead0e6;text-align:center;font-size:clamp(.64rem,1.2vw,.77rem)}
+.play {
+  position:absolute;right:.38rem;bottom:.38rem;display:grid;place-items:center;width:44px;height:44px;
+  background:#1c0f29e8;color:#fff4fb;border:1px solid #f4bedf8c;border-radius:50%;cursor:pointer;
+}
 .play:hover {background:#602a64}
-.notice {padding:1.3rem;color:#e8cee3}
+.notice {padding:.7rem;color:#e8cee3;font-size:.86rem}
 .progress {min-height:46px;color:#efd2e9;font-size:.78rem}
 .count {font-variant-numeric:tabular-nums;white-space:nowrap}
 .count span {margin-left:.4rem;color:#e2b3d5}
@@ -79,16 +118,19 @@
 .rail button[aria-current] span {background:#ffd5f4;box-shadow:0 0 9px #f48cce9c}
 @media(max-width:740px) {
   .stage {padding:.65rem}
+  .stack {--layer-gap:9px}
   .card {grid-template-columns:1fr;grid-template-rows:auto auto;align-content:center;gap:.8rem;align-items:start}
   .copy h2 {font-size:clamp(1.6rem,5.8vw,2.65rem)}
   .copy p,.steps {font-size:.86rem}
-  .player img,.player video {max-height:28dvh}
+  .display {max-height:27dvh}
   .progress {display:grid;grid-template-columns:minmax(0,1fr) auto}
   .rail {grid-row:2;grid-column:1/-1}
   .rail button {height:28px}
 }
 @media(max-height:620px) {
+  .stack {--layer-gap:7px}
   .card {align-content:start;overflow:auto}
+  .stand {height:19px}
 }
 @media(max-height:450px) and (min-width:741px) {
   .stage {padding:.4rem}
@@ -96,7 +138,7 @@
   .copy h2 {font-size:1.85rem}
 }
 @media(prefers-reduced-motion:reduce) {
-  .card {visibility:hidden;transform:none;opacity:1}
+  .card {visibility:hidden;transform:none;opacity:1;inset:0}
   .card[data-current] {visibility:visible}
   .card[data-current] :is(.lesson,.copy){animation:none}
 }
