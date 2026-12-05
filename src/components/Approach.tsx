@@ -1,84 +1,60 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { projects } from "@/lib/projects";
+import { buildVisuals } from "@/lib/build-visuals";
 import RollingText from "./RollingText";
 import TypedSource, { sourceDuration } from "./TypedSource";
 import styles from "./Approach.module.css";
 
-const scenes = [
-  { title: "Landing page", file: "Hero.tsx", lines: [
-    "export default function Hero() {",
-    "  return (",
-    '    <section className="hero">',
-    '      <span className="light" />',
-    '      <div className="headline">',
-    '        <span>Make it</span>',
-    '        <em>memorable.</em>',
-    "      </div>",
-    "    </section>",
-    "  );",
-    "}",
-  ] },
-  { title: "Orbital motion", file: "orbit.css", lines: [
-    ".orbit {",
-    "  position: absolute;",
-    "  border: 1px solid #bb85e0;",
-    "  border-radius: 50%;",
-    "  animation: orbit 5s linear infinite;",
-    "}",
-    "",
-    "@keyframes orbit {",
-    "  to { rotate: 360deg; }",
-    "}",
-  ] },
-  { title: "Project gallery", file: "Gallery.tsx", lines: [
-    "export default function Gallery() {",
-    "  return (",
-    '    <div className="gallery">',
-    "      {projects.map(project => (",
-    "        <figure key={project.name}>",
-    '          <img src={project.image} alt="" />',
-    "          <figcaption>{project.name}</figcaption>",
-    "        </figure>",
-    "      ))}",
-    "    </div>",
-    "  );",
-    "}",
-  ] },
-] as const;
+const pace = 7;
+const hold = 5400;
 
-const pace = 8;
-const hold = 5000;
+function BuildOutput({ scene, moving }: { scene: typeof buildVisuals[number]; moving: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const time = useRef(.68);
 
-function BuildOutput({ scene }: { scene: number }) {
-  if (scene === 0) return (
-    <div className={styles.hero} aria-label="Landing page with an animated headline">
-      <span className={styles.light} aria-hidden="true" />
-      <div className={styles.headline}>
-        <span>Make it</span>
-        <em>memorable.</em>
-      </div>
-    </div>
-  );
-  if (scene === 1) return (
-    <div className={styles.orbitScene} role="img" aria-label="Three neon orbits rotating around a luminous core">
-      <span className={styles.axis}><i className={styles.orbit}/></span>
-      <span className={styles.axis}><i className={styles.orbit}/></span>
-      <span className={styles.axis}><i className={styles.orbit}/></span>
-      <span className={styles.core}/>
-    </div>
-  );
-  return (
-    <div className={styles.gallery}>
-      {projects.slice(0, 3).map(project => (
-        <figure key={project.name}>
-          <img src={project.image} alt="" width="600" height="375" loading="lazy"/>
-          <figcaption>{project.name}</figcaption>
-        </figure>
-      ))}
-    </div>
-  );
+  useEffect(() => {
+    const target = canvas.current;
+    const ctx = target?.getContext("2d");
+    if (!target || !ctx) return;
+    let frame = 0;
+    let previous = performance.now();
+
+    function paint() {
+      if (!target || !ctx) return;
+      const { width, height } = target;
+      const size = Math.min(width * .46, height * .47);
+      ctx.setTransform(size, 0, 0, size, width / 2, height / 2);
+      ctx.clearRect(-width / (2 * size), -height / (2 * size), width / size, height / size);
+      scene.draw(ctx, time.current);
+    }
+
+    function resize() {
+      if (!target) return;
+      const ratio = Math.min(devicePixelRatio, 1.75);
+      target.width = Math.max(1, Math.round(target.clientWidth * ratio));
+      target.height = Math.max(1, Math.round(target.clientHeight * ratio));
+      paint();
+    }
+
+    function animate(now: number) {
+      time.current += Math.min(56, now - previous) / 1000;
+      previous = now;
+      paint();
+      frame = requestAnimationFrame(animate);
+    }
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(target);
+    resize();
+    if (moving) frame = requestAnimationFrame(animate);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [scene, moving]);
+
+  return <canvas ref={canvas} role="img" aria-label={scene.title} className={styles.art}/>;
 }
 
 export default function Approach() {
@@ -89,7 +65,7 @@ export default function Approach() {
   const [motion, setMotion] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [typed, setTyped] = useState(false);
-  const scene = scenes[active];
+  const scene = buildVisuals[active];
 
   useEffect(() => {
     const element = section.current;
@@ -99,9 +75,10 @@ export default function Approach() {
     update();
     preference.addEventListener("change", update);
     const observer = new IntersectionObserver(([entry]) => {
-      setVisible(entry.isIntersecting);
-      if (entry.isIntersecting) setEntered(true);
-    }, { threshold: .24 });
+      const onScreen = entry.intersectionRatio >= .22;
+      setVisible(onScreen);
+      if (onScreen) setEntered(true);
+    }, { threshold: .22 });
     observer.observe(element);
     return () => {
       observer.disconnect();
@@ -119,15 +96,14 @@ export default function Approach() {
     if (!playing || !motion || !visible || !typed) return;
     const timer = window.setTimeout(() => {
       setTyped(false);
-      setActive(index => (index + 1) % scenes.length);
+      setActive(index => (index + 1) % buildVisuals.length);
     }, hold);
     return () => clearTimeout(timer);
   }, [playing, motion, visible, typed]);
 
   function navigate(direction: number) {
-    setPlaying(false);
     setTyped(false);
-    setActive(index => (index + direction + scenes.length) % scenes.length);
+    setActive(index => (index + direction + buildVisuals.length) % buildVisuals.length);
   }
 
   const phase = !entered ? "idle" : !motion || typed ? "ready" : "typing";
@@ -137,15 +113,17 @@ export default function Approach() {
       <div className="container-x">
         <header className={styles.intro}>
           <h2 id="approach-title"><RollingText>Inside the</RollingText> <em><RollingText>build.</RollingText></em></h2>
-          <p>Watch a few lines of code turn into a landing page, an animation, and a project gallery.</p>
+          <p>Watch the code draw each animation.</p>
         </header>
-        <div className={styles.showcase} aria-label="Code and rendered examples" data-phase={phase}>
+        <div className={styles.showcase} data-phase={phase}>
           <div className={styles.sourcePane}>
-            <div className={styles.file}><i aria-hidden="true"/><span>{scene.file}</span></div>
+            <div className={styles.file}><i aria-hidden="true"/>{scene.file}</div>
             <TypedSource key={scene.file} lines={scene.lines} phase={phase} pace={pace}/>
           </div>
-          <div className={styles.visualPane} data-visible={visible}>
-            {phase === "ready" && <div key={scene.title} className={styles.output} data-output={scene.title}><BuildOutput scene={active}/></div>}
+          <div className={styles.visualPane}>
+            {phase === "ready" && <div key={scene.title} className={styles.output} data-output={scene.title}>
+              <BuildOutput scene={scene} moving={visible && motion && playing}/>
+            </div>}
           </div>
         </div>
         <div className={styles.controls}>
