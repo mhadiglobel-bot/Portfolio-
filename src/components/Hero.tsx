@@ -74,9 +74,9 @@ export default function Hero() {
         <div className="signature-type">
           <p className="folio-label">Hello, I’m</p>
           <h1>
-            <RollingText animateOnLoad staggerMs={48}>Muhammad</RollingText>
+            <RollingText>Muhammad</RollingText>
             <br />
-            <em><RollingText animateOnLoad delayOffset={8} staggerMs={48}>Hadi.</RollingText></em>
+            <em><RollingText>Hadi.</RollingText></em>
           </h1>
           <RoleFlip />
           <p className="signature-bio">I’m a full-stack developer and UI/UX designer. I build thoughtful interfaces and the systems that make them work.</p>

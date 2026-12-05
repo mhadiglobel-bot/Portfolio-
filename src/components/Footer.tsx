@@ -2,15 +2,37 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import RollingText from "./RollingText";
+import TypedSource, { sourceDuration } from "./TypedSource";
 import styles from "./Footer.module.css";
 
-const command = 'showProfile("Muhammad Hadi")';
-const typeTime = 1120;
+const profile = {
+  name: "Muhammad Hadi",
+  role: "Full-Stack Developer & UI/UX Designer",
+  portrait: "/hadi-cutout.webp",
+};
+const lines = [
+  "const profile = {",
+  `  name: "${profile.name}",`,
+  '  role: "Full-Stack Developer & " +',
+  '    "UI/UX Designer",',
+  `  portrait: "${profile.portrait}",`,
+  "};",
+  "",
+  "function run() {",
+  "  setScreen(\"profile\");",
+  "  setRole(profile.role);",
+  "}",
+];
+const pace = 11;
 
 export default function Footer() {
   const footer = useRef<HTMLElement>(null);
-  const [phase, setPhase] = useState<"idle" | "typing" | "aiming" | "shown">("idle");
-  const [replay, setReplay] = useState(0);
+  const title = useRef<HTMLHeadingElement>(null);
+  const runButton = useRef<HTMLButtonElement>(null);
+  const moveFocus = useRef(false);
+  const [phase, setPhase] = useState<"idle" | "typing" | "ready">("idle");
+  const [screen, setScreen] = useState<"code" | "profile">("code");
+  const [role, setRole] = useState("");
 
   useEffect(() => {
     const element = footer.current;
@@ -18,55 +40,54 @@ export default function Footer() {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setPhase(current => current === "idle" ? (reduced ? "shown" : "typing") : current);
-    }, { threshold: .24 });
+      setPhase(matchMedia("(prefers-reduced-motion: reduce)").matches ? "ready" : "typing");
+    }, { threshold: .22 });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    if (phase === "idle" || phase === "shown") return;
-    const timer = window.setTimeout(() => setPhase(phase === "typing" ? "aiming" : "shown"), phase === "typing" ? typeTime + 80 : 520);
+    if (phase !== "typing") return;
+    const timer = window.setTimeout(() => setPhase("ready"), sourceDuration(lines, pace));
     return () => clearTimeout(timer);
-  }, [phase, replay]);
+  }, [phase]);
+
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    (screen === "profile" ? title.current : runButton.current)?.focus({ preventScroll: true });
+  }, [screen]);
 
   function run() {
-    if (phase !== "shown") {
-      setPhase("shown");
-    } else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setReplay(value => value + 1);
-      setPhase("typing");
-    }
+    moveFocus.current = true;
+    setScreen("profile");
+    setRole(profile.role);
   }
 
   return (
-    <footer ref={footer} className={styles.footer} data-phase={phase}>
-      <div className={`container-x ${styles.inner}`}>
-        <div className={styles.term}>
-          <div className={styles.editor}>
-            <span className={styles.file}><i aria-hidden="true"/> profile.ts</span>
-            <div className={styles.prompt}>
-              <span aria-hidden="true">❯</span>
-              <code key={replay} style={{ "--chars": command.length, "--type": typeTime + "ms" } as CSSProperties}>{command}</code>
-              <i className={styles.caret} aria-hidden="true"/>
-            </div>
-            <div className={styles.action}>
-              <button type="button" onClick={run} aria-label={phase === "shown" ? "Replay profile command" : "Run profile command"}>
-                <span aria-hidden="true">{phase === "shown" ? "↻" : "▷"}</span> {phase === "shown" ? "Replay" : "Run"}
-              </button>
-              <span className={styles.pointer} aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M4 2v18l4.7-4.4 3.3 6.4 3.4-1.8-3.5-6.1H19z" fill="#ffa0e1" stroke="#fff1fa" strokeWidth="1.15" strokeLinejoin="round"/></svg>
-              </span>
-            </div>
+    <footer ref={footer} className={styles.footer} aria-label="Muhammad Hadi, closing credits" data-screen={screen}>
+      <div className={`container-x ${styles.stage}`}>
+        <div className={styles.codeScreen} aria-hidden={screen !== "code"} inert={screen !== "code"}>
+          <div className={styles.codeBar}>
+            <span><i aria-hidden="true"/> profile.ts</span>
+            <button ref={runButton} className={styles.run} type="button" disabled={phase !== "ready"} onClick={run}>
+              <span aria-hidden="true">▷</span> Run
+            </button>
           </div>
-          <div className={styles.profile}>
-            <div>
-              <div className={styles.label}>Full-stack developer &amp; UI/UX designer</div>
-              <h2><RollingText>Muhammad Hadi</RollingText></h2>
-            </div>
-            <img src="/hadi-cutout.webp" alt="Muhammad Hadi" width="1199" height="1312" loading="lazy"/>
+          <TypedSource lines={lines} phase={phase} pace={pace}/>
+        </div>
+        <div className={styles.profileScreen} aria-hidden={screen !== "profile"} inert={screen !== "profile"}>
+          <div className={styles.identity}>
+            <h2 ref={title} className={styles.name} tabIndex={-1} aria-label={profile.name}>
+              <RollingText>MUHAMMAD</RollingText>
+              <RollingText>HADI</RollingText>
+            </h2>
+            {role && <p className={styles.role} style={{ "--role-letters": role.length } as CSSProperties}>{role}</p>}
           </div>
+          <img src={profile.portrait} alt={profile.name} width="1199" height="1312" loading="lazy"/>
+          <button type="button" className={styles.back} onClick={() => { moveFocus.current = true; setScreen("code"); }}>
+            <span aria-hidden="true">←</span> Back to code
+          </button>
         </div>
       </div>
     </footer>

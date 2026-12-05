@@ -45,9 +45,8 @@ export default function SmoothScroll() {
       lenis.stop();
     }
 
-    const headingMotion = installHeadingMotion();
+    const removeHeadingMotion = installHeadingMotion();
     const handleIntroDone = () => {
-      headingMotion.refresh();
       lenis.start();
       requestAnimationFrame(() => ScrollTrigger.refresh());
     };
@@ -152,7 +151,7 @@ export default function SmoothScroll() {
 
     return () => {
       removeNavigation();
-      headingMotion.destroy();
+      removeHeadingMotion();
       window.removeEventListener("portfolio:intro-done", handleIntroDone);
       ctx.revert();
       lenis.off("scroll", onScroll);
