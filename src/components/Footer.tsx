@@ -1,95 +1,144 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import RollingText from "./RollingText";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { createNameFall } from "@/lib/name-particles";
 import TypedSource, { sourceDuration } from "./TypedSource";
 import styles from "./Footer.module.css";
 
-const profile = {
-  name: "Muhammad Hadi",
-  role: "Full-Stack Developer & UI/UX Designer",
-  portrait: "/hadi-cutout.webp",
-};
+const name = "MUHAMMAD HADI";
+const role = "Full-Stack Developer & UI/UX Designer";
 const lines = [
-  "const profile = {",
-  `  name: "${profile.name}",`,
+  "const identity = {",
+  '  name: "Muhammad Hadi",',
+  '  portrait: "/hadi-cutout.webp",',
   '  role: "Full-Stack Developer & " +',
   '    "UI/UX Designer",',
-  `  portrait: "${profile.portrait}",`,
   "};",
   "",
-  "function run() {",
-  "  setScreen(\"profile\");",
-  "  setRole(profile.role);",
+  "async function rollCredits() {",
+  "  await loadPortrait(identity.portrait);",
+  "  await reveal(identity);",
+  '  await disperse(identity.name, "dust");',
   "}",
+  "",
+  "rollCredits();",
 ];
-const pace = 11;
+const pace = 9;
+const duration = { idle: 0, typing: sourceDuration(lines, pace) + 150, execute: 860, loading: 930, reveal: 4450, depart: 780, fall: 1770 };
+type Phase = keyof typeof duration;
+const next: Record<Phase, Phase> = { idle: "typing", typing: "execute", execute: "loading", loading: "reveal", reveal: "depart", depart: "fall", fall: "typing" };
 
 export default function Footer() {
-  const footer = useRef<HTMLElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
-  const runButton = useRef<HTMLButtonElement>(null);
-  const moveFocus = useRef(false);
-  const [phase, setPhase] = useState<"idle" | "typing" | "ready">("idle");
-  const [screen, setScreen] = useState<"code" | "profile">("code");
-  const [role, setRole] = useState("");
+  const root = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const wordmark = useRef<HTMLSpanElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const elapsed = useRef(0);
+  const drawFall = useRef<ReturnType<typeof createNameFall>>(undefined);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [inView, setInView] = useState(false);
+  const [enabled, setEnabled] = useState(false);
+  const [pageActive, setPageActive] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const running = inView && enabled && pageActive && !paused;
 
-  useEffect(() => {
-    const element = footer.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      setPhase(matchMedia("(prefers-reduced-motion: reduce)").matches ? "ready" : "typing");
-    }, { threshold: .22 });
-    observer.observe(element);
-    return () => observer.disconnect();
+  useLayoutEffect(() => {
+    const area = heading.current;
+    const text = wordmark.current;
+    if (!area || !text) return;
+    const fit = () => {
+      area.style.setProperty("--scale-x", String(area.clientWidth / Math.max(1, text.offsetWidth)));
+      area.style.setProperty("--scale-y", String(area.clientHeight / Math.max(1, text.offsetHeight)));
+    };
+    fit();
+    const resize = new ResizeObserver(fit);
+    resize.observe(area);
+    resize.observe(text);
+    return () => resize.disconnect();
   }, []);
 
   useEffect(() => {
-    if (phase !== "typing") return;
-    const timer = window.setTimeout(() => setPhase("ready"), sourceDuration(lines, pace));
-    return () => clearTimeout(timer);
+    const section = root.current;
+    if (!section) return;
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    const update = () => {
+      setEnabled(motion.matches);
+      if (!motion.matches) {
+        elapsed.current = 0;
+        setPhase("idle");
+      }
+    };
+    const visibility = () => setPageActive(!document.hidden);
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= .25), { threshold: .25 });
+    update();
+    visibility();
+    observer.observe(section);
+    motion.addEventListener("change", update);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", update);
+      document.removeEventListener("visibilitychange", visibility);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (phase !== "fall" || !canvas.current || !wordmark.current) return;
+    drawFall.current = createNameFall(canvas.current, [...wordmark.current.querySelectorAll<HTMLElement>("span")]);
+    return () => { drawFall.current = undefined; };
   }, [phase]);
 
   useEffect(() => {
-    if (!moveFocus.current) return;
-    moveFocus.current = false;
-    (screen === "profile" ? title.current : runButton.current)?.focus({ preventScroll: true });
-  }, [screen]);
+    if (!running) return;
+    if (phase === "idle") {
+      setPhase(next.idle);
+      return;
+    }
 
-  function run() {
-    moveFocus.current = true;
-    setScreen("profile");
-    setRole(profile.role);
-  }
+    let frame = 0;
+    let previous = performance.now();
+    function draw(now: number) {
+      elapsed.current += Math.max(0, now - previous);
+      previous = now;
+      if (phase === "fall") drawFall.current?.(elapsed.current);
+      if (elapsed.current < duration[phase]) frame = requestAnimationFrame(draw);
+      else {
+        elapsed.current = 0;
+        setPhase(next[phase]);
+      }
+    }
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [phase, running]);
 
+  const terminal = phase === "idle" || phase === "typing" || phase === "execute";
+  const profile = phase === "reveal" || phase === "depart" || phase === "fall";
   return (
-    <footer ref={footer} className={styles.footer} aria-label="Muhammad Hadi, closing credits" data-screen={screen}>
-      <div className={`container-x ${styles.stage}`}>
-        <div className={styles.codeScreen} aria-hidden={screen !== "code"} inert={screen !== "code"}>
-          <div className={styles.codeBar}>
-            <span><i aria-hidden="true"/> profile.ts</span>
-            <button ref={runButton} className={styles.run} type="button" disabled={phase !== "ready"} onClick={run}>
-              <span aria-hidden="true">▷</span> Run
-            </button>
-          </div>
-          <TypedSource lines={lines} phase={phase} pace={pace}/>
-        </div>
-        <div className={styles.profileScreen} aria-hidden={screen !== "profile"} inert={screen !== "profile"}>
-          <div className={styles.identity}>
-            <h2 ref={title} className={styles.name} tabIndex={-1} aria-label={profile.name}>
-              <RollingText>MUHAMMAD</RollingText>
-              <RollingText>HADI</RollingText>
-            </h2>
-            {role && <p className={styles.role} style={{ "--role-letters": role.length } as CSSProperties}>{role}</p>}
-          </div>
-          <img src={profile.portrait} alt={profile.name} width="1199" height="1312" loading="lazy"/>
-          <button type="button" className={styles.back} onClick={() => { moveFocus.current = true; setScreen("code"); }}>
-            <span aria-hidden="true">←</span> Back to code
-          </button>
-        </div>
+    <footer ref={root} id="finale" className={styles.footer} aria-label="Muhammad Hadi, closing credits"
+      data-phase={enabled ? phase : "still"} data-running={running}>
+      <div className={styles.terminal} aria-hidden="true" data-visible={terminal && enabled}>
+        <div className={styles.file}><i/>profile.ts</div>
+        <TypedSource lines={lines} phase={phase === "idle" ? "idle" : phase === "typing" ? "typing" : "ready"} pace={pace}/>
+        <span className={styles.command}>
+          <span>❯</span> Run
+          <svg className={styles.pointer} viewBox="0 0 24 24"><path d="M4 2v18l4.7-4.4 3.3 6.4 3.4-1.8-3.5-6.1H19z" fill="#ffc1e8" stroke="#fff1fa" strokeWidth="1.15" strokeLinejoin="round"/></svg>
+        </span>
       </div>
+      <div className={styles.loading} aria-hidden="true">
+        <span>Loading profile</span><i/>
+      </div>
+      <div className={styles.profile} aria-hidden={enabled && !profile}>
+        <h2 ref={heading} className={styles.name} aria-label="Muhammad Hadi">
+          <span ref={wordmark} className={styles.wordmark} aria-hidden="true">
+            {Array.from(name, (letter, index) => <span key={index} style={{ "--index": index } as CSSProperties}>{letter}</span>)}
+          </span>
+        </h2>
+        <p className={styles.role} style={{ "--length": role.length } as CSSProperties}>{role}</p>
+        <img src="/hadi-cutout.webp" alt="Muhammad Hadi" width="1199" height="1312" loading="lazy"/>
+      </div>
+      <canvas ref={canvas} className={styles.dust} aria-hidden="true"/>
+      {enabled && <button type="button" className={styles.control} aria-label={paused ? "Resume footer animation" : "Pause footer animation"}
+        onClick={() => setPaused(value => !value)}>{paused ? "▷" : "Ⅱ"}</button>}
     </footer>
   );
 }
