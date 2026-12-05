@@ -6,33 +6,28 @@ import TypedSource, { sourceDuration } from "./TypedSource";
 import styles from "./Footer.module.css";
 
 const name = "MUHAMMAD HADI";
-const role = "Full-Stack Developer & UI/UX Designer";
 const lines = [
-  "const identity = {",
-  '  name: "Muhammad Hadi",',
-  '  portrait: "/hadi-cutout.webp",',
-  '  role: "Full-Stack Developer & " +',
-  '    "UI/UX Designer",',
-  "};",
+  String.raw`C:\portfolio> type credits.mjs`,
   "",
-  "async function rollCredits() {",
-  "  await loadPortrait(identity.portrait);",
-  "  await reveal(identity);",
-  '  await disperse(identity.name, "dust");',
-  "}",
+  'import { reveal, disperse } from "./motion.mjs";',
   "",
-  "rollCredits();",
+  'const name = "Muhammad Hadi";',
+  'await reveal(name, { mode: "type" });',
+  'await disperse(name, { direction: "down" });',
+  "",
+  String.raw`C:\portfolio> node credits.mjs`,
 ];
-const pace = 9;
-const duration = { idle: 0, typing: sourceDuration(lines, pace) + 150, execute: 860, loading: 930, reveal: 4450, depart: 780, fall: 1770 };
+const pace = 11;
+const duration = { idle: 0, typing: sourceDuration(lines, pace) + 200, execute: 1190, loading: 780, reveal: 4160, fall: 1770 };
 type Phase = keyof typeof duration;
-const next: Record<Phase, Phase> = { idle: "typing", typing: "execute", execute: "loading", loading: "reveal", reveal: "depart", depart: "fall", fall: "typing" };
+const next: Record<Phase, Phase> = { idle: "typing", typing: "execute", execute: "loading", loading: "reveal", reveal: "fall", fall: "typing" };
 
 export default function Footer() {
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const wordmark = useRef<HTMLSpanElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const runButton = useRef<HTMLButtonElement>(null);
   const elapsed = useRef(0);
   const drawFall = useRef<ReturnType<typeof createNameFall>>(undefined);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -104,7 +99,8 @@ export default function Footer() {
       if (elapsed.current < duration[phase]) frame = requestAnimationFrame(draw);
       else {
         elapsed.current = 0;
-        setPhase(next[phase]);
+        if (phase === "execute" && runButton.current) runButton.current.click();
+        else setPhase(next[phase]);
       }
     }
     frame = requestAnimationFrame(draw);
@@ -112,17 +108,22 @@ export default function Footer() {
   }, [phase, running]);
 
   const terminal = phase === "idle" || phase === "typing" || phase === "execute";
-  const profile = phase === "reveal" || phase === "depart" || phase === "fall";
+  const profile = phase === "reveal" || phase === "fall";
   return (
     <footer ref={root} id="finale" className={styles.footer} aria-label="Muhammad Hadi, closing credits"
       data-phase={enabled ? phase : "still"} data-running={running}>
-      <div className={styles.terminal} aria-hidden="true" data-visible={terminal && enabled}>
-        <div className={styles.file}><i/>profile.ts</div>
-        <TypedSource lines={lines} phase={phase === "idle" ? "idle" : phase === "typing" ? "typing" : "ready"} pace={pace}/>
-        <span className={styles.command}>
-          <span>❯</span> Run
-          <svg className={styles.pointer} viewBox="0 0 24 24"><path d="M4 2v18l4.7-4.4 3.3 6.4 3.4-1.8-3.5-6.1H19z" fill="#ffc1e8" stroke="#fff1fa" strokeWidth="1.15" strokeLinejoin="round"/></svg>
-        </span>
+      <div className={styles.terminal} inert={!terminal || !enabled} data-visible={terminal && enabled}>
+        <div className={styles.file}><i aria-hidden="true"/> Command Prompt</div>
+        <div className={styles.prompt}>
+          <TypedSource lines={lines} phase={phase === "idle" ? "idle" : phase === "typing" ? "typing" : "ready"} pace={pace}/>
+          <div className={styles.actions}>
+            <button ref={runButton} className={styles.run} type="button" disabled={phase !== "execute"}
+              onClick={() => { elapsed.current = 0; setPhase("loading"); }}>
+              <span aria-hidden="true">▷</span> Run
+            </button>
+            <svg aria-hidden="true" className={styles.pointer} viewBox="0 0 24 24"><path d="M4 2v18l4.7-4.4 3.3 6.4 3.4-1.8-3.5-6.1H19z" fill="#ffc1e8" stroke="#fff1fa" strokeWidth="1.15" strokeLinejoin="round"/></svg>
+          </div>
+        </div>
       </div>
       <div className={styles.loading} aria-hidden="true">
         <span>Loading profile</span><i/>
@@ -133,8 +134,6 @@ export default function Footer() {
             {Array.from(name, (letter, index) => <span key={index} style={{ "--index": index } as CSSProperties}>{letter}</span>)}
           </span>
         </h2>
-        <p className={styles.role} style={{ "--length": role.length } as CSSProperties}>{role}</p>
-        <img src="/hadi-cutout.webp" alt="Muhammad Hadi" width="1199" height="1312" loading="lazy"/>
       </div>
       <canvas ref={canvas} className={styles.dust} aria-hidden="true"/>
       {enabled && <button type="button" className={styles.control} aria-label={paused ? "Resume footer animation" : "Pause footer animation"}

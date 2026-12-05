@@ -28,7 +28,7 @@ function drawIncoming(ctx: CanvasRenderingContext2D, points: Particle[], progres
 
 export function installSkillsTimeline(
   root: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement, list: HTMLOListElement,
-  hold: number,
+  hold: number, onSelect: (index: number | null) => void,
 ) {
   const panels = [...list.children] as HTMLElement[];
   const last = panels.length - 1;
@@ -54,6 +54,7 @@ export function installSkillsTimeline(
 
   function settled(index: number) {
     active = index;
+    if (root.dataset.presentation) onSelect(index);
     stage.style.setProperty("--timeline-progress", String(index / last));
     for (const [step, panel] of panels.entries()) {
       panel.dataset.show = String(step === index);
@@ -188,6 +189,7 @@ export function installSkillsTimeline(
     if (!ctx || !media.matches) {
       clear();
       delete root.dataset.presentation;
+      onSelect(null);
       return;
     }
     if (target !== null) settled(target);
@@ -218,6 +220,22 @@ export function installSkillsTimeline(
   window.addEventListener("touchmove", touchMove, { passive: false, capture: true });
 
   return {
+    jump(index: number) {
+      const panel = panels[index];
+      if (!panel) return;
+      if (!root.dataset.presentation) {
+        panel.scrollIntoView({ block: "center", behavior: "instant" });
+        panel.tabIndex = -1;
+        panel.focus({ preventScroll: true });
+        onSelect(index);
+        return;
+      }
+      if (target !== null) {
+        settled(target);
+        clear();
+      }
+      goTo(index);
+    },
     destroy() {
       destroyed = true;
       clear();
