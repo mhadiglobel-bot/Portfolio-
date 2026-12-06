@@ -6,6 +6,8 @@ import RollingText from "./RollingText";
 import Image from "next/image";
 import styles from "./HeroPreview.module.css";
 
+const reel = "/muhammad-hadi-portfolio-edit";
+
 export default function Hero() {
   const scene = useRef<HTMLElement>(null);
   const preview = useRef<HTMLDialogElement>(null);
@@ -112,15 +114,42 @@ export default function Hero() {
           </div>
         </div>
       </div>
-      <dialog ref={preview} className={styles.dialog} aria-labelledby="explore-me-title" onClose={resetReel}>
+      <dialog ref={preview} className={styles.dialog} aria-labelledby="explore-me-title"
+        onClose={resetReel} onCancel={resetReel}>
         <header className={styles.playerHeader}>
-          <h2 id="explore-me-title"><RollingText>Explore Me</RollingText></h2>
+          <div className={styles.windowTitle}>
+            <span className={styles.windowIcon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3.5" y="4.5" width="17" height="12" rx="2"/>
+                <path d="M12 16.5v3M8.5 19.5h7"/>
+              </svg>
+            </span>
+            <h2 id="explore-me-title">Explore Me</h2>
+          </div>
           <button autoFocus type="button" className={styles.close} aria-label="Close portfolio video"
-            onClick={() => preview.current?.close()}>×</button>
+            onClick={() => { resetReel(); preview.current?.close(); }}>
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+              <path d="m5 5 10 10M15 5 5 15"/>
+            </svg>
+          </button>
         </header>
-        <video ref={video} className={styles.video} controls playsInline preload="none"
-          aria-label="Portfolio montage set to MONTAGEM CASTELO (Slowed)" poster="/aura-reel.webp?v=4"
-          src="/aura-reel.mp4?v=4"/>
+        <div className={styles.workspace}>
+          <section className={styles.mediaPanel} aria-label="Playing video">
+            <Image className={styles.previewImage} unoptimized src={reel + ".webp"} width={160} height={90} alt="" />
+            <div className={styles.mediaInfo}>
+              <p>Portfolio Edit</p>
+              <span>Muhammad Hadi</span>
+            </div>
+            <p className={styles.mediaMeta}>
+              <span>1080p</span>
+              <time dateTime="PT1M">1:00</time>
+            </p>
+          </section>
+          <div className={styles.screen}>
+            <video ref={video} className={styles.video} controls playsInline preload="none"
+              aria-label="Muhammad Hadi portfolio edit" poster={reel + ".webp"} src={reel + ".mp4"}/>
+          </div>
+        </div>
       </dialog>
     </section>
   );

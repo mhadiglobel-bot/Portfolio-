@@ -36,24 +36,128 @@
 .play {display:grid;place-items:center;width:2.2rem;aspect-ratio:1;margin-inline-start:.35rem;border:1px solid #edb3df5e;border-radius:50%;color:#ffd5ef;transition:background .3s,transform .3s}
 .trigger:is(:hover,:focus-visible) .play {background:#b4519b78;transform:scale(1.08)}
 .dialog {
-  position:fixed;inset:0;
-  width:min(calc(100% - 1.4rem),60rem,calc((100dvh - 5rem) * 1.7778));
+  position:fixed;
+  inset:0;
+  width:min(calc(100% - 1.4rem),84rem);
   max-height:calc(100dvh - 1.4rem);
-  margin:auto;padding:0;overflow:auto;
-  color:#fff0fa;border:1px solid #e399d084;border-radius:1rem;
-  background:#130d1a;box-shadow:0 24px 100px #08040de0;
+  margin:auto;
+  padding:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  color:#fff0fa;
+  border:1px solid #b479bf99;
+  border-radius:1rem;
+  background:#110d17;
+  box-shadow:0 28px 100px #07040bf0,inset 0 1px #fff2f626;
 }
-.dialog::backdrop {background:#0b0713e6;backdrop-filter:blur(12px)}
+.dialog::backdrop {background:#0a0610e6;backdrop-filter:blur(14px)}
 .dialog[open] {animation:open .38s cubic-bezier(.17,.82,.23,1) both}
-.playerHeader {display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.22rem .45rem .22rem .9rem}
-.playerHeader h2 {margin:0;font:600 clamp(.95rem,2.6vw,1.35rem)/1.1 var(--font-space),sans-serif}
-.close {
-  flex:none;width:44px;height:44px;display:grid;place-items:center;
-  border:0;border-radius:50%;background:transparent;color:#fff1fb;
-  font-size:1.5rem;cursor:pointer;
+.playerHeader {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.6rem;
+  min-height:3.3rem;
+  padding:.22rem .4rem .22rem .85rem;
+  border-bottom:1px solid #b786c439;
+  background:linear-gradient(108deg,#2e1b33,#201629 67%,#211729);
 }
-.close:is(:hover,:focus-visible) {background:#784b7d4f}
-.video {display:block;width:100%;aspect-ratio:16/9;background:#0e0a11}
+.windowTitle {display:flex;align-items:center;min-width:0;gap:.63rem}
+.windowIcon {
+  display:grid;
+  flex:none;
+  place-items:center;
+  width:2rem;
+  height:2rem;
+  border:1px solid #e8a7d752;
+  border-radius:.52rem;
+  background:#e19bdb17;
+  color:#fac0ef;
+}
+.playerHeader h2 {margin:0;font:600 clamp(.95rem,2.6vw,1.14rem)/1.15 var(--font-space),sans-serif}
+.close {
+  display:grid;
+  flex:none;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border:0;
+  border-radius:.58rem;
+  background:transparent;
+  color:#f5d7f0;
+  cursor:pointer;
+  transition:background .24s,color .24s;
+}
+.close:is(:hover,:focus-visible) {background:#86528550;color:#fff}
+.workspace {
+  display:grid;
+  grid-template-columns:clamp(10rem,18vw,14rem) minmax(0,1fr);
+  background:#140f1c;
+}
+.mediaPanel {
+  align-self:stretch;
+  display:flex;
+  flex-direction:column;
+  gap:1rem;
+  min-width:0;
+  padding:1.05rem;
+  border-inline-end:1px solid #c78ed633;
+  background:linear-gradient(154deg,#211329,#15101d 66%);
+}
+.previewImage {
+  width:100%;
+  height:auto;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border:1px solid #d393d04d;
+  border-radius:.56rem;
+}
+.mediaInfo {min-width:0}
+.mediaInfo p {margin:0;color:#fff1fc;font:600 1rem/1.28 var(--font-space),sans-serif}
+.mediaInfo span {color:#d9b6d4;font-size:.79rem}
+.mediaMeta {
+  display:flex;
+  flex-wrap:wrap;
+  gap:.4rem .72rem;
+  margin:0;
+  color:#e8c2e2;
+  font:500 .68rem/1.35 ui-monospace,monospace;
+}
+.mediaMeta span {color:#eeafe7}
+.screen {
+  display:grid;
+  min-width:0;
+  place-items:center;
+  padding:clamp(.55rem,1.2vw,1rem);
+  background:radial-gradient(ellipse at 50% 0%,#31203d 0%,#16111f 66%);
+}
+.video {
+  display:block;
+  width:min(100%,calc((100dvh - 6.5rem) * 1.7778));
+  height:auto;
+  aspect-ratio:16/9;
+  border:1px solid #bc8ac24d;
+  border-radius:.55rem;
+  background:#0b080e;
+  box-shadow:0 .8rem 2rem #04030790;
+}
+@media(max-width:740px) {
+  .workspace {grid-template-columns:minmax(0,1fr)}
+  .screen {grid-row:1}
+  .video {width:min(100%,calc((100dvh - 10rem) * 1.7778))}
+  .mediaPanel {
+    display:grid;
+    grid-template-columns:3.35rem minmax(0,1fr) auto;
+    align-items:center;
+    gap:.64rem;
+    padding:.65rem .75rem;
+    border-inline-end:0;
+    border-top:1px solid #c78ed633;
+  }
+  .mediaInfo p {font-size:.88rem}
+  .mediaInfo span {font-size:.7rem}
+  .mediaMeta {flex-direction:column;gap:.1rem;text-align:right}
+}
 @keyframes open {from{opacity:0;transform:translateY(12px) scale(.98)}}
 @media(prefers-reduced-motion:reduce) {.dialog[open] {animation:none}}
 @media(max-width:700px) and (max-height:680px) {
