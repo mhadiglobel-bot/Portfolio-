@@ -90,14 +90,15 @@ export default function Hero() {
           </h1>
           <RoleFlip />
           <p className={styles.bio}>
-            <code><span>const</span> role = <strong>&quot;Full-stack dev · UI/UX&quot;</strong>;<br/>
-              <span>return</span> build(design, data, motion);</code>
+            I’m a <strong>full-stack developer and UI/UX designer</strong>.
+            I design responsive interfaces and build the APIs and databases behind them,
+            taking ideas from first sketch to launch.
           </p>
           <button type="button" className={styles.trigger} aria-haspopup="dialog" onClick={playReel}>
             <span className={styles.thumb} aria-hidden="true">
-              <Image src="/hadi-cutout.webp" width={52} height={52} alt="" />
+              <Image unoptimized src="/mh-emblem-vector.svg" width={48} height={48} alt="" />
             </span>
-            <span className={styles.label}><strong>Aura Reel</strong><small>Portfolio edit · 0:14</small></span>
+            <span className={styles.label}><strong>Explore Me</strong><small>Play the portfolio edit</small></span>
             <span className={styles.play} aria-hidden="true">
               <svg viewBox="0 0 20 20" width="19" height="19"><path d="M7 4.5 15 10l-8 5.5Z" fill="currentColor"/></svg>
             </span>
@@ -111,15 +112,15 @@ export default function Hero() {
           </div>
         </div>
       </div>
-      <dialog ref={preview} className={styles.dialog} aria-labelledby="aura-reel-title" onClose={resetReel}>
+      <dialog ref={preview} className={styles.dialog} aria-labelledby="explore-me-title" onClose={resetReel}>
         <header className={styles.playerHeader}>
-          <h2 id="aura-reel-title"><RollingText>Aura Reel</RollingText></h2>
-          <button autoFocus type="button" className={styles.close} aria-label="Close Aura Reel"
+          <h2 id="explore-me-title"><RollingText>Explore Me</RollingText></h2>
+          <button autoFocus type="button" className={styles.close} aria-label="Close portfolio video"
             onClick={() => preview.current?.close()}>×</button>
         </header>
         <video ref={video} className={styles.video} controls playsInline preload="none"
-          aria-label="Portfolio montage set to MONTAGEM CASTELO (Slowed)" poster="/aura-reel.webp"
-          src="/aura-reel.mp4"/>
+          aria-label="Portfolio montage set to MONTAGEM CASTELO (Slowed)" poster="/aura-reel.webp?v=2"
+          src="/aura-reel.mp4?v=2"/>
       </dialog>
     </section>
   );
