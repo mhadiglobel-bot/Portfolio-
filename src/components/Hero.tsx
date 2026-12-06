@@ -119,8 +119,8 @@ export default function Hero() {
             onClick={() => preview.current?.close()}>×</button>
         </header>
         <video ref={video} className={styles.video} controls playsInline preload="none"
-          aria-label="Portfolio montage set to MONTAGEM CASTELO (Slowed)" poster="/aura-reel.webp?v=3"
-          src="/aura-reel.mp4?v=3"/>
+          aria-label="Portfolio montage set to MONTAGEM CASTELO (Slowed)" poster="/aura-reel.webp?v=4"
+          src="/aura-reel.mp4?v=4"/>
       </dialog>
     </section>
   );
