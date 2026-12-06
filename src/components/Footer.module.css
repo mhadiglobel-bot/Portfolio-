@@ -1,6 +1,6 @@
 .footer {
   position:relative;isolation:isolate;overflow:clip;display:grid;align-items:center;
-  width:100%;min-height:clamp(15rem,21vw,18.5rem);
+  width:100%;min-height:clamp(24rem,26vw,34rem);
 }
 .footer::before {
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
@@ -10,7 +10,7 @@
 }
 .terminal {
   position:relative;z-index:1;width:min(92%,67rem);margin-inline:auto;
-  justify-self:center;padding-block:1.35rem 1.5rem;
+  justify-self:center;padding-block:clamp(2rem,5vw,4rem);
   opacity:0;visibility:hidden;transition:opacity .27s,visibility .27s;
 }
 .terminal[data-visible=true] {visibility:visible;opacity:1;transition:opacity .65s ease,visibility 0s}
@@ -50,7 +50,8 @@
 .profile {position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden}
 .footer:is([data-phase=reveal],[data-phase=fall],[data-phase=still]) .profile {visibility:visible;opacity:1}
 .name {
-  position:absolute;left:50%;top:48%;width:min(92%,60rem);height:clamp(2.2rem,10.7vw,7.8rem);translate:-50% -50%;
+  position:absolute;inset-inline:clamp(.85rem,2.3vw,3rem);top:48%;
+  height:clamp(2.65rem,13.2vw,18rem);translate:0 -50%;
   margin:0;white-space:nowrap;color:#f1a9e4;
 }
 .wordmark {
@@ -86,8 +87,8 @@
 @keyframes glyph {from{opacity:0;translate:0 .035em}to{opacity:1;translate:0}}
 @keyframes leave {from{opacity:1}to{opacity:0}}
 @media(max-width:700px){
-  .footer {min-height:14rem}
-  .terminal {padding-block:1.05rem 1.1rem}
+  .footer {min-height:19rem}
+  .terminal {padding-block:2.35rem}
   .terminal pre {--type-size:clamp(.65rem,2.52vw,.93rem)}
   .terminal .prompt {gap:.5rem;grid-template-columns:minmax(0,max-content) auto}
   .run {min-width:54px;padding-inline:.35rem;font-size:.73rem}

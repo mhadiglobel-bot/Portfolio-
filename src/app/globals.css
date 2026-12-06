@@ -1220,6 +1220,10 @@ html[data-intro="active"] .liquid-field {
   .portrait-scene {align-items:end;padding-block:48svh 3rem;}
   .portrait-copy>p:not(.folio-label){max-width:40ch;}
 }
+@media(max-width:700px) and (max-height:680px){
+  .signature-stage {gap:.55rem;padding-block:4.7rem 1.2rem;}
+  .emblem-plate {width:min(28vw,14svh);}
+}
 @media(prefers-reduced-motion:reduce){.signature{height:auto}.signature-stage{position:relative}.emblem-plate,.emblem-plate-core{transform:none!important;opacity:1!important;transition:none!important}.signature-type{opacity:1}}
 
 .intro-screen:not([data-fitted]) .intro-axis { visibility:hidden; }
