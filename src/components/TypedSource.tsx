@@ -7,12 +7,13 @@ export function sourceDuration(lines: readonly string[], pace: number) {
   return lines.reduce((total, line) => total + lineTime(line, pace), 0);
 }
 
-export default function TypedSource({ lines, phase, pace }: {
+export default function TypedSource({ lines, phase, pace, delay = 0 }: {
   lines: readonly string[];
   phase: "idle" | "typing" | "ready";
   pace: number;
+  delay?: number;
 }) {
-  let elapsed = 0;
+  let elapsed = delay;
   return (
     <pre className={styles.source} data-phase={phase}><code>
       {lines.map((line, index) => {

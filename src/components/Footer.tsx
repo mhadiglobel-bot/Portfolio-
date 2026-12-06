@@ -6,19 +6,30 @@ import TypedSource, { sourceDuration } from "./TypedSource";
 import styles from "./Footer.module.css";
 
 const name = "MUHAMMAD HADI";
-const lines = [
+const setup = [
   String.raw`C:\portfolio> type credits.mjs`,
   'import { stage } from "./motion.mjs";',
-  'const credits = stage("#finale");',
+  '',
+  'export const credits = stage("#finale");',
   'credits.title("Muhammad Hadi");',
+  'credits.palette(["#f98dca", "#a570ff"]);',
+  'credits.ease("cubic-bezier(.23,.66,.25,1)");',
+  'credits.fit({ width: "full" });',
+];
+const playback = [
+  String.raw`C:\portfolio> type play-credits.mjs`,
+  'import { credits } from "./credits.mjs";',
+  '',
+  'await credits.load({ duration: 780 });',
   'await credits.type({ delay: 124 });',
   'await credits.hold(2450);',
-  'await credits.fall({ gravity: 0.8 });',
+  'await credits.fall({ gravity: .8 });',
   'await credits.reset();',
-  String.raw`C:\portfolio> node credits.mjs`,
+  String.raw`C:\portfolio> node play-credits.mjs`,
 ];
-const pace = 13;
-const duration = { idle: 0, typing: sourceDuration(lines, pace) + 200, execute: 1190, loading: 780, reveal: 4160, fall: 1770 };
+const pace = 8;
+const playbackDelay = sourceDuration(setup, pace) + 180;
+const duration = { idle: 0, typing: playbackDelay + sourceDuration(playback, pace) + 220, execute: 1190, loading: 780, reveal: 4160, fall: 1770 };
 type Phase = keyof typeof duration;
 const next: Record<Phase, Phase> = { idle: "typing", typing: "execute", execute: "loading", loading: "reveal", reveal: "fall", fall: "typing" };
 
@@ -109,22 +120,28 @@ export default function Footer() {
 
   const terminal = phase === "idle" || phase === "typing" || phase === "execute";
   const profile = phase === "reveal" || phase === "fall";
+  const sourcePhase = phase === "idle" || phase === "typing" ? phase : "ready";
   return (
     <footer ref={root} id="finale" className={styles.footer} aria-label="Muhammad Hadi, closing credits"
       data-phase={enabled ? phase : "still"} data-running={running}>
       <div className={styles.terminal} inert={!terminal || !enabled} data-visible={terminal && enabled}>
         <div className={styles.file}><i aria-hidden="true"/> Command Prompt</div>
         <div className={styles.prompt}>
-          <TypedSource lines={lines} phase={phase === "idle" ? "idle" : phase === "typing" ? "typing" : "ready"} pace={pace}/>
-          <div className={styles.actions}>
-            <button ref={runButton} className={styles.run} type="button" disabled={phase !== "execute"}
-              onClick={() => { elapsed.current = 0; setPhase("loading"); }}>
-              <span aria-hidden="true">▷</span> Run
-            </button>
-            <svg aria-hidden="true" className={styles.pointer} viewBox="0 0 24 24"><path d="M4 2v18l4.7-4.4 3.3 6.4 3.4-1.8-3.5-6.1H19z" fill="#ffc1e8" stroke="#fff1fa" strokeWidth="1.15" strokeLinejoin="round"/></svg>
-          </div>
+          <TypedSource lines={setup} phase={sourcePhase} pace={pace}/>
+          <TypedSource lines={playback} phase={sourcePhase} pace={pace} delay={playbackDelay}/>
         </div>
       </div>
+      {enabled && <div className={styles.toolbar}>
+        <div className={styles.actions} inert={!terminal} data-visible={terminal}>
+          <button ref={runButton} className={styles.run} type="button" disabled={phase !== "execute"}
+            onClick={() => { elapsed.current = 0; setPhase("loading"); }}>
+            <span aria-hidden="true">▷</span> Run
+          </button>
+          <svg aria-hidden="true" className={styles.pointer} viewBox="0 0 24 24"><path d="M4 2v18l4.7-4.4 3.3 6.4 3.4-1.8-3.5-6.1H19z" fill="#ffc1e8" stroke="#fff1fa" strokeWidth="1.15" strokeLinejoin="round"/></svg>
+        </div>
+        <button type="button" className={styles.control} aria-label={paused ? "Resume footer animation" : "Pause footer animation"}
+          onClick={() => setPaused(value => !value)}>{paused ? "▷" : "Ⅱ"}</button>
+      </div>}
       <div className={styles.loading} aria-hidden="true">
         <span>Loading profile</span><i/>
       </div>
@@ -136,8 +153,6 @@ export default function Footer() {
         </h2>
       </div>
       <canvas ref={canvas} className={styles.dust} aria-hidden="true"/>
-      {enabled && <button type="button" className={styles.control} aria-label={paused ? "Resume footer animation" : "Pause footer animation"}
-        onClick={() => setPaused(value => !value)}>{paused ? "▷" : "Ⅱ"}</button>}
     </footer>
   );
 }
