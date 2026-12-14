@@ -12,16 +12,44 @@ import ProjectDeck from "./ProjectDeck";
 import styles from "./DoorExperience.module.css";
 
 type Phase = "idle" | "opening" | "inside" | "closing";
-const OPEN_MS = 700;
-const CLOSE_MS = 660;
+const OPEN_MS = 830;
+const CLOSE_MS = 800;
 
-function ProjectSummary({ project, id }: { project: Project; id?: string }) {
-  const highlights = projectStories[project.wordmark]?.workflow ?? project.tags;
+function PreviewText({ text, delay = 0 }: { text: string; delay?: number }) {
+  let offset = delay;
   return (
-    <div className={styles.summary} style={{ "--accent": project.accent } as CSSProperties}>
-      <h3><RollingText>{project.name}</RollingText></h3>
-      <p id={id}>{project.description}</p>
-      <ul>{highlights.map(highlight => <li key={highlight}>{highlight}</li>)}</ul>
+    <span className={styles.previewText} aria-hidden="true">
+      {text.split(" ").map((word, index) => (
+        <span key={index}>
+          {index > 0 && " "}
+          <span className={styles.previewWord}>
+            {Array.from(word, (character, letter) => (
+              <span className={styles.previewGlyph} key={letter}
+                style={{ "--type-delay": offset++ * 6 + "ms" } as CSSProperties}>{character}</span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function ProjectSummary({ project }: { project: Project }) {
+  const highlights = projectStories[project.wordmark]?.workflow ?? project.tags;
+  let delay = project.name.length + project.description.length + 12;
+  return (
+    <div className={styles.summary} aria-hidden="true">
+      <h3><PreviewText text={project.name} /></h3>
+      <p><PreviewText text={project.description} delay={project.name.length + 5} /></p>
+      <ul>{highlights.map(highlight => {
+        const start = delay;
+        delay += highlight.length + 6;
+        return (
+          <li key={highlight} style={{ "--type-delay": start * 6 + "ms" } as CSSProperties}>
+            <PreviewText text={highlight} delay={start} />
+          </li>
+        );
+      })}</ul>
     </div>
   );
 }
@@ -52,8 +80,9 @@ function Gate({ project, open, onEnter, register }: {
           <span className={styles.enterHint} aria-hidden="true">Click to enter</span>
         </button>
       </div>
+      <span id={portalId + "-description"} className="sr-only">{project.description}</span>
       <div className={styles.hoverSummary} data-gate-summary>
-        <ProjectSummary project={project} id={portalId + "-description"} />
+        <ProjectSummary project={project} />
       </div>
     </div>
   );
@@ -62,14 +91,13 @@ function Gate({ project, open, onEnter, register }: {
 export default function Work() {
   const sectionRef = useRef<HTMLElement>(null);
   const gateRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const roomRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const selectedRef = useRef<number | null>(null);
   const returnFocus = useRef<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
-  const [shift, setShift] = useState({ x: 0, y: 0 });
+  const [shift, setShift] = useState({ galleryX: 0, galleryY: 0, screenX: 0, screenY: 0 });
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
@@ -103,10 +131,9 @@ export default function Work() {
     if (!gate || !section) return;
     const rect = gate.querySelector("."+styles.arch)?.getBoundingClientRect() ?? gate.getBoundingClientRect();
     const box = section.querySelector("."+styles.gallery)?.getBoundingClientRect() ?? section.getBoundingClientRect();
-    setShift({
-      x: rect.left + rect.width / 2 - box.left,
-      y: rect.top + rect.height / 2 - box.top,
-    });
+    const screenX = rect.left + rect.width / 2;
+    const screenY = rect.top + rect.height / 2;
+    setShift({ galleryX: screenX - box.left, galleryY: screenY - box.top, screenX, screenY });
     selectedRef.current = index;
     setSelected(index);
     setPhase("opening");
@@ -164,25 +191,26 @@ export default function Work() {
   const project = selected === null ? null : projects[selected];
   return (
     <><section id="work" ref={sectionRef} className={styles.work} data-phase={phase}
-      style={{ "--focus-x": shift.x + "px", "--focus-y": shift.y + "px" } as CSSProperties}
+      style={{ "--focus-x": shift.galleryX + "px", "--focus-y": shift.galleryY + "px" } as CSSProperties}
       aria-labelledby="selected-work-title">
-      
+
       <div className={styles.gallery} data-phase={phase} onPointerMove={moveGalleryLight}>
         <header className={styles.galleryHeader}>
           <h2 id="selected-work-title"><RollingText>Selected</RollingText> <em><RollingText>work.</RollingText></em></h2>
         </header>
         <div className={styles.gates} aria-label="Choose a project" inert={phase !== "idle"}>
           {projects.map((item, index) => (
-            <Gate key={item.index} project={item} open={selected === index}
+            <Gate key={item.index} project={item} open={selected === index && phase !== "closing"}
               register={element => { gateRefs.current[index] = element; }}
               onEnter={() => enterRoom(index)} />
           ))}
         </div>
       </div>
       {project && createPortal(
-        <div ref={roomRef} className={styles.projectLayer} data-phase={phase} data-lenis-prevent onKeyDown={trapRoomFocus}
+        <div className={styles.projectLayer} data-phase={phase} data-lenis-prevent onKeyDown={trapRoomFocus}
+          style={{ "--portal-x": shift.screenX + "px", "--portal-y": shift.screenY + "px" } as CSSProperties}
           role="dialog" aria-modal={phase === "inside"} aria-label={project.name + " project details"}>
-          <ProjectDeck project={project} scroller={roomRef} onBack={returnToGallery} backRef={backRef} inside={phase === "inside"}/>
+          <ProjectDeck project={project} onBack={returnToGallery} backRef={backRef} inside={phase === "inside"}/>
         </div>, document.body
       )}
 
