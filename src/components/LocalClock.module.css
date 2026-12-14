@@ -20,6 +20,7 @@
 }
 .dateDigits i {padding-inline:.13em;color:#c97ba9;font-style:normal}
 .year {font:500 .51em/1 ui-monospace,monospace;letter-spacing:.11em;color:#ecc9eb}
+.month {font:540 .54em/1.15 var(--font-space),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ecc9eb}
 .status {
   display:flex;align-items:center;justify-content:space-between;gap:.75rem 1.5rem;
   margin-top:clamp(1.25rem,3.5vw,2.6rem);padding-bottom:.8rem;
@@ -39,6 +40,24 @@
 .period {gap:.15rem;padding:.2rem;border:1px solid #c38ac34b;border-radius:8px;color:#baa5bc;font:600 .78rem ui-monospace,monospace}
 .period span {padding:.36rem .58rem;border-radius:5px;transition:background .35s,color .35s}
 .period [data-active] {color:#fff2fd;background:linear-gradient(110deg,#6a2e62,#512f79)}
+.switch {
+  display:flex;align-items:center;gap:.55rem;min-height:44px;flex:none;padding:.15rem .2rem;
+  color:#bfa7c1;font-size:.78rem;font-weight:600;cursor:pointer;
+}
+.switch[aria-checked="false"] > span:first-child,.switch[aria-checked="true"] > span:last-child {color:#ffddf8}
+.switch:focus-visible {outline:2px solid #f6a9e1;outline-offset:3px;border-radius:5px}
+.switchTrack {
+  display:grid;align-items:center;width:3.16rem;height:1.65rem;padding:.16rem;
+  border:1px solid #e59bd675;border-radius:2rem;
+  background:linear-gradient(105deg,#653455,#422c62);box-shadow:inset 0 2px 8px #150b2080;
+}
+.switchTrack i {
+  width:1.15rem;height:1.15rem;border-radius:50%;
+  background:linear-gradient(155deg,#ffe7f4,#e887c8 68%,#a45fcd);
+  box-shadow:0 0 10px #f58bccc0;
+  transition:transform .48s cubic-bezier(.23,.76,.25,1);
+}
+.switch[aria-checked="true"] i {transform:translateX(1.55rem)}
 .stage {position:relative;isolation:isolate;overflow:clip}
 .layout {padding:clamp(1.45rem,4vw,3.2rem) 0 clamp(.8rem,2vw,1.5rem)}
 .units {
@@ -51,6 +70,45 @@
   font:550 clamp(.6rem,1.22vw,.92rem)/1.2 ui-monospace,monospace;
   color:#e7bedf;letter-spacing:.09em;text-transform:uppercase;
 }
+.flipTile {
+  position:absolute;inset:9% 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  padding:0 8%;border-radius:11% / 15%;border:1px solid #e9acdc63;overflow:hidden;
+  background:linear-gradient(180deg,#533048 0%,#382338 49.8%,#271827 50%,#2c1d32 97%);
+  box-shadow:0 4px 0 #201223,0 5px #8c55854d,0 10px 15px #08050db3,inset 0 1px #ffdfeb22;
+}
+.unit:nth-child(2) .flipTile {background:linear-gradient(180deg,#423057 0%,#332741 49.8%,#231b32 50%,#291f36 97%);border-color:#b38de162}
+.flipTile::after {
+  content:"";position:absolute;inset:50% 0 auto;height:1px;z-index:4;pointer-events:none;
+  background:#100b16;box-shadow:0 1px #e9a8dc40;
+}
+.flipDigit {position:relative;display:grid;place-items:center;min-width:0;perspective:150px}
+.number,.flaps > span > span {
+  position:absolute;inset:0;display:grid;place-items:center;
+  color:#ffedf9;text-shadow:0 2px 1px #230e28;
+  font:650 64cqi/1 var(--font-space),sans-serif;font-variant-numeric:tabular-nums;
+}
+.unit:nth-child(2) .number,.unit:nth-child(2) .flaps > span > span {color:#f2e3ff}
+.flaps,.flaps > span {position:absolute;inset:0;pointer-events:none}
+.flaps > span {overflow:hidden}
+.flaps > .oldTop {
+  bottom:50%;transform-origin:50% 100%;z-index:3;
+  background:linear-gradient(#533048,#382338);
+  animation:fold .215s cubic-bezier(.46,.04,.71,.47) both;
+}
+.flaps > .oldBottom,.flaps > .newBottom {
+  top:50%;background:linear-gradient(#271827,#2c1d32);
+}
+.unit:nth-child(2) .oldTop {background:linear-gradient(#423057,#332741)}
+.unit:nth-child(2) .oldBottom,.unit:nth-child(2) .newBottom {background:linear-gradient(#231b32,#291f36)}
+.flaps > .oldBottom {animation:waitForFold .215s step-end both}
+.flaps > .newBottom {
+  transform-origin:50% 0;animation:unfold .31s cubic-bezier(.14,.72,.24,1) .21s both;
+}
+.flaps > .oldTop > span {bottom:-100%}
+.flaps > .oldBottom > span,.flaps > .newBottom > span {top:-100%}
+@keyframes fold {to {transform:rotateX(-90deg);filter:brightness(.62)}}
+@keyframes waitForFold {to {visibility:hidden}}
+@keyframes unfold {from {transform:rotateX(90deg);filter:brightness(.65)} to {transform:none}}
 .dialRing {
   position:absolute;inset:0;border-radius:50%;
   background:radial-gradient(circle,#21102b87,transparent 65%);
@@ -90,12 +148,29 @@
 .dialOld {animation:dialOut .10s ease-in both}
 @keyframes dialIn {from {opacity:0;transform:translateY(13%)}}
 @keyframes dialOut {to {opacity:0;transform:translateY(-13%)}}
-@media (max-width:420px) {.status {flex-wrap:wrap}}
-@media (prefers-reduced-motion:reduce) {
-  .dialRing line,.period span {transition:none}
-  .dialOld {display:none}
-  .dialNew,.readout b,.dateDigits {animation:none}
+.layout[data-outgoing] {position:absolute;inset:0;pointer-events:none;animation:disperse 1.86s both}
+.layout[data-incoming] {animation:assemble 1.86s both}
+.particles {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+@keyframes disperse {
+  0% {opacity:1}
+  14%,100% {opacity:0;filter:blur(3px);transform:scale(.983) translateY(8px)}
 }
+@keyframes assemble {
+  0%,69% {opacity:0;filter:blur(3px);transform:scale(1.025) translateY(7px)}
+  100% {opacity:1;filter:none;transform:none}
+}
+@media (max-width:420px) {
+  .header {gap:.6rem}
+  .switch {gap:.35rem}
+  .status {flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce) {
+  .switchTrack i,.dialRing {transition:none}
+  .flaps,.dialOld,.particles,.layout[data-outgoing] {display:none}
+  .dialNew,.layout[data-incoming],.readout b,.dateDigits {animation:none}
+}
+
+.flipTile {box-shadow:0 4px 0 #201223,0 6px #8c55854d,0 12px 24px #08050db3,inset 0 1px #ffdfeb42}
 .unit:nth-child(3) .dialRing [data-tip] {animation:tickAccent .65s ease-out}
 @keyframes tickAccent {from {stroke:#ffa1dc} to {stroke:#fff0fc}}
 @media (prefers-reduced-motion:reduce) {.unit:nth-child(3) .dialRing [data-tip] {animation:none}}

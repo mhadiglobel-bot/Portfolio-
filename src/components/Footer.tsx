@@ -26,6 +26,7 @@ export default function Footer() {
     <footer ref={footer} id="finale" className={styles.footer}>
       <div className="container-x">
         <div className={styles.signature}>
+          <div className={styles.signatureTrack} aria-hidden="true"><span /></div>
           <p className={styles.name}>
             <span className="sr-only">Muhammad Hadi</span>
             {name.map((word, index) => (
