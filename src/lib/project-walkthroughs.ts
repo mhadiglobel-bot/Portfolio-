@@ -1,90 +1,139 @@
 export type Walkthrough = {
   id: string;
+  label: string;
   title: string;
   purpose: string;
   path: string;
-  steps: string[];
+  details: readonly [string, string];
 };
-type Chapter = { label: string; scenes: Walkthrough[] };
-const scene = (id: string, title: string, purpose: string, path: string, ...steps: string[]): Walkthrough =>
-  ({ id, title, purpose, path, steps });
-const chapter = (label: string, ...scenes: Walkthrough[]): Chapter => ({ label, scenes });
 
-export const projectWalkthroughs: Record<string, Chapter[]> = {
+export const projectWalkthroughs: Record<string, Walkthrough[]> = {
   AU: [
-    chapter("Studio", scene("audixo-studio", "Open the audio studio", "Edit and preview a track in one browser workspace.", "/editor",
-      "Open Studio and choose a local audio file.", "Use the playback controls to hear the source and review an edit before exporting.")),
-    chapter("Record & trim",
-      scene("audixo-recorder", "Record audio", "Capture a new recording from your microphone.", "/tools/recorder",
-        "Allow microphone access when prompted.", "Start recording, stop when done and preview the take."),
-      scene("audixo-trim", "Trim an audio clip", "Isolate the exact part of a recording you need.", "/tools/trim-audio",
-        "Open a local audio file.", "Set the start and end points, then preview and save the selected range.")),
-    chapter("Separate stems", scene("audixo-stems", "Separate vocals and instruments", "Separate a track into vocals, music, drums, bass and other instruments.", "/tools/vocals",
-      "Choose the source track.", "Choose Extract five layers, then preview the outputs individually.")),
-    chapter("Effects",
-      scene("audixo-echo", "Add echo and delay", "Adjust the timing and level of repeated audio.", "/tools/echo",
-        "Import a track.", "Adjust the delay, feedback and mix, then listen to the result."),
-      scene("audixo-reverb", "Slow down a track with reverb", "Change the pace and give the track a longer tail.", "/tools/slowed-reverb",
-        "Open the audio you want to change.", "Adjust speed and reverb, then preview the result.")),
-    chapter("Pitch & space",
-      scene("audixo-pitch", "Shift the pitch", "Move a track higher or lower to suit a voice or instrument.", "/tools/pitch",
-        "Open a track in the Pitch Editor.", "Choose the shift amount and compare it against the original."),
-      scene("audixo-motion", "Create 8D or 16D motion", "Move the perceived sound around the listener in stereo.", "/tools/spatial-motion",
-        "Load a track and pick the spatial motion mode.", "Use headphones when you preview the movement.")),
-    chapter("Lyrics & video",
-      scene("audixo-lyrics", "Make a lyrics video", "Create a video that pairs an audio track with timed words.", "/tools/lyrics-video-maker",
-        "Add your audio and lyrics.", "Review the timing and preview the composition before export."),
-      scene("audixo-download", "Use the social video downloader", "Save a supported video that you have permission to download.", "/tools/social-video-downloader",
-        "Paste a supported video link.", "Review the available formats and choose the output you need.")),
-    chapter("Library", scene("audixo-library", "Reopen a saved mix", "The local library keeps recent finished mixes in the current browser.", "/library",
-      "Find a saved mix on the local sound shelf.", "Preview, reopen or download it again.")),
+    {
+      id: "audixo-studio", label: "Workspace", title: "One workspace for the whole edit", path: "/editor",
+      purpose: "The editor keeps the waveform, playback controls and editing tools together, so creators can audition changes without leaving the track.",
+      details: ["Import audio from your device", "Preview changes against the source"],
+    },
+    {
+      id: "audixo-recorder", label: "Capture", title: "Record directly in the browser", path: "/tools/recorder",
+      purpose: "The recorder turns microphone input into an editable take. It keeps capture controls and playback close together so you can check a recording before the next edit.",
+      details: ["Capture with a device microphone", "Play back the take after recording"],
+    },
+    {
+      id: "audixo-stems", label: "Separation", title: "Work with individual stems", path: "/tools/vocals",
+      purpose: "The separation tool splits a track into vocals, drums, bass and other layers. Separate previews make it easier to find the part you want to use.",
+      details: ["Extract up to five layers from a track", "Preview each output independently"],
+    },
+    {
+      id: "audixo-echo", label: "Effects", title: "Shape the sound by ear", path: "/tools/echo",
+      purpose: "The echo editor exposes the timing and intensity of repeated audio. A playback preview lets the creator hear what each adjustment actually changes.",
+      details: ["Adjust delay, feedback and mix", "Audition the effect before export"],
+    },
+    {
+      id: "audixo-motion", label: "Spatial audio", title: "Give a track stereo movement", path: "/tools/spatial-motion",
+      purpose: "Spatial motion changes where the sound appears to sit in the stereo field. Headphone playback makes the movement easier to check.",
+      details: ["Choose an 8D or 16D motion mode", "Preview with headphones"],
+    },
+    {
+      id: "audixo-library", label: "Library", title: "Pick up a finished mix again", path: "/library",
+      purpose: "The local library lets creators return to recent mixes in the same browser. It groups playback, reopening and download around the saved result.",
+      details: ["Find a recent mix in the local library", "Reopen or download the result"],
+    },
   ],
   RB: [
-    chapter("Explore", scene("rank-explore", "Search the business directory", "Find businesses by service, keyword or location.", "/explore",
-      "Start with a service name or a business.", "Review the matching listings and narrow the results with filters.")),
-    chapter("Categories", scene("rank-categories", "Browse by category", "Explore a business sector even when you have no specific name in mind.", "/categories",
-      "Choose an industry that fits what you need.", "Open its results and compare relevant listings.")),
-    chapter("Countries", scene("rank-countries", "Explore a location", "Start from a country directory to find locally relevant businesses.", "/countries",
-      "Select a country from the directory.", "Browse the businesses associated with that location.")),
-    chapter("Listings", scene("rank-listing", "Read a business profile", "Check what a business offers and how to reach it.", "/b/aldenrovell",
-      "Open a result from Explore.", "Review its details and use the listed website or contact option if available.")),
-    chapter("How it works", scene("rank-guidance", "See how listings work", "Learn how people find businesses and what owners need to publish a listing.", "/how-it-works",
-      "Open the platform’s guide.", "Review the listing flow before starting your profile.")),
-    chapter("Pricing", scene("rank-pricing", "Compare listing options", "Check which features are included in the available plans.", "/pricing",
-      "Review the displayed plans and inclusions.", "Choose a plan that suits the listing you want to publish.")),
-    chapter("Account", scene("rank-login", "Start a business profile", "The sign-in page is the entry point for creating and managing a listing.", "/login",
-      "Sign in using the options provided on the page.", "Open the dashboard to manage your business profile.")),
+    {
+      id: "rank-explore", label: "Discovery", title: "Make the first search count", path: "/explore",
+      purpose: "Explore brings search and filters into a single view, letting visitors go from a broad need to a shorter list of businesses.",
+      details: ["Search by service or business name", "Refine results with filters"],
+    },
+    {
+      id: "rank-categories", label: "Categories", title: "Find a service without a business name", path: "/categories",
+      purpose: "Category-led navigation gives visitors a starting point when they know what they need but have no specific company in mind.",
+      details: ["Browse the directory by industry", "Open an industry to compare its listings"],
+    },
+    {
+      id: "rank-countries", label: "Locations", title: "Start with the right location", path: "/countries",
+      purpose: "The country directory gives local discovery a geographic entry point before visitors sort through individual business profiles.",
+      details: ["Select a market from the directory", "Explore businesses associated with that market"],
+    },
+    {
+      id: "rank-listing", label: "Profiles", title: "Turn search results into useful profiles", path: "/b/aldenrovell",
+      purpose: "A listing brings the business description, service information and contact options together so a visitor can decide what to do next.",
+      details: ["Review the business and what it offers", "Follow its website or contact option when available"],
+    },
+    {
+      id: "rank-guidance", label: "Publishing", title: "Explain the path to a listing", path: "/how-it-works",
+      purpose: "The publishing guide explains how owners create a profile and how visitors find it. Owners can understand the steps before signing in.",
+      details: ["Review the listing workflow", "See how business profiles fit into discovery"],
+    },
+    {
+      id: "rank-pricing", label: "Plans", title: "Make listing options comparable", path: "/pricing",
+      purpose: "The pricing page places plan inclusions side by side so business owners can compare what each listing option covers.",
+      details: ["Review the plan inclusions", "Choose an option before creating a profile"],
+    },
   ],
   AR: [
-    chapter("Shop", scene("alden-shop", "Browse the full shop", "Explore the storefront across collections and product types.", "/shop",
-      "Open the catalogue.", "Use the available categories to narrow the items shown.")),
-    chapter("Jewellery", scene("alden-jewellery", "Explore jewellery", "Compare rings, earrings, necklaces and other pieces in the jewellery collection.", "/shop?category=Jewellery",
-      "Open Jewellery from the category menu.", "Select a piece to see its photos, details and price.")),
-    chapter("Footwear", scene("alden-footwear", "Explore footwear", "Browse the footwear catalogue before checking an individual listing.", "/shop?category=Footwear",
-      "Open Footwear from the collection grid.", "Choose a design and check its available options.")),
-    chapter("Watches", scene("alden-watches", "Explore watches", "Browse watch listings from the storefront’s watch collection.", "/shop?category=Men%27s%20Watches",
-      "Choose a watch collection.", "Open an item and review the information shown on its product page.")),
-    chapter("Clothing", scene("alden-clothing", "Explore clothing", "See the T-shirt collection and compare styles before selecting one.", "/shop?category=Men%27s%20T-Shirts",
-      "Navigate to the T-shirt collection.", "Open an item to check sizing and options when available.")),
-    chapter("Product", scene("alden-item", "Review a product page", "See the product gallery, price and purchase options together.", "/product/multi-head-massage-gun",
-      "Browse the product images.", "Read the description and choose any applicable product option.")),
-    chapter("Cart", scene("alden-cart", "Review the shopping cart", "Check selected items before moving to checkout.", "/cart",
-      "Add an item from its product page.", "Open the cart to review your selection and quantities before checkout.")),
+    {
+      id: "alden-shop", label: "Catalogue", title: "Make a varied catalogue easy to browse", path: "/shop",
+      purpose: "The storefront gives shoppers a clear way into a catalogue that spans jewellery, footwear, watches and other lifestyle products.",
+      details: ["View the full catalogue", "Narrow products by collection"],
+    },
+    {
+      id: "alden-jewellery", label: "Jewellery", title: "Let product photography lead", path: "/shop?category=Jewellery",
+      purpose: "The jewellery collection groups small, detail-heavy products into a repeatable layout so shoppers can compare pieces before opening a listing.",
+      details: ["Browse rings, earrings and necklaces", "Open an item for its photos, price and details"],
+    },
+    {
+      id: "alden-footwear", label: "Footwear", title: "From a collection to a specific design", path: "/shop?category=Footwear",
+      purpose: "The footwear view narrows the storefront to a single category while keeping the same browsing pattern as the rest of the shop.",
+      details: ["Compare footwear designs in one view", "Review the available options on the item page"],
+    },
+    {
+      id: "alden-watches", label: "Watches", title: "Keep comparisons easy to scan", path: "/shop?category=Men%27s%20Watches",
+      purpose: "Watch listings use a consistent product layout so shoppers can move between models and find details in familiar places.",
+      details: ["Open the watch collection directly", "Compare items and inspect a product listing"],
+    },
+    {
+      id: "alden-item", label: "Product details", title: "Put purchase details in one view", path: "/product/multi-head-massage-gun",
+      purpose: "The product page brings the gallery, description, price and purchase controls together around one decision.",
+      details: ["Browse product images and specifications", "Review applicable options before adding an item"],
+    },
+    {
+      id: "alden-cart", label: "Cart", title: "Give shoppers a final review", path: "/cart",
+      purpose: "The cart keeps selected items and quantities together so a shopper can review their order before moving to checkout.",
+      details: ["Verify the selected products", "Review quantities before checkout"],
+    },
   ],
   MI: [
-    chapter("Route finder", scene("mirfaq-transport", "Find a transport route", "Browse airport, city-to-city, hotel and Ziyarat transport options.", "/transport",
-      "Open Transport and choose a service or route.", "Review the route before moving to the booking form.")),
-    chapter("Book transport", scene("mirfaq-booking", "Choose a route and vehicle", "Compare capacity and pricing before submitting a transport booking.", "/book?type=transport&vehicle=Car",
-      "Choose a route or Ziyarat trip and review the vehicle options.", "Check the displayed SAR total and provide trip details only when ready to book.")),
-    chapter("Packages", scene("mirfaq-packages", "Compare Umrah itineraries", "Review sample or available journey plans, stay lengths and departure options.", "/umrah-packages",
-      "Filter by departure, dates or stay length.", "Open an itinerary and confirm availability with Mirfaq.")),
-    chapter("Journey designer", scene("mirfaq-designer", "Design a custom journey", "Describe the accommodation and transport that fit your group.", "/umrah-designer",
-      "Choose your travel dates, group and preferences.", "Review the plan before requesting a quote.")),
-    chapter("Partners", scene("mirfaq-partners", "Explore agency partnerships", "See how agencies work with Mirfaq on transport for their clients.", "/partners",
-      "Open the agency partnership path.", "Review the registration process and available partner services.")),
-    chapter("Partner portal", scene("mirfaq-portal", "Access the partner portal", "Approved partners can manage trips and vouchers from their accounts.", "/partners/portal",
-      "Open Partner Access and sign in with an approved account.", "Use the account to review bookings, trips and available records.")),
-    chapter("Travel help", scene("mirfaq-faq", "Check the travel FAQ", "Find information on pricing, vehicle capacities, pickup and vouchers.", "/faq",
-      "Open the topic that matches your trip.", "Review the details before submitting your booking.")),
+    {
+      id: "mirfaq-transport", label: "Transport", title: "Start with the journey you need", path: "/transport",
+      purpose: "The transport catalogue groups airport transfers, intercity trips, hotel transfers and Ziyarat by the kind of travel visitors are planning.",
+      details: ["Choose a transport service or route", "Review the route before opening booking"],
+    },
+    {
+      id: "mirfaq-booking", label: "Booking", title: "Compare the route, vehicle and price", path: "/book?type=transport&vehicle=Car",
+      purpose: "The booking flow brings route selection, vehicle capacity and the displayed SAR total together before travellers share their trip details.",
+      details: ["Choose a route and suitable vehicle", "Check pricing before submitting details"],
+    },
+    {
+      id: "mirfaq-packages", label: "Packages", title: "Compare itineraries before enquiring", path: "/umrah-packages",
+      purpose: "The package view gives travellers a place to compare departure options and stay lengths before checking availability.",
+      details: ["Explore available or sample itineraries", "Review departure and stay information"],
+    },
+    {
+      id: "mirfaq-designer", label: "Journey designer", title: "Plan around your group’s needs", path: "/umrah-designer",
+      purpose: "The journey designer turns travel dates, group preferences and service choices into a more specific starting point for a quote.",
+      details: ["Set dates, accommodation and transport preferences", "Review the plan before enquiring"],
+    },
+    {
+      id: "mirfaq-partners", label: "Agency partnerships", title: "Give travel agencies a dedicated path", path: "/partners",
+      purpose: "The partner area explains where agencies can learn about transport services for their travellers and how to begin registration.",
+      details: ["Review services available to agencies", "Find the partner registration path"],
+    },
+    {
+      id: "mirfaq-portal", label: "Partner workspace", title: "Keep agency bookings in one place", path: "/partners/portal",
+      purpose: "The protected partner portal gives approved agencies access to their bookings, trips and vouchers.",
+      details: ["Enter through Partner Access", "Manage existing trip records after signing in"],
+    },
   ],
 };

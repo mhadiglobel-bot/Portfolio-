@@ -134,6 +134,7 @@ export function installSkillsTimeline(
   }
 
   function wheel(event: WheelEvent) {
+    if (event.target instanceof Element && event.target.closest("[data-lenis-prevent]")) return;
     if (!media.matches || !pinned() || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const direction = Math.sign(event.deltaY);
     const now = performance.now();
@@ -165,6 +166,10 @@ export function installSkillsTimeline(
   }
 
   function touchStart(event: TouchEvent) {
+    if (event.target instanceof Element && event.target.closest("[data-lenis-prevent]")) {
+      touch = null;
+      return;
+    }
     const point = event.touches[0];
     touch = media.matches && event.touches.length === 1 && pinned() ? { x: point.clientX, y: point.clientY, handled: false } : null;
   }

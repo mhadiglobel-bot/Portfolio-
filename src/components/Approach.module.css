@@ -4,16 +4,25 @@
 .intro p {max-width:50ch;color:#e6d0e3;margin-top:.8rem;line-height:1.55}
 .showcase {
   display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(.7rem,1.7vw,1.45rem);
-  min-height:clamp(18rem,34vw,29rem);align-items:center;
+  min-height:clamp(18rem,34vw,29rem);align-items:stretch;
+  margin-top:clamp(1.25rem,4vw,2.6rem);padding:clamp(.45rem,1.25vw,.9rem);
+  border:1px solid #e5b7df33;border-top-color:#f9d5f54d;border-radius:1.2rem;
+  background:linear-gradient(137deg,#3c284c8c,#1b1324b0 78%);
+  box-shadow:0 20px 58px #0c081240;
 }
-.sourcePane {position:relative;min-width:0;padding-block:1rem}
+.sourcePane {position:relative;min-width:0;padding:clamp(.8rem,2vw,1.45rem);border-radius:.7rem;background:#100b17a8}
 .sourcePane pre {--type-size:clamp(.72rem,1.17vw,1rem)}
 .file {display:flex;align-items:center;gap:.52rem;margin-bottom:.9rem;color:#f1b6e1;font:500 .82rem ui-monospace,monospace}
 .file i {width:6px;aspect-ratio:1;border-radius:50%;background:#fdaaeb;box-shadow:0 0 12px #e77bc9}
-.visualPane {position:relative;min-width:0;align-self:stretch}
-.output,.art {position:absolute;inset:0;width:100%;height:100%}
+.visualPane {position:relative;min-width:0;align-self:stretch;border-radius:.75rem;isolation:isolate;
+  background:radial-gradient(ellipse at center,#4e2c52a6,transparent 69%),#1a1223;
+}
+.output {position:absolute;inset:2.6rem 0 0}
+.art {display:block;width:100%;height:100%}
 .art {filter:drop-shadow(0 0 9px #ec71c86c)}
-.caption {color:#eec7e8;font-size:.87rem}
+.visualHeader {position:relative;z-index:1;display:flex;justify-content:space-between;gap:.55rem;align-items:center;
+  padding:.83rem .95rem;border-bottom:1px solid #f3c6dc25;color:#f1d0e8;font-size:.77rem}
+.visualHeader > :first-child {color:#e09dcf}
 .art {
   mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent),
     linear-gradient(0deg,transparent,#000 8% 92%,transparent);
@@ -26,8 +35,8 @@
   .output,.sourcePane {animation:reveal .65s cubic-bezier(.2,.65,.28,1) both}
 }
 @media(max-width:740px) {
-  .showcase {grid-template-columns:1fr;gap:0;padding-top:1.1rem}
-  .sourcePane {min-height:12.4rem;padding-bottom:0}
+  .showcase {grid-template-columns:1fr;gap:.55rem}
+  .sourcePane {min-height:12rem}
   .sourcePane pre {--type-size:clamp(.65rem,2.55vw,.84rem)}
   .visualPane {height:clamp(13rem,60vw,18rem)}
 }

@@ -116,7 +116,7 @@ export default function Approach() {
       <div className="container-x">
         <header className={styles.intro}>
           <h2 id="approach-title"><RollingText>Inside the</RollingText> <em><RollingText>build.</RollingText></em></h2>
-          <p>Watch the code draw each animation.</p>
+          <p>See how a short program becomes a live graphic.</p>
         </header>
         <div className={styles.showcase} data-phase={phase} data-leaving={leaving}>
           <div className={styles.sourcePane} key={scene.file}
@@ -126,12 +126,15 @@ export default function Approach() {
             <TypedSource key={scene.file} lines={scene.lines} phase={phase} pace={pace}/>
           </div>
           <div className={styles.visualPane}>
+            <div className={styles.visualHeader}>
+              <span>Live preview</span>
+              <span>{scene.title}</span>
+            </div>
             {phase === "ready" && <div key={scene.title} className={styles.output} data-output={scene.title}>
               <BuildOutput scene={scene} moving={visible && motion && !reading}/>
             </div>}
           </div>
         </div>
-        <p className={styles.caption}>{scene.title}</p>
       </div>
     </section>
   );
