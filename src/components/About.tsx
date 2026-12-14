@@ -30,9 +30,9 @@ export default function About() {
       </div>
       <div className="container-x portrait-copy" data-about-reveal="pending">
         <p className="folio-label">About Muhammad Hadi</p>
-        <h2 id="portrait-heading"><RollingText>From idea to</RollingText><br/><em><RollingText>working product.</RollingText></em></h2>
-        <p>I’m Muhammad Hadi, a full-stack developer and UI/UX designer. I turn a rough brief into clear user flows, responsive interfaces and the APIs and data models that support them.</p>
-        <p>I like making the complicated parts feel simple. That means writing code that’s easy to maintain, testing the details on real screens, and making sure people can find and use what I build.</p>
+        <h2 id="portrait-heading"><RollingText>{"Web design &"}</RollingText><br/><em><RollingText>development.</RollingText></em></h2>
+        <p>I’m Muhammad Hadi, a full-stack developer and UI/UX designer. I design and build web products from the first wireframe through deployment, with responsive interfaces and the APIs and data models behind them.</p>
+        <p>My work includes a browser-based audio studio, a business directory, an online storefront and a travel booking platform. Across those projects, I focus on the tasks people need to complete and test those flows on desktop and mobile.</p>
         <a className="folio-link" href="https://github.com/mhadiglobel-bot">Find me on GitHub <span aria-hidden="true">↗</span></a>
       </div>
     </section>

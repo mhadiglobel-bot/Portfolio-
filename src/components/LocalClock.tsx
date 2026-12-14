@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState, type CSSProperties } from "react";
+import { animateClockParticles } from "@/lib/clock-particles";
 import styles from "./LocalClock.module.css";
 
+type Mode = "flip" | "dial";
 type Reading = { now: Date; previous: Date };
 const units = ["Hours", "Minutes", "Seconds"];
 const segmentPatterns = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short", day: "numeric", month: "short", year: "numeric",
+  weekday: "long", day: "numeric", month: "long", year: "numeric",
 });
 
+const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long" });
 const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
 const dialTicks = Array.from({ length: 60 }, (_, index) => index);
 
@@ -18,7 +21,7 @@ function clockParts(date: Date | undefined, twelveHour = false) {
 }
 
 function DialRing({ angle }: { angle: number }) {
-  return <span className={styles.dialRing}>
+  return <span className={styles.dialRing} data-particle="ring" style={{ "--angle": angle + "deg" } as CSSProperties}>
     <svg viewBox="0 0 200 200" aria-hidden="true">
       <circle className={styles.outerRim} cx="100" cy="100" r="98"/>
       <circle className={styles.innerRim} cx="100" cy="100" r="81"/>
@@ -38,47 +41,58 @@ function Segments({ value }: { value: string }) {
   const lit = segmentPatterns[Number(value)] ?? "g";
   return <span className={styles.segments}>
     {Array.from("abcdefg", name => <i key={name} data-segment={name}
-      data-lit={lit.includes(name) || undefined}/>)}
+      data-lit={lit.includes(name) || undefined} data-particle={lit.includes(name) ? "segment" : undefined}/>)}
   </span>;
 }
 
-function Digit({ value, old }: { value: string; old: string }) {
+function Digit({ value, old, mode }: { value: string; old: string; mode: Mode }) {
   const changed = old !== value && old !== "–";
   const motionKey = old + value;
-  return (
-    <span className={styles.dialDigit}>
-      {changed && <span key={"out-" + motionKey} className={styles.dialOld}><Segments value={old} /></span>}
-      <span key={"in-" + motionKey} className={changed ? styles.dialNew : undefined}><Segments value={value} /></span>
+  return mode === "flip" ? (
+    <span className={styles.flipDigit} data-digit={value} data-rolling={changed || undefined}>
+      <span className={styles.number} data-particle="glyph">{value}</span>
+      {changed && <span key={motionKey} className={styles.flaps}>
+        <span className={styles.oldTop}><span>{old}</span></span>
+        <span className={styles.oldBottom}><span>{old}</span></span>
+        <span className={styles.newBottom}><span>{value}</span></span>
+      </span>}
+    </span>
+  ) : (
+    <span className={styles.dialDigit} data-digit={value} data-rolling={changed || undefined}>
+      {changed && <span key={"out-" + motionKey} className={styles.dialOld}><Segments value={old}/></span>}
+      <span key={"in-" + motionKey} className={changed ? styles.dialNew : undefined}><Segments value={value}/></span>
     </span>
   );
 }
 
-function ClockFace({ reading }: { reading: Reading | null }) {
+function ClockFace({ mode, reading }: { mode: Mode; reading: Reading | null }) {
   const parts = clockParts(reading?.now, true);
   const previous = clockParts(reading?.previous, true);
-  return (
-    <div className={styles.units} aria-hidden="true">
-      {parts.map((value, unit) => {
-        const angle = value === null ? 0 : value / (unit === 0 ? 12 : 60) * 360;
-        const old = pair(previous[unit]);
-        return (
-          <div className={styles.unit} key={units[unit]}>
-            <div className={styles.instrument}>
-              <DialRing angle={angle} />
-              <span className={styles.dialDigits}>
-                {Array.from(pair(value), (digit, index) => <Digit key={index} value={digit} old={old[index]} />)}
-              </span>
-            </div>
-            <span className={styles.unitName}>{units[unit]}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
+  return <div className={styles.units} aria-hidden="true">
+    {parts.map((value, unit) => {
+      const angle = value === null ? 0 : (unit === 0 ? value % 12 : value) / (unit === 0 ? 12 : 60) * 360;
+      const old = pair(previous[unit]);
+      return <div className={styles.unit} key={units[unit]}>
+        <div className={styles.instrument}>
+          {mode === "dial" && <DialRing angle={angle}/>}
+          <span className={mode === "dial" ? styles.dialDigits : styles.flipTile}
+            data-particle={mode === "flip" ? "tile" : undefined}>
+            {Array.from(pair(value), (digit, index) => <Digit key={index} value={digit} old={old[index]} mode={mode}/>)}
+          </span>
+        </div>
+        <span className={styles.unitName}>{units[unit]}</span>
+      </div>;
+    })}
+  </div>;
 }
 
 export default function LocalClock() {
   const [reading, setReading] = useState<Reading | null>(null);
+  const [mode, setMode] = useState<Mode>("dial");
+  const [outgoing, setOutgoing] = useState<Mode | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const current = useRef<HTMLDivElement>(null);
+  const departing = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
@@ -90,6 +104,18 @@ export default function LocalClock() {
     tick();
     return () => clearTimeout(timer);
   }, []);
+
+  useLayoutEffect(() => {
+    if (outgoing && canvas.current && departing.current && current.current) {
+      return animateClockParticles(canvas.current, departing.current, current.current, () => setOutgoing(null));
+    }
+  }, [outgoing]);
+
+  function toggle() {
+    if (outgoing) return;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setOutgoing(mode);
+    setMode(mode === "flip" ? "dial" : "flip");
+  }
 
   const now = reading?.now;
   const day = now ? (now.getDay() + 6) % 7 : null;
@@ -105,8 +131,13 @@ export default function LocalClock() {
           <span className={styles.dateDigits} aria-hidden="true" key={dateISO}>
             <span className={styles.year}>{now?.getFullYear() ?? "––––"}</span>
             <span>{pair(now?.getDate() ?? null)}<i>/</i>{pair(now ? now.getMonth() + 1 : null)}</span>
+            <span className={styles.month}>{now ? monthFormat.format(now) : " "}</span>
           </span>
         </time>
+        <button type="button" role="switch" aria-label="Use circular dial" aria-checked={mode === "dial"}
+          aria-disabled={!!outgoing} className={styles.switch} onClick={toggle}>
+          <span>Flip</span><span className={styles.switchTrack} aria-hidden="true"><i/></span><span>Dial</span>
+        </button>
       </header>
       <div className={styles.status}>
         <div className={styles.readoutGroup}><span>24H</span><time className={styles.readout} dateTime={now?.toISOString()} aria-label={time}>
@@ -118,9 +149,13 @@ export default function LocalClock() {
         </span>
       </div>
       <div className={styles.stage}>
-        <div className={styles.layout}>
-          <ClockFace reading={reading} />
+        <div className={styles.layout} ref={current} data-mode={mode} data-incoming={!!outgoing || undefined}>
+          <ClockFace mode={mode} reading={reading}/>
         </div>
+        {outgoing && <div className={styles.layout} ref={departing} data-mode={outgoing} data-outgoing>
+          <ClockFace mode={outgoing} reading={reading}/>
+        </div>}
+        {outgoing && <canvas ref={canvas} className={styles.particles} aria-hidden="true"/>}
       </div>
     </div>
   </section>;
