@@ -43,9 +43,9 @@
 .gates {
   position:relative;
   z-index:1;
-  width:min(1140px,94%);
+  width:min(960px,91%);
   display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   align-items:end;
   gap:clamp(.75rem,2.2vw,2rem);
   margin:clamp(2rem,6svh,4.2rem) auto 0;
@@ -184,7 +184,7 @@
 @media(max-width:760px) {
   .gates {
     width:100%;
-    grid-template-columns:repeat(5,clamp(132px,43vw,210px));
+    grid-template-columns:repeat(4,clamp(132px,43vw,210px));
     overflow-x:auto;
     padding:1rem max(1.25rem,5vw) 1.1rem;
     scroll-snap-type:x proximity;
@@ -222,7 +222,7 @@
     transform:translate(-7px,-50%);
     transition:opacity .36s ease,transform .36s ease,visibility .36s;
   }
-  .gate:nth-child(n+4) .hoverSummary {left:auto;right:calc(100% + clamp(1.25rem,3vw,3.8rem));transform:translate(7px,-50%)}
+  .gate:nth-child(n+3) .hoverSummary {left:auto;right:calc(100% + clamp(1.25rem,3vw,3.8rem));transform:translate(7px,-50%)}
   .gallery[data-phase=idle] .gate:is(:hover,:focus-visible,:has(:focus-visible)) {z-index:4}
   .gallery[data-phase=idle] .gate:hover .hoverSummary,
   .gallery[data-phase=idle] .gates:not(:has(.gate:hover)) .gate:has(:focus-visible) .hoverSummary {opacity:1;visibility:visible;transform:translate(0,-50%)}

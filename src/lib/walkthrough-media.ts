@@ -31,7 +31,4 @@ export const recordedWalkthroughs = new Set<string>([
   "mirfaq-partners",
   "mirfaq-portal",
   "mirfaq-faq",
-  "genzio-features",
-  "genzio-pricing",
-  "genzio-login",
 ]);

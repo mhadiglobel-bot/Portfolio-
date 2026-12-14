@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import About from "@/components/About";
 import Approach from "@/components/Approach";
 import Capabilities from "@/components/Capabilities";
@@ -6,21 +8,24 @@ import FAQ from "@/components/FAQ";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import Marquee from "@/components/Marquee";
+import CurriculumVitae from "@/components/CurriculumVitae";
+
+const cvPath = "/muhammad-hadi-cv.pdf";
 import Work from "@/components/Work";
 
 export default function Home() {
+  const hasCv = existsSync(join(process.cwd(), "public", cvPath.slice(1)));
   return (
     <>
-      <Header />
+      <Header hasCv={hasCv} />
       <main id="main-content">
-        <Hero />
+        <Hero hasCv={hasCv} />
         <Work />
-        <Marquee />
         <About />
         <Capabilities />
         <Approach />
         <FAQ />
+        {hasCv && <CurriculumVitae href={cvPath} />}
         <Contact />
       </main>
       <Footer />

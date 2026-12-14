@@ -35,11 +35,4 @@ export const projectStories: Record<string, ProjectStory> = {
     workflow: ["Choose a transport service", "Review the travel options", "Submit a transport or package enquiry"],
     value: "Travellers can describe the service they need before contacting the operator, giving both sides a clearer starting point.",
   },
-  GZ: {
-    headings: ["Keep track of outreach", "One workspace for leads and inboxes", "From contact to follow-up", "See where every lead stands"],
-    purpose: "Give teams a way to see their outreach from first contact to follow-up when leads and conversations are spread across inboxes.",
-    build: "An AI outreach workspace that organizes inboxes, leads and sequences in one workflow.",
-    workflow: ["Organize inboxes and leads", "Set up a sequence", "Manage follow-ups from the same workspace"],
-    value: "Teams can see where a lead is in the sequence and decide what to do next without switching between separate views of the work.",
-  },
 };

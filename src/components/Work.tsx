@@ -165,11 +165,11 @@ export default function Work() {
   return (
     <><section id="work" ref={sectionRef} className={styles.work} data-phase={phase}
       style={{ "--focus-x": shift.x + "px", "--focus-y": shift.y + "px" } as CSSProperties}
-      aria-label="Selected work. Enter a project through one of five doors.">
+      aria-labelledby="selected-work-title">
       
       <div className={styles.gallery} data-phase={phase} onPointerMove={moveGalleryLight}>
         <header className={styles.galleryHeader}>
-          <h2><RollingText>Five gates.</RollingText> <em><RollingText>Five worlds.</RollingText></em></h2>
+          <h2 id="selected-work-title"><RollingText>Selected</RollingText> <em><RollingText>work.</RollingText></em></h2>
         </header>
         <div className={styles.gates} aria-label="Choose a project" inert={phase !== "idle"}>
           {projects.map((item, index) => (

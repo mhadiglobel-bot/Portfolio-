@@ -10,8 +10,7 @@ import ProjectLogo from "./ProjectLogo";
 import styles from "./ProjectDeck.module.css";
 
 type Media = { src: string; label: string; thumbnail?: string };
-const publicFeatureClips = new Set(["genzio-email-automation", "genzio-campaigns", "genzio-analytics", "genzio-ai-chat"]);
-const overviewFilms: Record<string, string> = { AU: "audixo", RB: "urbusiness", AR: "alden", MI: "mirfaq", GZ: "genzio" };
+const overviewFilms: Record<string, string> = { AU: "audixo", RB: "urbusiness", AR: "alden", MI: "mirfaq" };
 const sectionNumber = (index: number) => String(index + 1).padStart(2, "0");
 
 function DemoPlayer({ media, title, running }: { media: Media; title: string; running: boolean }) {
@@ -161,8 +160,7 @@ export default function ProjectDeck({ project, scroller, backRef, onBack, inside
                 </div>
                 {shown && <DemoPlayer key={item.id} media={{
                   src: "/projects/demos/chapters/" + item.id + ".mp4",
-                  label: publicFeatureClips.has(item.id) ? "Public feature preview" :
-                    recordedWalkthroughs.has(item.id) ? "Website walkthrough" : "Illustrated walkthrough",
+                  label: recordedWalkthroughs.has(item.id) ? "Website walkthrough" : "Illustrated walkthrough",
                 }} title={item.title} running={inside}/>}
               </article>
             );

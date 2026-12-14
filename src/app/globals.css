@@ -724,8 +724,6 @@ body { isolation: isolate; overflow-x: clip; }
 .signature-orbits i { position:absolute; inset: 13% -5%; border:1px solid #dd8dca4d; border-radius:50%; transform:rotate(-20deg); }
 .signature-orbits i:nth-child(2) { inset: 5% 15%; transform:rotate(40deg); }
 .signature-orbits i:nth-child(3) { inset: -3% 7%; transform:rotate(66deg); border-style:dashed; opacity:.35; }
-.folio-marquee { overflow:hidden; border-block:1px solid #dba6db36; padding:1rem 0; background:#120d16bb; }
-.folio-marquee .marquee-track { animation-duration: 42s; animation-play-state:running; }
 .marquee-group { flex:none; min-width:100vw; display:flex; align-items:center; justify-content:space-around; }
 .marquee-group span { white-space:nowrap; display:inline-flex; align-items:center; gap:clamp(1.5rem,3vw,4rem); padding-right:clamp(1.5rem,3vw,4rem); font:500 .74rem/1.4 ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; color:#decfdf; }
 .marquee-group i { display:block; background:#e778c0; width:5px; height:5px; transform:rotate(45deg); }
@@ -1285,22 +1283,10 @@ html[data-intro="active"] .liquid-field {
 .orbit-project {border-radius:clamp(.6rem,1vw,1rem);transition:box-shadow .25s,filter .25s;}
 .orbit-project:is(:hover,:focus-visible){filter:brightness(1.18);box-shadow:0 0 0 2px #ffbbe3,0 0 24px #e961c27d;}
 .orbit-project img,.reel-image img {object-fit:contain;background:#120f16;}
-.build-dialog {display:none;position:absolute;z-index:4;min-width:65%;padding:1em 1.2em;border:1px solid #be86b7a8;border-radius:.7em;background:#160e20ee;box-shadow:0 .8em 3em #0008;font:500 clamp(.65rem,1.4vw,1.25rem)/1.6 monospace;color:#ffd2ed;}
-.build-dialog span {display:block;font-size:.7em;color:#ce9fda;border-bottom:1px solid #84507855;margin-bottom:.45em;}
-.build-dialog code {display:block;width:max-content;white-space:nowrap;overflow:hidden;}
 @media(prefers-reduced-motion:no-preference){
- .build-dialog {display:block;animation:terminal-cycle 8s infinite;}
- .build-dialog code {animation:type-first 8s steps(18,end) infinite;}
- .build-dialog code:last-child {animation-name:type-next;}
- .emblem-halo {animation:rim-turn 4s linear infinite;}
- .emblem-plate-core img {animation:reveal-mark 8s infinite;}
- @keyframes terminal-cycle {0%,44%,100%{opacity:0}6%,38%{opacity:1}}
- @keyframes type-first {0%,5%{clip-path:inset(0 100% 0 0)}23%,100%{clip-path:inset(0)}}
- @keyframes type-next {0%,23%{clip-path:inset(0 100% 0 0)}37%,100%{clip-path:inset(0)}}
- @keyframes reveal-mark {0%,38%{opacity:.12;filter:blur(4px)}46%,95%{opacity:1;filter:none}100%{opacity:.12}}
- .signature[data-scrolling] .build-dialog {visibility:hidden;}
- .signature[data-scrolling] .emblem-plate-core img {animation:none;opacity:1;}
+ .emblem-halo {animation:rim-turn 16s linear infinite;}
 }
+
 
 .portrait-scene .portrait-light {
   background:transparent;
@@ -1312,19 +1298,7 @@ html[data-intro="active"] .liquid-field {
   filter:brightness(.79) saturate(.88) drop-shadow(-5px 0 12px #ff388b68) drop-shadow(6px 0 16px #a753ff72);
 }
 .portrait-scene .portrait-light::after {background:none;}
-@supports (animation-timeline:view()) {
-  @media(prefers-reduced-motion:no-preference) {
-    main :is(h1,h2,h3,p,summary,.mail-line,.folio-link,.contact-github) {
-      animation: viewport-text linear both;
-      animation-timeline:view(block);
-      animation-range:entry 0% exit 100%;
-    }
-    @keyframes viewport-text {
-      0%,100% {filter:opacity(.38);}
-      22%,78% {filter:opacity(1);}
-    }
-  }
-}
+
 
 .portrait-copy > p:not(.folio-label) { font-size:clamp(1rem,1.16vw,1.22rem); line-height:1.65; }
 @media(min-width:900px){
