@@ -38,6 +38,7 @@ export default function IntroLoader() {
     arrowRef.current?.focus({ preventScroll: true });
 
     const complete = () => {
+      removeIntroListeners();
       document.documentElement.setAttribute("data-intro", "done");
       const w = window as Window & { __mhIntro?: boolean };
       delete w.__mhIntro;
@@ -175,12 +176,16 @@ export default function IntroLoader() {
     window.addEventListener("touchend", onTouchEnd, { passive: true });
     window.addEventListener("keydown", onKeyDown);
 
-    return () => {
-      observer.disconnect();
+    function removeIntroListeners() {
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchend", onTouchEnd);
       window.removeEventListener("keydown", onKeyDown);
+    }
+
+    return () => {
+      observer.disconnect();
+      removeIntroListeners();
       timelineRef.current?.kill();
       timelineRef.current = null;
       enterRef.current = () => {};

@@ -1,7 +1,7 @@
 .dialog {
   position:fixed;
   inset:0;
-  width:min(calc(100% - 1.5rem),58rem);
+  width:min(calc(100% - 1.3rem),63rem);
   max-height:calc(100dvh - 1.5rem);
   margin:auto;
   padding:0;
@@ -9,7 +9,7 @@
   overscroll-behavior:contain;
   border:1px solid #d6a3d05c;
   border-radius:1.25rem;
-  background:#17111c;
+  background:radial-gradient(ellipse at 85% 7%,#392841,transparent 55%),#18111e;
   color:#fdf3fb;
   box-shadow:0 24px 90px #060309d8;
 }
@@ -28,7 +28,7 @@
 }
 .close {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#f0cde7}
 .close:hover,.controls button:enabled:hover {background:#f4b7e31b}
-.stops {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 clamp(.85rem,3vw,1.5rem)}
+.stops {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 clamp(.85rem,3vw,1.5rem)}
 .stops button {min-height:44px;border-bottom:1px solid #e8c2e32b;color:#d2b8d1;font-size:.82rem}
 .stops [aria-current] {border-color:#f1acd8;color:#fff2fa}
 .scene {
@@ -36,7 +36,8 @@
   gap:clamp(.75rem,3vw,2.25rem);
   padding:clamp(1rem,4vw,2.5rem);
 }
-.dialog[open] .scene {animation:appear .38s cubic-bezier(.2,.75,.25,1) both}
+.dialog[open] .copy {animation:appear .38s cubic-bezier(.2,.75,.25,1) both}
+.dialog[open] .preview {animation:sceneIn .48s cubic-bezier(.2,.75,.25,1) both}
 .copy h3 {
   max-width:19ch;
   font:600 clamp(1.6rem,3.65vw,3rem)/1.02 var(--font-space),sans-serif;
@@ -54,14 +55,31 @@
   min-height:15.5rem;overflow:hidden;border:1px solid #e9c1e529;border-radius:.85rem;
   background:radial-gradient(ellipse at 60% 12%,#442944,transparent 79%),#1b1523;
 }
-.work,.skills {width:100%;margin:0;padding:1rem;list-style:none}
-.work {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
-.work li {
-  min-width:0;display:grid;align-content:center;justify-items:center;gap:.45rem;
-  padding:.7rem .3rem;border:1px solid #fce5fa23;border-radius:.65rem;
-  background:#201729;color:#f5deef;text-align:center;font-size:clamp(.67rem,1.25vw,.81rem);
+.skills {width:100%;margin:0;padding:1rem;list-style:none}
+.work {width:100%;padding:.55rem;display:grid;gap:.45rem}
+.workShot {
+  position:relative;isolation:isolate;
+  aspect-ratio:1.85;
+  overflow:hidden;
+  border-radius:.48rem;
+  border:1px solid #f5cae42c;
+  animation:sceneIn .4s ease-out both;
 }
-.work img {width:2.3rem;height:2.3rem;object-fit:contain}
+.workShot img {object-fit:cover;object-position:top center}
+.workShot figcaption {
+  position:absolute;inset:auto 0 0;
+  padding:.9rem .7rem .55rem;
+  background:linear-gradient(transparent,#150b18ed 75%);
+  color:#fff0fa;font-size:.81rem;font-weight:620;
+}
+.projectPicker {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem}
+.projectPicker button {
+  display:grid;place-items:center;
+  min-height:42px;border:1px solid #e4b4da2c;border-radius:.4rem;background:#2a1e31;
+}
+.projectPicker button[aria-pressed] {border-color:#fac9e46a}
+.projectPicker button[aria-pressed="true"] {border-color:#fec4eb;background:#684264}
+.projectPicker img {width:1.8rem;height:1.8rem;object-fit:contain}
 .skills {display:grid;gap:.5rem;max-width:23rem}
 .skills li {
   display:flex;gap:.6rem;align-items:center;padding:.55rem .35rem;border-bottom:1px solid #f7c7ec33;
@@ -79,16 +97,15 @@
 .controls button {min-height:44px;padding:0 .65rem;border-radius:.5rem;color:#fce5f7}
 .controls button:disabled {opacity:.4;cursor:default}
 @keyframes appear {from {opacity:0;transform:translateY(.45rem)}}
+@keyframes sceneIn {from {opacity:0;clip-path:inset(0 6% 0 0 round .75rem);transform:translateX(.35rem)}}
 @keyframes draw {from {stroke-dashoffset:1;opacity:.2}}
 @media (max-width:640px) {
   .scene {grid-template-columns:1fr;gap:.55rem}
   .preview {min-height:10rem}
   .portrait {height:10rem}
   .work,.skills {padding:.6rem}
-  .work li {padding:.4rem .25rem}
-  .work img {width:1.8rem;height:1.8rem}
   .ribbons {max-height:10rem}
 }
 @media (prefers-reduced-motion:reduce) {
-  .dialog[open],.dialog[open] .scene,.skills li,.ribbons path {animation:none}
+  .dialog[open],.dialog[open] .copy,.dialog[open] .preview,.workShot,.skills li,.ribbons path {animation:none}
 }

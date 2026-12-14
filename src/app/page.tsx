@@ -9,9 +9,10 @@ import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import CurriculumVitae from "@/components/CurriculumVitae";
+import Process from "@/components/Process";
+import Work from "@/components/Work";
 
 const cvPath = "/muhammad-hadi-cv.pdf";
-import Work from "@/components/Work";
 
 export default function Home() {
   const hasCv = existsSync(join(process.cwd(), "public", cvPath.slice(1)));
@@ -21,9 +22,10 @@ export default function Home() {
       <main id="main-content">
         <Hero hasCv={hasCv} />
         <Work />
-        <About />
         <Capabilities />
         <Approach />
+        <Process />
+        <About />
         <FAQ />
         {hasCv && <CurriculumVitae href={cvPath} />}
         <Contact />

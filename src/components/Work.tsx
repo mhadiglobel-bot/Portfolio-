@@ -181,8 +181,7 @@ export default function Work() {
       </div>
       {project && createPortal(
         <div ref={roomRef} className={styles.projectLayer} data-phase={phase} data-lenis-prevent onKeyDown={trapRoomFocus}
-          role="dialog" aria-modal={phase === "inside"} aria-label={project.name + " project details"}
-          inert={phase !== "inside"}>
+          role="dialog" aria-modal={phase === "inside"} aria-label={project.name + " project details"}>
           <ProjectDeck project={project} scroller={roomRef} onBack={returnToGallery} backRef={backRef} inside={phase === "inside"}/>
         </div>, document.body
       )}

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import { projects } from "@/lib/projects";
 import ProjectLogo from "./ProjectLogo";
+import RollingText from "./RollingText";
 import styles from "./PortfolioTour.module.css";
 
 const stops = [
@@ -20,6 +21,10 @@ const stops = [
     description: "Watch short pieces of code turn into ribbons, particle fields and other animated studies.",
   },
   {
+    label: "Process", title: "Move from a brief to a release", href: "#process",
+    description: "See the steps I use to turn an early idea into a tested website or application.",
+  },
+  {
     label: "About", title: "Meet Muhammad Hadi", href: "#about",
     description: "I design and develop websites, storefronts and web apps. My work spans the first prototype, the data behind it and the release.",
   },
@@ -30,10 +35,13 @@ const skillPreview = ["UI/UX Design", "Full-Stack Development", "Database Manage
 export default function PortfolioTour() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState(0);
+  const [selectedProject, setSelectedProject] = useState(0);
   const stop = stops[active];
+  const projectPreview = projects[selectedProject];
 
   function open() {
     setActive(0);
+    setSelectedProject(0);
     dialog.current?.showModal();
   }
 
@@ -51,7 +59,7 @@ export default function PortfolioTour() {
       </button>
       <dialog ref={dialog} className={styles.dialog} aria-labelledby="portfolio-tour-title" data-lenis-prevent
         onKeyDown={event => {
-          if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          if ((event.target instanceof HTMLElement && event.target.closest("[data-project-picker]")) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
           if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
             event.preventDefault();
             goTo(active + (event.key === "ArrowRight" ? 1 : -1));
@@ -72,7 +80,7 @@ export default function PortfolioTour() {
         <article className={styles.scene} key={stop.href}>
           <div className={styles.copy}>
             <div aria-live="polite">
-              <h3>{stop.title}</h3>
+              <h3><RollingText>{stop.title}</RollingText></h3>
               <p>{stop.description}</p>
             </div>
             <a className={styles.visit} href={stop.href} onClick={() => dialog.current?.close()}>
@@ -81,11 +89,21 @@ export default function PortfolioTour() {
           </div>
           <div className={styles.preview}>
             {stop.label === "Work" && (
-              <ul className={styles.work}>
-                {projects.map(project => (
-                  <li key={project.wordmark}><ProjectLogo project={project} /><span>{project.name}</span></li>
-                ))}
-              </ul>
+              <div className={styles.work}>
+                <figure className={styles.workShot} key={projectPreview.wordmark}>
+                  <Image src={projectPreview.image} alt={projectPreview.name + " interface"} fill
+                    sizes="(max-width: 640px) 82vw, 420px" />
+                  <figcaption>{projectPreview.name}</figcaption>
+                </figure>
+                <div className={styles.projectPicker} data-project-picker aria-label="Choose a project preview" role="group">
+                  {projects.map((project, index) => (
+                    <button key={project.wordmark} type="button" aria-label={project.name}
+                      aria-pressed={selectedProject === index} onClick={() => setSelectedProject(index)}>
+                      <ProjectLogo project={project} />
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
             {stop.label === "Skills" && (
               <ul className={styles.skills}>
@@ -98,6 +116,13 @@ export default function PortfolioTour() {
                   <path key={row} pathLength="1" d={`M8 ${48 + row * 6} C110 ${38 + row * 9} 182 ${187 - row * 9} 312 ${154 - row * 7}`} />
                 ))}
               </svg>
+            )}
+            {stop.label === "Process" && (
+              <ol className={styles.skills}>
+                {["Design the flow", "Build and connect", "Test and ship"].map(step => (
+                  <li key={step}><span aria-hidden="true" />{step}</li>
+                ))}
+              </ol>
             )}
             {stop.label === "About" && (
               <Image className={styles.portrait} src="/hadi-cutout.webp" alt="Muhammad Hadi" width={320} height={320} />

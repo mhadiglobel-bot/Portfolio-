@@ -154,43 +154,39 @@
 }
 .gate[data-open] .arch::after {opacity:1}
 @media(hover:hover) {
-  .gate:not([data-open]):is(:hover,:has(:focus-visible)) .doorLeaf {transform:rotateY(15deg)}
+  .gate:not([data-open]):is(:hover,:has(:focus-visible)) .doorLeaf {transform:rotateY(9deg)}
   .gate:hover .portalInside {opacity:.24}
   .gate:hover .arch::after {opacity:.85}
   .gate:hover .handle::after {transform:rotate(-19deg)}
   .gallery[data-phase=idle] .gates:has(.gate:hover) .gate:not(:hover),
-  .gallery[data-phase=idle] .gates:not(:has(.gate:hover)):has(:focus-visible) .gate:not(:has(:focus-visible)) {opacity:0}
+  .gallery[data-phase=idle] .gates:not(:has(.gate:hover)):has(:focus-visible) .gate:not(:has(:focus-visible)) {opacity:.44}
 }
 .gallery {
   transform-origin:var(--focus-x,50%) var(--focus-y,50%);
   transition:opacity .48s ease,transform .62s cubic-bezier(.22,.67,.3,1);
 }
 .gallery[data-phase=opening],.gallery[data-phase=inside] {
-  opacity:0;transform:scale(1.13);transition-delay:.12s;pointer-events:none;
+  opacity:0;transform:scale(1.045);transition-delay:.21s;pointer-events:none;
 }
 .gallery[data-phase=closing] {pointer-events:none}
 .gate[data-open] .doorLeaf {transition-duration:.53s}
 .projectLayer {
   position:fixed;inset:0;z-index:70;
-  overflow:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;
+  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable;
   color:#fcf0fa;
   background:radial-gradient(ellipse at 25% 15%,#4e245a8a,transparent 58%),#110a18;
   opacity:1;
   transition:opacity .52s cubic-bezier(.25,.5,.28,1),transform .6s cubic-bezier(.2,.7,.3,1);
 }
-.projectLayer[data-phase=opening] {animation:projectEnter .64s .05s cubic-bezier(.23,.61,.25,1) both}
+.projectLayer[data-phase=opening] {animation:projectEnter .43s .25s cubic-bezier(.2,.7,.24,1) both}
 .projectLayer[data-phase=closing] {opacity:0;transform:translateY(8px) scale(.994);pointer-events:none}
-@keyframes projectEnter {from{opacity:0;transform:translateY(17px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes projectEnter {from{opacity:0;transform:translateY(9px) scale(.995)}to{opacity:1;transform:none}}
 @media(max-width:760px) {
   .gates {
-    width:100%;
-    grid-template-columns:repeat(4,clamp(132px,43vw,210px));
-    overflow-x:auto;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    width:min(100%,32rem);
     padding:1rem max(1.25rem,5vw) 1.1rem;
-    scroll-snap-type:x proximity;
-    scroll-padding-inline:max(1.25rem,5vw);
   }
-  .gate {scroll-snap-align:start}
   .gallery {min-height:85svh;padding-top:6rem}
 }
 @media(prefers-reduced-motion:reduce) {
@@ -232,3 +228,10 @@
 }
 
 .gate[data-open] .portalInside {opacity:1}
+
+@media (max-width:760px) {
+  .arch {aspect-ratio:.79}
+  .gates {gap:1.2rem 1rem}
+  .plate {inset:23% 8% auto}
+  .logoBox {height:clamp(26px,7vw,44px)}
+}

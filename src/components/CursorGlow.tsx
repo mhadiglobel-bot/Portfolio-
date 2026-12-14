@@ -150,9 +150,12 @@ export default function CursorGlow(){
     lastMove=now;
     if(!frame)frame=requestAnimationFrame(draw);
    }
-   function touch(e:TouchEvent){const t=e.touches[0];if(t)track(t.clientX,t.clientY);}
+   function touch(e:TouchEvent){
+    if(e.target instanceof Element && e.target.closest("[data-lenis-prevent]")) return;
+    const t=e.touches[0];if(t)track(t.clientX,t.clientY);
+   }
    function move(e:PointerEvent){
-    if(e.pointerType==="touch")return;
+    if(e.pointerType==="touch" || (e.target instanceof Element && e.target.closest("[data-lenis-prevent]")))return;
     track(e.clientX,e.clientY);
     const card=e.target instanceof Element?e.target.closest<HTMLElement>(".card-hover,.reel-image"):null;
     if(card!==lit){lit?.removeAttribute("data-lit");card?.setAttribute("data-lit","");lit=card;}

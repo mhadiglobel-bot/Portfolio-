@@ -1,0 +1,20 @@
+.section {padding-block:clamp(2.8rem,7vw,5.8rem);scroll-margin-top:4.5rem}
+.section h2 {font:540 clamp(2.4rem,5.4vw,5.25rem)/1 var(--font-space),sans-serif;letter-spacing:-.064em}
+.section em {font:italic 400 1.04em/1 var(--font-instrument),serif;color:#eeb0dd}
+.cards {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(.65rem,2vw,1.45rem);margin:clamp(1.2rem,3vw,2.25rem) 0 0;padding:0;list-style:none;
+}
+.card {
+  border:1px solid #efc4e630;
+  border-top-color:#ffd6f352;
+  border-radius:1rem;
+  padding:clamp(1rem,2.9vw,2.15rem);
+  background:linear-gradient(142deg,#49314a7d,#21182baa 70%,#1b1621b0);
+  box-shadow:0 12px 31px #09060d38,inset 0 1px #f9d9f213;
+  backdrop-filter:blur(12px);
+}
+.card svg {color:#f7b6dd;margin-bottom:.75rem}
+.card h3 {font:620 clamp(1.2rem,2vw,1.65rem)/1.08 var(--font-space),sans-serif;letter-spacing:-.04em}
+.card p {margin-top:.48rem;color:#e3cfe1;font-size:.92rem;line-height:1.55}
+@media (max-width:680px) {.cards {grid-template-columns:1fr}}

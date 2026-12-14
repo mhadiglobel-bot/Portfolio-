@@ -3,148 +3,64 @@
 import { useEffect, useState } from "react";
 import styles from "./LocalClock.module.css";
 
-type Mode = "flip" | "analog";
-type Reading = { now: Date; previous: Date };
-const units = ["Hours", "Minutes", "Seconds"];
-const weekdays = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+const units = ["Hours", "Minutes", "Seconds"] as const;
 const ticks = Array.from({ length: 60 }, (_, index) => index);
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  weekday: "short", day: "numeric", month: "short", year: "numeric",
+  weekday: "long", day: "numeric", month: "long", year: "numeric",
 });
-
-function clockParts(date?: Date, twelveHour = false) {
-  return date ? [twelveHour ? date.getHours() % 12 || 12 : date.getHours(), date.getMinutes(), date.getSeconds()] : [null, null, null];
-}
-
-function pair(value: number | null) {
-  return value === null ? "––" : String(value).padStart(2, "0");
-}
-
-function Digit({ value, old }: { value: string; old: string }) {
-  const changed = old !== value && old !== "–";
-  return (
-    <span className={styles.flipDigit}>
-      <span className={styles.number}>{value}</span>
-      {changed && <span key={old + value} className={styles.flaps}>
-        <span className={styles.oldTop}><span>{old}</span></span>
-        <span className={styles.oldBottom}><span>{old}</span></span>
-        <span className={styles.newBottom}><span>{value}</span></span>
-      </span>}
-    </span>
-  );
-}
-
-function FlipClock({ reading }: { reading: Reading | null }) {
-  const current = clockParts(reading?.now, true);
-  const previous = clockParts(reading?.previous, true);
-  return (
-    <div className={styles.units} aria-hidden="true">
-      {current.map((value, unit) => {
-        const old = pair(previous[unit]);
-        return (
-          <div className={styles.unit} key={units[unit]}>
-            <div className={styles.instrument}>
-              <span className={styles.flipTile}>
-                {Array.from(pair(value), (digit, index) => <Digit key={index} value={digit} old={old[index]} />)}
-              </span>
-            </div>
-            <span className={styles.unitName}>{units[unit]}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-function AnalogClock({ now, time }: { now?: Date; time: string }) {
-  const seconds = now?.getSeconds() ?? 0;
-  const minutes = (now?.getMinutes() ?? 0) + seconds / 60;
-  const hours = ((now?.getHours() ?? 0) % 12) + minutes / 60;
-
-  return (
-    <time className={styles.analog} dateTime={now?.toISOString()} aria-label={now ? "Local time " + time : "Local time"}>
-      <svg viewBox="0 0 240 240" aria-hidden="true">
-        <circle className={styles.face} cx="120" cy="120" r="115" />
-        <circle className={styles.rim} cx="120" cy="120" r="109" />
-        {ticks.map((index) => (
-          <line key={index} x1="120" y1="16" x2="120" y2={index % 5 === 0 ? 26 : 20}
-            transform={`rotate(${index * 6} 120 120)`} data-major={index % 5 === 0 || undefined} />
-        ))}
-        <g className={styles.numerals}>
-          <text x="120" y="47">12</text>
-          <text x="198" y="125">3</text>
-          <text x="120" y="203">6</text>
-          <text x="42" y="125">9</text>
-        </g>
-        {now && <g className={styles.hands}>
-          <line className={styles.hour} x1="120" y1="120" x2="120" y2="76" transform={`rotate(${hours * 30} 120 120)`} />
-          <line className={styles.minute} x1="120" y1="120" x2="120" y2="57" transform={`rotate(${minutes * 6} 120 120)`} />
-          <line className={styles.second} x1="120" y1="138" x2="120" y2="33" transform={`rotate(${seconds * 6} 120 120)`} />
-          <circle className={styles.hub} cx="120" cy="120" r="4" />
-        </g>}
-      </svg>
-    </time>
-  );
-}
+const pair = (value?: number) => value === undefined ? "––" : String(value).padStart(2, "0");
 
 export default function LocalClock() {
-  const [reading, setReading] = useState<Reading | null>(null);
-  const [mode, setMode] = useState<Mode>("flip");
+  const [now, setNow] = useState<Date>();
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>;
     function tick() {
-      const now = new Date();
-      setReading(last => ({ now, previous: last?.now ?? now }));
-      timer = setTimeout(tick, 1000 - now.getMilliseconds() + 8);
+      const date = new Date();
+      setNow(date);
+      timer = setTimeout(tick, 1000 - date.getMilliseconds() + 8);
     }
+
     tick();
     return () => clearTimeout(timer);
   }, []);
 
-  const now = reading?.now;
-  const date = now ? dateFormat.format(now) : "Local date";
-  const weekday = now ? weekdays[(now.getDay() + 6) % 7] : "–––";
+  const hours = now?.getHours();
+  const values = [hours === undefined ? undefined : hours % 12 || 12, now?.getMinutes(), now?.getSeconds()];
   const dateISO = now ? [now.getFullYear(), pair(now.getMonth() + 1), pair(now.getDate())].join("-") : undefined;
-  const time = clockParts(now).map(pair).join(":");
+  const period = hours === undefined ? "" : hours < 12 ? "AM" : "PM";
+  const reading = values.map(pair).join(":") + " " + period;
 
   return (
-    <section className={styles.clock} id="local-clock" aria-label="Local clock">
-      <div className="container-x">
-        <header className={styles.header}>
-          <time className={styles.date} dateTime={dateISO} aria-label={date}>
-            <span className={styles.weekday} aria-hidden="true">{weekday}</span>
-            <span className={styles.dateDigits} aria-hidden="true">
-              <span className={styles.year}>{now?.getFullYear() ?? "––––"}</span>
-              <span>{pair(now?.getDate() ?? null)}<i>/</i>{pair(now ? now.getMonth() + 1 : null)}</span>
-            </span>
-          </time>
-          <button type="button" role="switch" aria-label="Analog clock" aria-checked={mode === "analog"}
-            className={styles.switch} onClick={() => setMode(current => current === "flip" ? "analog" : "flip")}>
-            <span>Flip</span><span className={styles.switchTrack} aria-hidden="true"><i /></span><span>Analog</span>
-          </button>
-        </header>
-        <div className={styles.status}>
-          {mode === "flip" ? (
-            <>
-              <div className={styles.readoutGroup}>
-                <span>24H</span>
-                <time className={styles.readout} dateTime={now?.toISOString()} aria-label={time}>
-                  {Array.from(time, (char, index) => <span key={index} aria-hidden="true"><b key={char}>{char}</b></span>)}
-                </time>
-              </div>
-              <span className={styles.period} aria-label={now ? "12-hour clock, " + (now.getHours() >= 12 ? "PM" : "AM") : "12-hour clock"}>
-                <span data-active={now && now.getHours() < 12 || undefined}>AM</span>
-                <span data-active={now && now.getHours() >= 12 || undefined}>PM</span>
+    <section className={styles.clock} id="local-clock" aria-labelledby="local-clock-title">
+      <div className={`container-x ${styles.layout}`}>
+        <div className={styles.context}>
+          <h2 id="local-clock-title">Local time</h2>
+          <time dateTime={dateISO}>{now ? dateFormat.format(now) : "Local date"}</time>
+        </div>
+        <time className={styles.units} dateTime={now?.toISOString()} aria-label={reading}>
+          {units.map((unit, index) => {
+            const value = values[index];
+            const count = value === undefined ? 0 : index === 0 ? value * 5 : value;
+            return (
+              <span className={styles.unit} key={unit} aria-hidden="true">
+                <span className={styles.face}>
+                  <svg viewBox="0 0 180 180" aria-hidden="true">
+                    <circle cx="90" cy="90" r="87" className={styles.rim} />
+                    <circle cx="90" cy="90" r="66" className={styles.innerRim} />
+                    {ticks.map(tick => <line key={tick} x1="90" y1="8" x2="90"
+                      y2={tick % 5 === 0 ? 20 : 15} transform={`rotate(${tick * 6} 90 90)`}
+                      data-major={tick % 5 === 0 || undefined} data-lit={tick < count || undefined}
+                      data-tip={tick === count - 1 || undefined} />)}
+                  </svg>
+                  <span className={styles.value}>{pair(value)}</span>
+                  {index === 0 && <span className={styles.period}>{period}</span>}
+                </span>
+                <span className={styles.unitName}>{unit}</span>
               </span>
-            </>
-          ) : <span className={styles.statusLabel}>Local time</span>}
-        </div>
-        <div className={styles.stage}>
-          <div className={styles.layout} key={mode}>
-            {mode === "analog" ? <AnalogClock now={now} time={time} /> : <FlipClock reading={reading} />}
-          </div>
-        </div>
+            );
+          })}
+        </time>
       </div>
     </section>
   );
