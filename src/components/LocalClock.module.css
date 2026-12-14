@@ -1,41 +1,101 @@
-.clock {padding-block:clamp(2rem,4.5vw,3.9rem);scroll-margin-top:4.5rem}
-.layout {
-  display:grid;
-  grid-template-columns:minmax(0,.64fr) minmax(0,1.36fr);
-  align-items:center;
-  gap:clamp(.9rem,6vw,5rem);
-  padding-block:clamp(1rem,3vw,2.55rem);
-  border-block:1px solid #e6ade72c;
+.clock {
+  padding-block:clamp(3rem,8vw,7.25rem);
+  border-top:1px solid #d795ca26;
+  color:#fcebf9;
+  scroll-margin-top:4rem;
 }
-.context h2 {font:560 clamp(1.7rem,3vw,2.9rem)/1 var(--font-space),sans-serif;letter-spacing:-.05em}
-.context time {display:block;margin-top:.5rem;color:#e0c9df;font-size:clamp(.78rem,1vw,.93rem)}
+.header {display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.date {
+  display:flex;align-items:flex-end;gap:clamp(.65rem,2.2vw,1.8rem);
+  font-family:var(--font-space),sans-serif;font-variant-numeric:tabular-nums;
+}
+.weekday {
+  color:#ffeafb;font-size:clamp(2.3rem,7.1vw,7rem);font-weight:650;
+  letter-spacing:-.075em;line-height:.82;
+}
+.dateDigits {
+  display:grid;gap:.27rem;color:#f4c5ed;
+  font-size:clamp(.95rem,2.5vw,2.1rem);line-height:1;font-weight:550;
+  animation:readoutIn .45s ease-out both;
+}
+.dateDigits i {padding-inline:.13em;color:#c97ba9;font-style:normal}
+.year {font:500 .51em/1 ui-monospace,monospace;letter-spacing:.11em;color:#ecc9eb}
+.status {
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem 1.5rem;
+  margin-top:clamp(1.25rem,3.5vw,2.6rem);padding-bottom:.8rem;
+  border-bottom:1px solid #e3a3d845;
+}
+.readout {
+  display:flex;color:#f9d6ee;
+  font:600 clamp(.87rem,2vw,1.55rem)/1.13 ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.readout span {display:block;overflow:hidden}
+.readout b {display:block;animation:readoutIn .38s cubic-bezier(.2,.72,.28,1) both}
+@keyframes readoutIn {from {opacity:0;transform:translateY(45%)} to {opacity:1;transform:none}}
+.readoutGroup,.period {display:flex;align-items:center;gap:.65rem}
+.readoutGroup > span {font:600 .65rem ui-monospace,monospace;color:#d8b4d8;letter-spacing:.1em}
+.readoutGroup .readout {padding:.48rem .68rem;border:1px solid #d99ad449;border-radius:7px;background:#25132e80}
+.period {gap:.15rem;padding:.2rem;border:1px solid #c38ac34b;border-radius:8px;color:#baa5bc;font:600 .78rem ui-monospace,monospace}
+.period span {padding:.36rem .58rem;border-radius:5px;transition:background .35s,color .35s}
+.period [data-active] {color:#fff2fd;background:linear-gradient(110deg,#6a2e62,#512f79)}
+.stage {position:relative;isolation:isolate;overflow:clip}
+.layout {padding:clamp(1.45rem,4vw,3.2rem) 0 clamp(.8rem,2vw,1.5rem)}
 .units {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(.35rem,2.2vw,1.55rem);
-  width:min(100%,34rem);
-  justify-self:end;
+  gap:clamp(.56rem,5vw,4.5rem);max-width:65rem;margin-inline:auto;
 }
-.unit {display:grid;gap:.48rem;text-align:center;--ring:#f296ca}
-.unit:nth-child(2) {--ring:#b9a1ff}
-.unit:nth-child(3) {--ring:#f0ace4}
-.face {
-  display:grid;place-items:center;position:relative;aspect-ratio:1;container-type:inline-size;
-  border-radius:50%;
-  background:radial-gradient(circle at 36% 28%,#3d263d,#1c1526 66%);
-  box-shadow:inset 0 0 0 1px #efb6de24,0 7px 16px #09050e65;
+.unit {display:grid;gap:clamp(.35rem,1.15vw,.95rem);min-width:0;text-align:center;container-type:inline-size}
+.instrument {position:relative;aspect-ratio:1;display:grid;place-items:center}
+.unitName {
+  font:550 clamp(.6rem,1.22vw,.92rem)/1.2 ui-monospace,monospace;
+  color:#e7bedf;letter-spacing:.09em;text-transform:uppercase;
 }
-.face svg {position:absolute;inset:0;width:100%;height:100%}
-.rim,.innerRim {fill:none;stroke:#dfb4e05e}
-.innerRim {stroke:#dfb4e02a}
-.face line {stroke:#ebc2e34c;stroke-width:1.45;stroke-linecap:round;transition:stroke .32s ease}
-.face [data-major] {stroke:#ebc2e37a;stroke-width:1.9}
-.face [data-lit] {stroke:var(--ring)}
-.face [data-tip] {stroke:#ffe9f7;stroke-width:2.25}
-.value {color:#fff1f9;font:600 34cqi/1 var(--font-space),sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
-.period {position:absolute;top:67%;color:#edbeeb;font:550 8cqi/1 ui-monospace,monospace}
-.unitName {color:#e9cfe5;font-size:clamp(.66rem,1vw,.81rem)}
-@media (max-width:650px) {
-  .layout {grid-template-columns:1fr;gap:.9rem}
-  .units {justify-self:start;width:min(100%,24rem)}
+.dialRing {
+  position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle,#21102b87,transparent 65%);
 }
-@media (prefers-reduced-motion:reduce) {.face line {transition:none}}
+.dialRing svg {display:block;width:100%;height:100%;overflow:visible}
+.outerRim,.innerRim {fill:none;stroke:#d2a0e540;stroke-width:.65}
+.innerRim {stroke:#c490d52e}
+.dialRing line {
+  stroke:#c994d332;stroke-width:1.4;stroke-linecap:round;
+  transition:stroke .3s;
+}
+.dialRing [data-major] {stroke:#edb5ef60;stroke-width:1.8}
+.dialRing [data-active] {stroke:#fd92d1}
+.unit:nth-child(2) .dialRing [data-active] {stroke:#d4a0ff}
+.unit:nth-child(3) .dialRing [data-active] {stroke:#ee9cf1}
+.dialRing [data-tip] {stroke:#fff0fc;stroke-width:2.1}
+.dialDigits {position:relative;width:48%;height:41%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12%}
+.dialDigit {position:relative;overflow:hidden}
+.dialDigit > span,.segments {position:absolute;inset:0;display:block}
+.segments i {position:absolute;display:block;background:#f59cd608}
+.segments [data-lit] {background:linear-gradient(150deg,#fff1fb 7%,#ffbade 48%,#ff8bce)}
+.unit:nth-child(2) .segments [data-lit] {background:linear-gradient(150deg,#fff1ff 7%,#e5baff 48%,#c88bff)}
+.segments :is([data-segment="a"],[data-segment="g"],[data-segment="d"]) {
+  left:15%;width:70%;height:8%;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);
+}
+.segments [data-segment="a"] {top:0}
+.segments [data-segment="g"] {top:46%}
+.segments [data-segment="d"] {bottom:0}
+.segments :is([data-segment="b"],[data-segment="c"],[data-segment="e"],[data-segment="f"]) {
+  width:14%;height:42%;clip-path:polygon(50% 0,100% 9%,100% 91%,50% 100%,0 91%,0 9%);
+}
+.segments :is([data-segment="b"],[data-segment="c"]) {right:0}
+.segments :is([data-segment="e"],[data-segment="f"]) {left:0}
+.segments :is([data-segment="b"],[data-segment="f"]) {top:5%}
+.segments :is([data-segment="c"],[data-segment="e"]) {bottom:5%}
+.dialNew {animation:dialIn .21s cubic-bezier(.19,.75,.25,1) .10s both}
+.dialOld {animation:dialOut .10s ease-in both}
+@keyframes dialIn {from {opacity:0;transform:translateY(13%)}}
+@keyframes dialOut {to {opacity:0;transform:translateY(-13%)}}
+@media (max-width:420px) {.status {flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce) {
+  .dialRing line,.period span {transition:none}
+  .dialOld {display:none}
+  .dialNew,.readout b,.dateDigits {animation:none}
+}
+.unit:nth-child(3) .dialRing [data-tip] {animation:tickAccent .65s ease-out}
+@keyframes tickAccent {from {stroke:#ffa1dc} to {stroke:#fff0fc}}
+@media (prefers-reduced-motion:reduce) {.unit:nth-child(3) .dialRing [data-tip] {animation:none}}

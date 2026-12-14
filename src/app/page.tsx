@@ -22,10 +22,10 @@ export default function Home() {
       <main id="main-content">
         <Hero hasCv={hasCv} />
         <Work />
+        <About />
         <Capabilities />
         <Approach />
         <Process />
-        <About />
         <FAQ />
         {hasCv && <CurriculumVitae href={cvPath} />}
         <Contact />

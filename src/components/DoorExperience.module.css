@@ -159,28 +159,39 @@
   .gate:hover .arch::after {opacity:.85}
   .gate:hover .handle::after {transform:rotate(-19deg)}
   .gallery[data-phase=idle] .gates:has(.gate:hover) .gate:not(:hover),
-  .gallery[data-phase=idle] .gates:not(:has(.gate:hover)):has(:focus-visible) .gate:not(:has(:focus-visible)) {opacity:.44}
+  .gallery[data-phase=idle] .gates:not(:has(.gate:hover)):has(:focus-visible) .gate:not(:has(:focus-visible)) {opacity:0}
 }
 .gallery {
   transform-origin:var(--focus-x,50%) var(--focus-y,50%);
   transition:opacity .48s ease,transform .62s cubic-bezier(.22,.67,.3,1);
 }
-.gallery[data-phase=opening],.gallery[data-phase=inside] {
-  opacity:0;transform:scale(1.045);transition-delay:.21s;pointer-events:none;
+.gallery[data-phase=opening] {
+  opacity:0;transform:scale(1.13);transition-delay:.3s;pointer-events:none;
 }
+.gallery[data-phase=inside] {opacity:0;transform:scale(1.13);pointer-events:none}
 .gallery[data-phase=closing] {pointer-events:none}
-.gate[data-open] .doorLeaf {transition-duration:.53s}
+.gallery[data-phase=opening] .gate:not([data-open]) {opacity:0}
+.gallery[data-phase=closing] .gate {opacity:1}
+.gallery[data-phase=closing] .gate:not([data-open]) .doorLeaf {transition-duration:.64s}
+.gate[data-open] .doorLeaf {transition-duration:.6s}
 .projectLayer {
   position:fixed;inset:0;z-index:70;
-  overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-gutter:stable;
+  overflow:hidden;overscroll-behavior:contain;
   color:#fcf0fa;
   background:radial-gradient(ellipse at 25% 15%,#4e245a8a,transparent 58%),#110a18;
-  opacity:1;
-  transition:opacity .52s cubic-bezier(.25,.5,.28,1),transform .6s cubic-bezier(.2,.7,.3,1);
 }
-.projectLayer[data-phase=opening] {animation:projectEnter .43s .25s cubic-bezier(.2,.7,.24,1) both}
-.projectLayer[data-phase=closing] {opacity:0;transform:translateY(8px) scale(.994);pointer-events:none}
-@keyframes projectEnter {from{opacity:0;transform:translateY(9px) scale(.995)}to{opacity:1;transform:none}}
+.projectLayer[data-phase=opening] {animation:projectEnter .56s .27s cubic-bezier(.28,.54,.2,1) both}
+.projectLayer[data-phase=closing] {animation:projectExit .76s cubic-bezier(.52,.05,.72,.72) both;pointer-events:none}
+@keyframes projectEnter {
+  from {opacity:.08;clip-path:circle(0 at var(--portal-x) var(--portal-y))}
+  35% {opacity:1}
+  to {opacity:1;clip-path:circle(150vmax at var(--portal-x) var(--portal-y))}
+}
+@keyframes projectExit {
+  from {opacity:1;clip-path:circle(150vmax at var(--portal-x) var(--portal-y))}
+  78% {opacity:1}
+  to {opacity:0;clip-path:circle(0 at var(--portal-x) var(--portal-y))}
+}
 @media(max-width:760px) {
   .gates {
     grid-template-columns:repeat(2,minmax(0,1fr));
@@ -209,16 +220,26 @@
 .summary li {display:flex;gap:.55rem;align-items:baseline}
 .summary li::before {content:"";flex:0 0 5px;height:5px;border-radius:50%;background:#f0a8d5;transform:translateY(-2px)}
 .hoverSummary {display:none}
+.previewWord {white-space:nowrap}
+@keyframes typeGlyph {from {opacity:0} to {opacity:1}}
+@media (prefers-reduced-motion:no-preference) {
+  .gallery[data-phase=idle] .gate:hover .hoverSummary .previewGlyph,
+  .gallery[data-phase=idle] .gate:hover .hoverSummary li::before,
+  .gallery[data-phase=idle] .gates:not(:has(.gate:hover)) .gate:has(:focus-visible) .hoverSummary .previewGlyph,
+  .gallery[data-phase=idle] .gates:not(:has(.gate:hover)) .gate:has(:focus-visible) .hoverSummary li::before {
+    animation:typeGlyph 34ms ease-out calc(145ms + var(--type-delay)) both;
+  }
+}
 @media(min-width:980px) and (hover:hover) {
   .hoverSummary {
     display:block;position:absolute;z-index:4;
     left:calc(100% + clamp(1.25rem,3vw,3.8rem));top:50%;
     width:clamp(246px,25vw,350px);
     opacity:0;visibility:hidden;pointer-events:none;
-    transform:translate(-7px,-50%);
+    transform:translate(-1.35rem,-50%);
     transition:opacity .36s ease,transform .36s ease,visibility .36s;
   }
-  .gate:nth-child(n+3) .hoverSummary {left:auto;right:calc(100% + clamp(1.25rem,3vw,3.8rem));transform:translate(7px,-50%)}
+  .gate:nth-child(n+3) .hoverSummary {left:auto;right:calc(100% + clamp(1.25rem,3vw,3.8rem));transform:translate(1.35rem,-50%)}
   .gallery[data-phase=idle] .gate:is(:hover,:focus-visible,:has(:focus-visible)) {z-index:4}
   .gallery[data-phase=idle] .gate:hover .hoverSummary,
   .gallery[data-phase=idle] .gates:not(:has(.gate:hover)) .gate:has(:focus-visible) .hoverSummary {opacity:1;visibility:visible;transform:translate(0,-50%)}
