@@ -73,18 +73,4 @@ export const projects: Project[] = [
     year: "2026",
     accent: "#818cf8",
   },
-  {
-    index: "05",
-    name: "Genzio AI",
-    wordmark: "GZ",
-    tagline: "AI outreach automation",
-    category: "AI / Product engineering",
-    description:
-      "A cold-outreach automation platform that turns inboxes, leads and follow-up sequences into one visual workflow — built to feel fast, clear and effortless.",
-    href: "https://genzioai.vercel.app",
-    image: "/projects/genzioai.jpg",
-    tags: ["AI SaaS", "Automation", "Product"],
-    year: "2026",
-    accent: "#c084fc",
-  },
 ];

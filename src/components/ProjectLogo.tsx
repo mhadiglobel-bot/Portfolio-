@@ -8,7 +8,6 @@ const marks: Record<string,string> = {
   "Alden Rovell": "/projects/brands/alden.png",
   "Rank Ur Business": "/projects/brands/rank.png",
   "Mirfaq International": "/projects/brands/mirfaq.png",
-  "Genzio AI": "/projects/brands/genzio.png",
 };
 
 export default function ProjectLogo({project,className = ""}: {project: Project; className?: string}) {

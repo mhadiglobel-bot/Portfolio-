@@ -10,7 +10,8 @@ const links = [
   { href: "#about", label: "About" },
 ];
 
-export default function Header() {
+export default function Header({ hasCv }: { hasCv: boolean }) {
+  const navigation = hasCv ? [...links, { href: "#cv", label: "CV" }] : links;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -45,7 +46,7 @@ export default function Header() {
           </a>
 
           <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
-            {links.map((link) => (
+            {navigation.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
@@ -108,7 +109,7 @@ export default function Header() {
           className="container-x flex h-full flex-col justify-center gap-2 pb-16"
           aria-label="Mobile"
         >
-          {links.map((link, index) => (
+          {navigation.map((link, index) => (
             <a
               key={link.href}
               href={link.href}

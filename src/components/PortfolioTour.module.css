@@ -1,0 +1,94 @@
+.dialog {
+  position:fixed;
+  inset:0;
+  width:min(calc(100% - 1.5rem),58rem);
+  max-height:calc(100dvh - 1.5rem);
+  margin:auto;
+  padding:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:1px solid #d6a3d05c;
+  border-radius:1.25rem;
+  background:#17111c;
+  color:#fdf3fb;
+  box-shadow:0 24px 90px #060309d8;
+}
+:global(html):has(.dialog[open]) {overflow:hidden}
+.dialog::backdrop {background:#09050ddb;backdrop-filter:blur(9px)}
+.dialog[open] {animation:appear .36s cubic-bezier(.2,.75,.25,1) both}
+.header,.controls {
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  padding:.6rem clamp(.85rem,3vw,1.5rem);
+}
+.header {border-bottom:1px solid #e8c2e31c}
+.header h2 {font:600 1rem var(--font-space),sans-serif}
+.dialog button {cursor:pointer}
+.dialog button:focus-visible,.dialog a:focus-visible {
+  outline:2px solid #f3adda;outline-offset:2px;border-radius:.35rem;
+}
+.close {display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#f0cde7}
+.close:hover,.controls button:enabled:hover {background:#f4b7e31b}
+.stops {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0 clamp(.85rem,3vw,1.5rem)}
+.stops button {min-height:44px;border-bottom:1px solid #e8c2e32b;color:#d2b8d1;font-size:.82rem}
+.stops [aria-current] {border-color:#f1acd8;color:#fff2fa}
+.scene {
+  display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  gap:clamp(.75rem,3vw,2.25rem);
+  padding:clamp(1rem,4vw,2.5rem);
+}
+.dialog[open] .scene {animation:appear .38s cubic-bezier(.2,.75,.25,1) both}
+.copy h3 {
+  max-width:19ch;
+  font:600 clamp(1.6rem,3.65vw,3rem)/1.02 var(--font-space),sans-serif;
+  letter-spacing:-.045em;
+  text-wrap:balance;
+}
+.copy p {max-width:39ch;margin-top:.85rem;color:#dbc9db;font-size:.92rem;line-height:1.58}
+.visit {
+  display:inline-flex;align-items:center;gap:.55rem;min-height:44px;margin-top:.75rem;
+  color:#ffd6ed;font-size:.85rem;font-weight:600;
+}
+.visit:hover {text-decoration:underline;text-underline-offset:.3em}
+.preview {
+  display:grid;place-items:center;isolation:isolate;
+  min-height:15.5rem;overflow:hidden;border:1px solid #e9c1e529;border-radius:.85rem;
+  background:radial-gradient(ellipse at 60% 12%,#442944,transparent 79%),#1b1523;
+}
+.work,.skills {width:100%;margin:0;padding:1rem;list-style:none}
+.work {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
+.work li {
+  min-width:0;display:grid;align-content:center;justify-items:center;gap:.45rem;
+  padding:.7rem .3rem;border:1px solid #fce5fa23;border-radius:.65rem;
+  background:#201729;color:#f5deef;text-align:center;font-size:clamp(.67rem,1.25vw,.81rem);
+}
+.work img {width:2.3rem;height:2.3rem;object-fit:contain}
+.skills {display:grid;gap:.5rem;max-width:23rem}
+.skills li {
+  display:flex;gap:.6rem;align-items:center;padding:.55rem .35rem;border-bottom:1px solid #f7c7ec33;
+  color:#fae6f7;font-size:.87rem;animation:appear .38s ease-out both;
+}
+.skills li:nth-child(2) {animation-delay:55ms}
+.skills li:nth-child(3) {animation-delay:110ms}
+.skills li:nth-child(4) {animation-delay:165ms}
+.skills span {width:.55rem;height:.55rem;border:1px solid #ffc5e8;border-radius:.1rem;transform:rotate(45deg)}
+.ribbons {width:88%;height:auto;stroke:#dfa2ed;stroke-width:1.15}
+.ribbons path {stroke-dasharray:1;animation:draw .8s cubic-bezier(.24,.75,.22,1) both}
+.ribbons path:nth-child(even) {stroke:#f9a8ca;animation-delay:90ms}
+.portrait {width:min(80%,15rem);height:15.5rem;object-fit:contain;object-position:bottom}
+.controls {border-top:1px solid #e8c2e31c;color:#d2b8d1;font-size:.8rem}
+.controls button {min-height:44px;padding:0 .65rem;border-radius:.5rem;color:#fce5f7}
+.controls button:disabled {opacity:.4;cursor:default}
+@keyframes appear {from {opacity:0;transform:translateY(.45rem)}}
+@keyframes draw {from {stroke-dashoffset:1;opacity:.2}}
+@media (max-width:640px) {
+  .scene {grid-template-columns:1fr;gap:.55rem}
+  .preview {min-height:10rem}
+  .portrait {height:10rem}
+  .work,.skills {padding:.6rem}
+  .work li {padding:.4rem .25rem}
+  .work img {width:1.8rem;height:1.8rem}
+  .ribbons {max-height:10rem}
+}
+@media (prefers-reduced-motion:reduce) {
+  .dialog[open],.dialog[open] .scene,.skills li,.ribbons path {animation:none}
+}

@@ -24,10 +24,7 @@ export default function FAQ() {
   return (
     <section id="faq" className="relative py-24 md:py-32">
       <div className="container-x">
-        <div data-reveal>
-        </div>
-
-        <div className="mt-8 grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start" data-reveal>
+        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-start" data-reveal>
           <div>
             <h2 className="display-lg font-display max-w-md text-white">
               <RollingText>Before we</RollingText> <span className="serif-i gradient-text"><RollingText>start.</RollingText></span>

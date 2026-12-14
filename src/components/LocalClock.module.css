@@ -22,7 +22,7 @@
 .year {font:500 .51em/1 ui-monospace,monospace;letter-spacing:.11em;color:#ecc9eb}
 .status {
   display:flex;align-items:center;justify-content:space-between;gap:.75rem 1.5rem;
-  margin-top:clamp(1.25rem,3.5vw,2.6rem);padding-bottom:.8rem;
+  margin-top:clamp(1.25rem,3.5vw,2.6rem);padding-bottom:.8rem;min-height:3.35rem;
   border-bottom:1px solid #e3a3d845;
 }
 .readout {
@@ -57,11 +57,11 @@
   transition:transform .48s cubic-bezier(.23,.76,.25,1);
 }
 .switch[aria-checked="true"] i {transform:translateX(1.55rem)}
-.stage {position:relative;isolation:isolate;overflow:clip}
-.layout {padding:clamp(1.45rem,4vw,3.2rem) 0 clamp(.8rem,2vw,1.5rem)}
+.stage {display:grid;align-items:center;min-block-size:clamp(12.5rem,30vw,24rem)}
+.layout {padding-block:1.35rem;animation:faceIn .4s cubic-bezier(.2,.72,.28,1) both}
 .units {
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:clamp(.56rem,5vw,4.5rem);max-width:65rem;margin-inline:auto;
+  gap:clamp(.56rem,5vw,4.5rem);max-width:57rem;margin-inline:auto;
 }
 .unit {display:grid;gap:clamp(.35rem,1.15vw,.95rem);min-width:0;text-align:center;container-type:inline-size}
 .instrument {position:relative;aspect-ratio:1;display:grid;place-items:center}
@@ -108,68 +108,35 @@
 @keyframes fold {to {transform:rotateX(-90deg);filter:brightness(.62)}}
 @keyframes waitForFold {to {visibility:hidden}}
 @keyframes unfold {from {transform:rotateX(90deg);filter:brightness(.65)} to {transform:none}}
-.dialRing {
-  position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle,#21102b87,transparent 65%);
+.statusLabel {
+  color:#ecd0e6;font:550 .72rem/1.2 ui-monospace,monospace;
+  letter-spacing:.1em;text-transform:uppercase;
 }
-.dialRing svg {display:block;width:100%;height:100%;overflow:visible}
-.outerRim,.innerRim {fill:none;stroke:#d2a0e540;stroke-width:.65}
-.innerRim {stroke:#c490d52e}
-.dialRing line {
-  stroke:#c994d332;stroke-width:1.4;stroke-linecap:round;
-  transition:stroke .3s;
+.analog {
+  display:block;width:clamp(10rem,26vw,19rem);margin-inline:auto;
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 24%,#42233e,#21172d 58%,#14101e);
+  box-shadow:inset 0 1px #f8bfde42,0 10px 34px #07040975;
 }
-.dialRing [data-major] {stroke:#edb5ef60;stroke-width:1.8}
-.dialRing [data-active] {stroke:#fd92d1}
-.unit:nth-child(2) .dialRing [data-active] {stroke:#d4a0ff}
-.unit:nth-child(3) .dialRing [data-active] {stroke:#ee9cf1}
-.dialRing [data-tip] {stroke:#fff0fc;stroke-width:2.1}
-.dialDigits {position:relative;width:48%;height:41%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12%}
-.dialDigit {position:relative;overflow:hidden}
-.dialDigit > span,.segments {position:absolute;inset:0;display:block}
-.segments i {position:absolute;display:block;background:#f59cd608}
-.segments [data-lit] {background:linear-gradient(150deg,#fff1fb 7%,#ffbade 48%,#ff8bce)}
-.unit:nth-child(2) .segments [data-lit] {background:linear-gradient(150deg,#fff1ff 7%,#e5baff 48%,#c88bff)}
-.segments :is([data-segment="a"],[data-segment="g"],[data-segment="d"]) {
-  left:15%;width:70%;height:8%;clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%);
-}
-.segments [data-segment="a"] {top:0}
-.segments [data-segment="g"] {top:46%}
-.segments [data-segment="d"] {bottom:0}
-.segments :is([data-segment="b"],[data-segment="c"],[data-segment="e"],[data-segment="f"]) {
-  width:14%;height:42%;clip-path:polygon(50% 0,100% 9%,100% 91%,50% 100%,0 91%,0 9%);
-}
-.segments :is([data-segment="b"],[data-segment="c"]) {right:0}
-.segments :is([data-segment="e"],[data-segment="f"]) {left:0}
-.segments :is([data-segment="b"],[data-segment="f"]) {top:5%}
-.segments :is([data-segment="c"],[data-segment="e"]) {bottom:5%}
-.dialNew {animation:dialIn .21s cubic-bezier(.19,.75,.25,1) .10s both}
-.dialOld {animation:dialOut .10s ease-in both}
-@keyframes dialIn {from {opacity:0;transform:translateY(13%)}}
-@keyframes dialOut {to {opacity:0;transform:translateY(-13%)}}
-.layout[data-outgoing] {position:absolute;inset:0;pointer-events:none;animation:disperse 1.86s both}
-.layout[data-incoming] {animation:assemble 1.86s both}
-.particles {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-@keyframes disperse {
-  0% {opacity:1}
-  14%,100% {opacity:0;filter:blur(3px);transform:scale(.983) translateY(8px)}
-}
-@keyframes assemble {
-  0%,69% {opacity:0;filter:blur(3px);transform:scale(1.025) translateY(7px)}
-  100% {opacity:1;filter:none;transform:none}
-}
+.analog svg {display:block;width:100%;height:auto}
+.face,.rim {fill:none;stroke:#ecc4ef48}
+.face {stroke-width:1.2}
+.rim {stroke:#e8a8dd30;stroke-width:.7}
+.analog line {stroke:#dba9d56e;stroke-width:1.1;stroke-linecap:round}
+.analog [data-major] {stroke:#f4cfe8;stroke-width:2.2}
+.numerals {text-anchor:middle;fill:#f4d9f1;font:600 16px var(--font-space),sans-serif}
+.hands .hour {stroke:#f6d4ed;stroke-width:6}
+.hands .minute {stroke:#fff2fc;stroke-width:4}
+.hands .second {stroke:#f598cb;stroke-width:1.6}
+.hub {fill:#ffd5ed;stroke:#3b203a;stroke-width:1.35}
+@keyframes faceIn {from {opacity:0;transform:translateY(.28rem)}}
+
 @media (max-width:420px) {
   .header {gap:.6rem}
   .switch {gap:.35rem}
-  .status {flex-wrap:wrap}
 }
 @media (prefers-reduced-motion:reduce) {
-  .switchTrack i,.dialRing {transition:none}
-  .flaps,.dialOld,.particles,.layout[data-outgoing] {display:none}
-  .dialNew,.layout[data-incoming],.readout b,.dateDigits {animation:none}
+  .switchTrack i {transition:none}
+  .flaps {display:none}
+  .layout,.readout b,.dateDigits {animation:none}
 }
-
-.flipTile {box-shadow:0 4px 0 #201223,0 6px #8c55854d,0 12px 24px #08050db3,inset 0 1px #ffdfeb42}
-.unit:nth-child(3) .dialRing [data-tip] {animation:tickAccent .65s ease-out}
-@keyframes tickAccent {from {stroke:#ffa1dc} to {stroke:#fff0fc}}
-@media (prefers-reduced-motion:reduce) {.unit:nth-child(3) .dialRing [data-tip] {animation:none}}

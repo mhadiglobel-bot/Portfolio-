@@ -27,21 +27,21 @@ const instrumentSerif = Instrument_Serif({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://muhammadhadi.vercel.app"),
-  title: "Muhammad Hadi — Digital Experiences & Product Engineering",
+  title: "Muhammad Hadi — Full-Stack Developer & UI/UX Designer",
   description:
-    "Independent developer and product engineer crafting live products, expressive interfaces and experiences that feel alive.",
+    "Muhammad Hadi designs and builds responsive websites, storefronts and web applications. Explore his selected work and development skills.",
   openGraph: {
-    title: "Muhammad Hadi — Digital Experiences & Product Engineering",
+    title: "Muhammad Hadi — Full-Stack Developer & UI/UX Designer",
     description:
-      "Independent developer and product engineer crafting live products, expressive interfaces and experiences that feel alive.",
+      "Muhammad Hadi designs and builds responsive websites, storefronts and web applications. Explore his selected work and development skills.",
     type: "website",
     images: ["/hadi-portrait.webp"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Muhammad Hadi — Digital Experiences & Product Engineering",
+    title: "Muhammad Hadi — Full-Stack Developer & UI/UX Designer",
     description:
-      "Independent developer and product engineer crafting live products, expressive interfaces and experiences that feel alive.",
+      "Muhammad Hadi designs and builds responsive websites, storefronts and web applications. Explore his selected work and development skills.",
     images: ["/hadi-portrait.webp"],
   },
 };
